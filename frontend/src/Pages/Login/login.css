@@ -1,0 +1,322 @@
+
+/* Main Background */
+/* Main Background */
+.login-container {
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+}
+
+/* Login Card */
+.login-card {
+  max-width: 400px;
+  width: 100%;
+  border-radius: 15px;
+  padding: 10px;
+  background-color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Login Icon */
+.login-icon {
+  font-size: 42px;
+  color: #667eea;
+}
+
+/* Heading */
+.login-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.login-subtitle {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 0;
+}
+
+/* Labels */
+.login-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 5px;
+}
+
+/* Input Fields */
+.login-input {
+  height: 34px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  padding: 6px 10px;
+}
+
+.login-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.15rem rgba(102, 126, 234, 0.15);
+}
+
+/* Password Toggle */
+.password-toggle {
+  font-size: 11px;
+  color: #667eea;
+  border: 1px solid #ddd;
+  background-color: #f8f9fa;
+}
+
+.password-toggle:hover {
+  background-color: #667eea;
+  color: white;
+}
+
+/* Remember Me */
+.remember-label {
+  font-size: 11px;
+  color: #555;
+}
+
+.remember-checkbox {
+      width: 0.5em;
+    height: 0.5em;
+    margin-top: .25em;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.remember-checkbox:checked {
+  background-color: #667eea;
+  border-color: #667eea;
+}
+
+.remember-checkbox:focus {
+  box-shadow: 0 0 0 0.15rem rgba(102, 126, 234, 0.2);
+}
+
+/* .form-check-input {
+  cursor: pointer;
+    width: 15px!;
+    height: 15px!;
+}
+
+.form-check-input:checked {
+  background-color: #667eea;
+  border-color: #667eea;
+} */
+
+/* Terms Checkbox */
+.login-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.login-checkbox:checked {
+  background-color: #667eea;
+  border-color: #667eea;
+}
+
+
+/* Forgot Password */
+.forgot-link {
+  font-size: 11px;
+  color: #667eea;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* Login Button */
+.login-btn {
+  height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border: none;
+  transition: 0.3s ease;
+}
+
+.login-btn:hover {
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Signup Text */
+.signup-text {
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 0;
+}
+
+.signup-link {
+  color: #667eea;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-link:hover {
+  text-decoration: underline;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+  .login-card {
+    max-width: 340px;
+  }
+
+  .login-title {
+    font-size: 20px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+.login-container {
+  background: linear-gradient(135deg, #e3f2fd, #f5f7fa);
+  padding: 15px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  border-radius: 12px;
+  padding: 8px;
+  background-color: #ffffff;
+}
+
+.login-icon {
+  font-size: 42px;
+  color: #0d6efd;
+}
+
+.login-title {
+  font-size: 23px;
+  font-weight: 600;
+  color: #212529;
+  margin-bottom: 5px;
+}
+
+.login-subtitle {
+  font-size: 12px;
+  color: #777;
+}
+
+.login-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #343a40;
+  margin-bottom: 5px;
+}
+
+.login-input {
+  height: 34px;
+  font-size: 12px;
+  border-radius: 5px;
+  border: 1px solid #ced4da;
+}
+
+.login-input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 4px rgba(13, 110, 253, 0.2);
+}
+
+.login-input::placeholder {
+  font-size: 11px;
+  color: #adb5bd;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper .login-input {
+  padding-right: 38px;
+}
+
+.password-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #6c757d;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.login-checkbox {
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+
+.remember-label {
+  font-size: 11px;
+  color: #555;
+  cursor: pointer;
+}
+
+.forgot-link {
+  font-size: 11px;
+  color: #0d6efd;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.login-btn {
+  height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border: none;
+  transition: 0.3s ease;
+}
+
+.login-btn:hover {
+ color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.signup-text {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.signup-link {
+  color: #0d6efd;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-link:hover {
+  text-decoration: underline;
+}
+
+
