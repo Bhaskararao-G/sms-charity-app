@@ -20,12 +20,22 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       select: false
-    }
+    },
+    resetPasswordToken: {
+  type: String,
+  select: false
+},
+
+resetPasswordExpires: {
+  type: Date,
+  select: false
+}
   },
   {
     timestamps: true
   }
 );
+
 
 const User = mongoose.model('User', userSchema);
 
