@@ -129,7 +129,7 @@ export const forgotPassword = async (req, res) => {
     // Same response for existing and non-existing emails
     if (!user) {
       return res.status(200).json({
-        message: 'If the email is registered, a reset link will be sent'
+        message: 'please register your email'
       });
     }
 
@@ -168,12 +168,10 @@ export const forgotPassword = async (req, res) => {
     });
 
     return res.status(200).json({
-      message: 'If the email is registered, a reset link will be sent'
+      message: 'a reset link will be sent to your email'
     });
 
   } catch (error) {
-    console.error('Forgot password error:', error.message);
-
     return res.status(500).json({
       message: 'Unable to process password reset request'
     });
@@ -230,8 +228,7 @@ export const resetPassword = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Reset password error:', error.message);
-
+   
     return res.status(500).json({
       message: 'Password reset failed'
     });
