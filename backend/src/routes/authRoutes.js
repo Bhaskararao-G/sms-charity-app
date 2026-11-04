@@ -1,5 +1,5 @@
 import express from 'express';
-import { registerUser, loginUser } from '../controllers/authController.js';
+import { registerUser, loginUser,forgotPassword,resetPassword } from '../controllers/authController.js';
 
 
 const router = express.Router();
@@ -7,5 +7,6 @@ const router = express.Router();
 // Registration API
 router.post('/register', registerUser);
 router.post('/login', loginUser);
-
+router.post('/forgotpassword', forgotPassword);
+router.post('/resetpassword', resetPassword);
 export default router;
