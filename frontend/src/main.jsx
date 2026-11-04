@@ -6,7 +6,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 // import "bootstrap-icons/font/bootstrap-icons.css";
 
 import "./index.css";
-import router from "./routers";
+import router from "./routes";
 import { RouterProvider } from "react-router-dom";
 
 createRoot(document.getElementById("root")).render(

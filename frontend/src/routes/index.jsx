@@ -1,5 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "../App"
+import App from "../App.jsx"
 import Login from "../Pages/Login/Login.jsx";
 import Signup from "../Pages/Signup/Signup.jsx";
 import ForgotPassword from "../Pages/ForgotPassword/ForgotPassword.jsx";

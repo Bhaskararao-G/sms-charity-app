@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
-
 import {
   FaEyeSlash,
   FaRegEye,
   FaCircleCheck,
   FaCircleExclamation,
 } from "react-icons/fa6";
+import SButton from "../../components/shared/Button/Button.jsx";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -230,9 +230,7 @@ const Login = () => {
           </div>
 
           {/* Login Button */}
-          <Button variant="primary" type="submit" className="w-full">
-            Login
-          </Button>
+          <SButton label="Login" type="submit" />
         </form>
 
         {/* Signup Link */}
