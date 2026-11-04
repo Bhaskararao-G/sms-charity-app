@@ -11,7 +11,7 @@ export const registerUser = async (req, res) => {
     // Check required fields
     if (!fullName || !email || !password) {
       return res.status(400).json({
-        message: 'Please provide fullName, email and password'
+        message: 'Please provide full name, email and password'
       });
     }
 
@@ -46,8 +46,6 @@ export const registerUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Registration error:', error.message);
-
     return res.status(500).json({
       message: 'Registration failed'
     });
@@ -105,8 +103,6 @@ export const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Login error:', error.message);
-
     return res.status(500).json({
       message: 'Login failed'
     });
@@ -129,7 +125,7 @@ export const forgotPassword = async (req, res) => {
     // Same response for existing and non-existing emails
     if (!user) {
       return res.status(200).json({
-        message: 'please register your email'
+        message: 'Email is not registered. please check and try again'
       });
     }
 
@@ -168,7 +164,7 @@ export const forgotPassword = async (req, res) => {
     });
 
     return res.status(200).json({
-      message: 'a reset link will be sent to your email'
+      message: 'Reset link will be sent to your email'
     });
 
   } catch (error) {
@@ -185,7 +181,7 @@ export const resetPassword = async (req, res) => {
     // Check required fields
     if (!token || !newPassword) {
       return res.status(400).json({
-        message: 'Please provide token and newPassword'
+        message: 'Please provide token and new password'
       });
     }
 
@@ -210,7 +206,7 @@ export const resetPassword = async (req, res) => {
 
     if (!user) {
       return res.status(400).json({
-        message: 'Invalid or expired reset token'
+        message: 'Invalid or expired token'
       });
     }
 
