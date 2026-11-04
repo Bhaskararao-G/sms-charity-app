@@ -1,129 +1,251 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaEyeSlash, FaRegEye } from "react-icons/fa";
-import "./Login.css";
-import Button from "../../Components/Button/Button";
+import Button from "react-bootstrap/Button";
+import Form from "react-bootstrap/Form";
+
+import {
+  FaEyeSlash,
+  FaRegEye,
+  FaCircleCheck,
+  FaCircleExclamation,
+} from "react-icons/fa6";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
 
+  const [showError, setShowError] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const [message, setMessage] = useState("");
+
+  const [emailError, setEmailError] = useState(false);
+  const [passwordError, setPasswordError] = useState(false);
+
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+
+  // Email validation
+  const validateEmail = (value) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(value.trim());
+  };
+
+  // Handle Login
   const handleLogin = (e) => {
     e.preventDefault();
 
-    if (!email.trim() || !password.trim()) {
-      alert("Please enter email and password");
+    setShowError(false);
+    setShowSuccess(false);
+    setEmailError(false);
+    setPasswordError(false);
+
+    setEmailTouched(true);
+    setPasswordTouched(true);
+
+    // Email empty validation
+    if (!email.trim()) {
+      setShowError(true);
+      setEmailError(true);
+      setMessage("Please enter email address");
       return;
     }
 
+    // Email format validation
+    if (!validateEmail(email)) {
+      setShowError(true);
+      setEmailError(true);
+      setMessage("Please enter a valid email address");
+      return;
+    }
+
+    // Password empty validation
+    if (!password.trim()) {
+      setShowError(true);
+      setPasswordError(true);
+      setMessage("Please enter password");
+      return;
+    }
+
+    // Password length validation
+    if (password.length < 8) {
+      setShowError(true);
+      setPasswordError(true);
+      setMessage("Please enter a valid password (minimum 8 characters)");
+      return;
+    }
+
+    // Success
+    setShowSuccess(true);
+    setMessage("Login validation successful!");
+
     console.log({
-      email,
+      email: email.trim(),
       password,
-      remember,
     });
 
-    alert("Login button clicked!");
+    // Add your login API call here
   };
 
   return (
-    <div className="login-container container-fluid min-vh-100 d-flex justify-content-center align-items-center">
-      <div className="login-card card border-0 shadow-lg">
-        <div className="card-body">
-          {/* Login Header */}
-          <div className="text-center mb-4">
-            <div className="login-icon mb-2">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
+      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
+        {/* Login Header */}
+        <div className=" text-center">
+          <div className="mb-3 flex justify-center">
+            {/* <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 text-3xl">
               <i className="bi bi-person-circle"></i>
-            </div>
-
-            <h4 className="login-title">Login</h4>
+            </div> */}
           </div>
 
-          <form onSubmit={handleLogin}>
-            {/* Email */}
-            <div className="mb-3">
-              <label className="form-label login-label">
-                Email Address<span className="required-star">*</span>
-              </label>
+          <h2 className="text-2xl font-bold text-gray-800">Login</h2>
+        </div>
 
-              <input
+        {/* Success Message */}
+        {showSuccess && (
+          <div className="mb-5 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+            <FaCircleCheck className="shrink-0 text-lg" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} noValidate className="flex flex-col gap-3">
+          {/* Email */}
+          <div className="">
+            <Form.Label className="block text-sm font-semibold text-gray-700">
+              Email Address
+              <span className="ml-1 text-red-500">*</span>
+            </Form.Label>
+
+            <div className="relative">
+              <Form.Control
                 type="email"
-                className="form-control form-control-sm login-input"
                 placeholder="Enter your email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(false);
+                  setShowError(false);
+                  setShowSuccess(false);
+                  setEmailTouched(true);
+                }}
+                onBlur={() => setEmailTouched(true)}
+                className={`w-full rounded-sm border py-1.5 text-sm outline-none transition
+                  ${
+                    emailError
+                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
+                      : emailTouched && email.trim() && validateEmail(email)
+                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
+                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  }`}
               />
+
+              {/* Email Status Icon */}
+              {emailError ? (
+                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
+              ) : emailTouched && email.trim() && validateEmail(email) ? (
+                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
+              ) : null}
             </div>
 
-            {/* Password */}
-            <div className="mb-8">
-              <label className="form-label login-label">
-                Password<span className="text-red-500">*</span>
-              </label>
+            {/* Email Error Message */}
+            {showError && emailError && (
+              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+                <FaCircleExclamation className="shrink-0" />
+                {message}
+              </p>
+            )}
+          </div>
 
-              <div className="password-wrapper relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  className="form-control form-control-sm login-input"
-                  placeholder="Enter password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+          {/* Password */}
+          <div>
+            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
+              Password
+              <span className="ml-1 text-red-500">*</span>
+            </Form.Label>
 
+            <div className="relative">
+              <Form.Control
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setPasswordError(false);
+                  setShowError(false);
+                  setShowSuccess(false);
+                  setPasswordTouched(true);
+                }}
+                onBlur={() => setPasswordTouched(true)}
+                className={`w-full rounded-lg border py-1.5 text-sm outline-none transition
+                  ${
+                    passwordError
+                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
+                      : passwordTouched && password.length >= 8
+                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
+                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  }`}
+              />
+
+              {/* Password Status / Visibility Icon */}
+              {passwordError ? (
+                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
+              ) : passwordTouched && password.length >= 8 ? (
+                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
+              ) : (
                 <button
                   type="button"
-                  className="password-eye absolute right-1.5 top-2"
                   onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <FaRegEye /> : <FaEyeSlash />}
+                  {showPassword ? (
+                    <FaRegEye size={18} />
+                  ) : (
+                    <FaEyeSlash size={18} />
+                  )}
                 </button>
-              </div>
+              )}
             </div>
 
-            {/* Remember Me */}
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              {/* <div className="d-flex align-items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="login-checkbox"
-                  id="remember"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-
-                <label
-                  className="remember-label"
-                  htmlFor="remember"
-                >
-                  Remember me
-                </label>
-              </div> */}
-
-              <Link to="/forgot-password" className="forgot-link">
-                Forgot Password?
-              </Link>
-            </div>
-
-            {/* Login Button */}
-            <button type="submit" className="btn login-btn w-100">
-              Login
-            </button>
-           
-          </form>
-
-          {/* Signup Link */}
-          <div className="text-center mt-4">
-            <p className="signup-text">
-              Don't have an account?{" "}
-              <Link to="/signup" className="signup-link">
-                Sign Up
-              </Link>
-            </p>
+            {/* Password Error Message */}
+            {showError && passwordError && (
+              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+                <FaCircleExclamation className="shrink-0" />
+                {message}
+              </p>
+            )}
           </div>
+
+          {/* Forgot Password */}
+          <div className=" flex justify-end">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+
+          {/* Login Button */}
+          <Button variant="primary" type="submit" className="w-full">
+            Login
+          </Button>
+        </form>
+
+        {/* Signup Link */}
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-600">
+            Don't have an account?{" "}
+            <Link
+              to="/signup"
+              className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+            >
+              Sign Up
+            </Link>
+          </p>
         </div>
       </div>
     </div>
