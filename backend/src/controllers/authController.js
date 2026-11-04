@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import Member from '../models/Member.js';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { sendEmail } from '../config/email.js';
@@ -35,13 +36,26 @@ export const registerUser = async (req, res) => {
       email,
       password: hashedPassword
     });
+    // Automatically create admin's member profile
+    const newMember = await Member.create({
+      user: newUser._id,
+      fullName: newUser.fullName,
+      email: newUser.email,
+      createdBy: newUser._id
+    });
 
     return res.status(201).json({
-      message: 'Registration successful',
+      message: 'Admin registration successful and member profile created',
       user: {
         id: newUser._id,
         fullName: newUser.fullName,
-        email: newUser.email
+        email: newUser.email,
+         role: newUser.role
+      },
+      member: {
+        id: newMember._id,
+        fullName: newMember.fullName,
+        email: newMember.email
       }
     });
 
