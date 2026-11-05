@@ -1,5 +1,6 @@
 
 import React from "react";
+
 import {
   FaHome,
   FaUsers,
@@ -8,6 +9,9 @@ import {
   FaChartBar,
   FaCog,
 } from "react-icons/fa";
+import MyNavbar from "../../components/navbar/Navbar";
+
+
 
 const Dashboard = () => {
   const menuItems = [
@@ -51,112 +55,120 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-100 mt-12">
+    <div>
+    <div className="min-h-screen bg-gray-100">
+      <MyNavbar />
 
-      {/* Sidebar */}
-      <aside className="w-52 bg-gray-900 text-white min-h-screen p-3 hidden md:block">
+      <div className="flex min-h-[calc(100vh-4rem)]">
 
-        <h2 className="text-base font-bold text-center mb-10!">
-          Admin
-        </h2>
+        {/* Sidebar */}
+        <aside className="hidden md:block w-52 shrink-0 bg-gray-900 text-white p-3">
 
-        <ul className="space-y-5 pl-0! list-none">
-          {menuItems.map((item, index) => (
-            <li
-              key={item.name}
-              className={`flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition ${
-                index === 0
-                  ? "bg-blue-600"
-                  : "hover:bg-gray-700"
-              }`}
-            >
-              <span className="text-lg">{item.icon}</span>
-              <span>{item.name}</span>
-            </li>
-          ))}
-        </ul>
-
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 min-w-0 h-screen overflow-y-auto overflow-x-hidden px-4 md:p-6 scrollbar-hide">
-
-        {/* Top Navbar */}
-        <div className="bg-white rounded-lg shadow-sm p-4 flex justify-between items-center">
-
-          <h2 className="text-xl font-bold text-gray-800">
-            Dashboard
+          <h2 className="text-base font-bold text-center mb-8">
+            Admin
           </h2>
 
-          <div className="flex items-center gap-3">
-            <span className="text-gray-600">
-              Welcome, Admin
-            </span>
+          <ul className="space-y-3 pl-0 list-none">
 
-            <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
-              A
-            </div>
-          </div>
+            {menuItems.map((item, index) => (
+              <li
+                key={item.name}
+                className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition ${
+                  index === 0
+                    ? "bg-blue-600"
+                    : "hover:bg-gray-700"
+                }`}
+              >
+                <span className="text-lg">
+                  {item.icon}
+                </span>
 
-        </div>
+                <span>{item.name}</span>
+              </li>
+            ))}
 
-        {/* Dashboard Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mt-6">
+          </ul>
+        </aside>
 
-          {dashboardCards.map((card) => (
-            <div
-              key={card.title}
-              className="bg-white p-5 rounded-xl shadow-sm hover:shadow-lg transition"
-            >
+        {/* Main Content */}
+        <main className="flex-1 min-w-0 p-4 md:p-6 overflow-x-hidden">
 
-              <div className="flex justify-between items-center">
+          {/* Dashboard Header */}
+          <div className="bg-white rounded-lg shadow-sm p-4 flex flex-wrap justify-between items-center gap-3">
 
-                <div>
-                  <p className="text-gray-500 text-sm">
-                    {card.title}
-                  </p>
+            <h2 className="text-xl font-bold text-gray-800">
+              Dashboard
+            </h2>
 
-                  <h3 className="text-2xl font-bold text-gray-800 mt-2">
-                    {card.count}
-                  </h3>
+            <div className="flex items-center gap-3">
 
-                  <p className="text-gray-400 text-sm mt-2">
-                    {card.description}
-                  </p>
-                </div>
+              <span className="text-gray-600">
+                Welcome, Admin
+              </span>
 
-                <div
-                  className={`${card.color} text-white p-4 rounded-lg text-xl`}
-                >
-                  {card.icon}
-                </div>
-
+              <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+                A
               </div>
 
             </div>
-          ))}
+          </div>
 
-        </div>
+          {/* Dashboard Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mt-6">
 
-        {/* Main Dashboard Section */}
-        <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
+            {dashboardCards.map((card) => (
+              <div
+                key={card.title}
+                className="bg-white p-5 rounded-xl shadow-sm hover:shadow-lg transition"
+              >
 
-          <h3 className="text-xl font-bold text-gray-800 mb-3">
-            Welcome to Admin Dashboard
-          </h3>
+                <div className="flex justify-between items-center">
 
-          <p className="text-gray-500">
-            Manage your users, products, orders and business
-            activities from one place.
-          </p>
+                  <div>
+                    <p className="text-gray-500 text-sm">
+                      {card.title}
+                    </p>
 
-        </div>
+                    <h3 className="text-2xl font-bold text-gray-800 mt-2">
+                      {card.count}
+                    </h3>
 
-      </main>
+                    <p className="text-gray-400 text-sm mt-2">
+                      {card.description}
+                    </p>
+                  </div>
 
+                  <div
+                    className={`${card.color} text-white p-4 rounded-lg text-xl`}
+                  >
+                    {card.icon}
+                  </div>
+
+                </div>
+              </div>
+            ))}
+
+          </div>
+
+          {/* Dashboard Information */}
+          <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
+
+            <h3 className="text-xl font-bold text-gray-800 mb-3">
+              Welcome to Admin Dashboard
+            </h3>
+
+            <p className="text-gray-500">
+              Manage your users, products, orders and business
+              activities from one place.
+            </p>
+
+          </div>
+
+        </main>
+      </div>
+    </div>
     </div>
   );
 };
 
 export default Dashboard;
-
