@@ -3,6 +3,7 @@ import App from "../App.jsx"
 import Login from "../Pages/Login/Login.jsx";
 import Signup from "../Pages/Signup/Signup.jsx";
 import ForgotPassword from "../Pages/ForgotPassword/ForgotPassword.jsx";
+import Dashboard from "../Pages/DashBoard/DashBoard.jsx";
 
 
 
@@ -23,6 +24,10 @@ const router = createBrowserRouter([
         path: "forgot-password",
         element: <ForgotPassword/>,
       },
+      {
+        path:"dashboard",
+        element:<Dashboard />
+      }
     ],
   },
 ]);

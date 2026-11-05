@@ -1,16 +1,20 @@
+
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import Button from "react-bootstrap/Button";
+import { Link, useNavigate } from "react-router-dom";
 import Form from "react-bootstrap/Form";
+
 import {
   FaEyeSlash,
   FaRegEye,
   FaCircleCheck,
   FaCircleExclamation,
 } from "react-icons/fa6";
-import SButton from "../../components/shared/Button/Button.jsx";
+
+import SButton from "../../components/shared/Button/Button";
 
 const Login = () => {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
 
   const [email, setEmail] = useState("");
@@ -28,7 +32,7 @@ const Login = () => {
   const [passwordTouched, setPasswordTouched] = useState(false);
 
   // Email validation
-  const validateEmail = (value) => {
+  const validateEmail = (value)=> {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(value.trim());
   };
@@ -73,11 +77,13 @@ const Login = () => {
     if (password.length < 8) {
       setShowError(true);
       setPasswordError(true);
-      setMessage("Please enter a valid password (minimum 8 characters)");
+      setMessage(
+        "Please enter a valid password (minimum 8 characters)"
+      );
       return;
     }
 
-    // Success
+    // Validation successful
     setShowSuccess(true);
     setMessage("Login validation successful!");
 
@@ -86,21 +92,22 @@ const Login = () => {
       password,
     });
 
-    // Add your login API call here
+    // Add your login API call here.
+
+    // Navigate after successful login validation
+    navigate("/dashboard");
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        {/* Login Header */}
-        <div className=" text-center">
-          <div className="mb-3 flex justify-center">
-            {/* <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 text-3xl">
-              <i className="bi bi-person-circle"></i>
-            </div> */}
-          </div>
 
-          <h2 className="text-2xl font-bold text-gray-800">Login</h2>
+      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
+
+        {/* Login Header */}
+        <div className="text-center mb-5">
+          <h2 className="text-2xl font-bold text-gray-800">
+            Login
+          </h2>
         </div>
 
         {/* Success Message */}
@@ -111,9 +118,14 @@ const Login = () => {
           </div>
         )}
 
-        <form onSubmit={handleLogin} noValidate className="flex flex-col gap-3">
+        <form
+          onSubmit={handleLogin}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+
           {/* Email */}
-          <div className="">
+          <div>
             <Form.Label className="block text-sm font-semibold text-gray-700">
               Email Address
               <span className="ml-1 text-red-500">*</span>
@@ -136,7 +148,9 @@ const Login = () => {
                   ${
                     emailError
                       ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : emailTouched && email.trim() && validateEmail(email)
+                      : emailTouched &&
+                          email.trim() &&
+                          validateEmail(email)
                         ? "border-green-500 focus:ring-2 focus:ring-green-100"
                         : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   }`}
@@ -145,12 +159,14 @@ const Login = () => {
               {/* Email Status Icon */}
               {emailError ? (
                 <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : emailTouched && email.trim() && validateEmail(email) ? (
+              ) : emailTouched &&
+                email.trim() &&
+                validateEmail(email) ? (
                 <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
               ) : null}
             </div>
 
-            {/* Email Error Message */}
+            {/* Email Error */}
             {showError && emailError && (
               <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
                 <FaCircleExclamation className="shrink-0" />
@@ -199,7 +215,9 @@ const Login = () => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
                 >
                   {showPassword ? (
                     <FaRegEye size={18} />
@@ -210,7 +228,7 @@ const Login = () => {
               )}
             </div>
 
-            {/* Password Error Message */}
+            {/* Password Error */}
             {showError && passwordError && (
               <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
                 <FaCircleExclamation className="shrink-0" />
@@ -220,7 +238,7 @@ const Login = () => {
           </div>
 
           {/* Forgot Password */}
-          <div className=" flex justify-end">
+          <div className="flex justify-end">
             <Link
               to="/forgot-password"
               className="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
@@ -231,6 +249,7 @@ const Login = () => {
 
           {/* Login Button */}
           <SButton label="Login" type="submit" />
+
         </form>
 
         {/* Signup Link */}
@@ -245,6 +264,7 @@ const Login = () => {
             </Link>
           </p>
         </div>
+
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 
@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa6";
 
 const Signup = () => {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -128,9 +129,11 @@ const Signup = () => {
       email: email.trim(),
       password,
     });
+     navigate("/");
 
     // Add your signup API call here
   };
+  
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
