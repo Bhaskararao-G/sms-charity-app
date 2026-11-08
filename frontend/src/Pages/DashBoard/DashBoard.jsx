@@ -11,8 +11,6 @@ import {
 } from "react-icons/fa";
 import MyNavbar from "../../components/navbar/Navbar";
 
-
-
 const Dashboard = () => {
   const menuItems = [
     { name: "Dashboard", icon: <FaHome /> },

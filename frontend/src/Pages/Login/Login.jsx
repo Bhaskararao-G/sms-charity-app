@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa6";
 
 import SButton from "../../components/shared/Button/Button";
+import "./Login.css";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -22,7 +23,6 @@ const Login = () => {
 
   const [showError, setShowError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-
   const [message, setMessage] = useState("");
 
   const [emailError, setEmailError] = useState(false);
@@ -32,7 +32,7 @@ const Login = () => {
   const [passwordTouched, setPasswordTouched] = useState(false);
 
   // Email validation
-  const validateEmail = (value)=> {
+  const validateEmail = (value) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(value.trim());
   };
@@ -49,7 +49,6 @@ const Login = () => {
     setEmailTouched(true);
     setPasswordTouched(true);
 
-    // Email empty validation
     if (!email.trim()) {
       setShowError(true);
       setEmailError(true);
@@ -57,7 +56,6 @@ const Login = () => {
       return;
     }
 
-    // Email format validation
     if (!validateEmail(email)) {
       setShowError(true);
       setEmailError(true);
@@ -65,7 +63,6 @@ const Login = () => {
       return;
     }
 
-    // Password empty validation
     if (!password.trim()) {
       setShowError(true);
       setPasswordError(true);
@@ -73,7 +70,6 @@ const Login = () => {
       return;
     }
 
-    // Password length validation
     if (password.length < 8) {
       setShowError(true);
       setPasswordError(true);
@@ -83,33 +79,29 @@ const Login = () => {
       return;
     }
 
-    // Validation successful
+    // Frontend validation successful
     setShowSuccess(true);
     setMessage("Login validation successful!");
 
-    // Add your login API call here.
-    sessionStorage.setItem("isLoggedIn", "true");
-
-    // Navigate after successful login
-    navigate("/dashboard");
+    // TODO: Replace with real authentication API.
+    // Only set isLoggedIn after the server confirms login.
+    // sessionStorage.setItem("isLoggedIn", "true");
+    // navigate("/dashboard", { replace: true });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
-
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
+    <div className="login-page">
+      <div className="login-container">
 
         {/* Login Header */}
-        <div className="text-center mb-5">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Login
-          </h2>
+        <div className="login-header">
+          <h2 className="login-title">Login</h2>
         </div>
 
         {/* Success Message */}
         {showSuccess && (
-          <div className="mb-5 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-            <FaCircleCheck className="shrink-0 text-lg" />
+          <div className="login-success-message">
+            <FaCircleCheck className="login-error-icon" />
             <span>{message}</span>
           </div>
         )}
@@ -117,17 +109,17 @@ const Login = () => {
         <form
           onSubmit={handleLogin}
           noValidate
-          className="flex flex-col gap-4"
+          className="login-form"
         >
 
           {/* Email */}
-          <div>
-            <Form.Label className="block text-sm font-semibold text-gray-700">
+          <div className="login-field">
+            <Form.Label className="login-label">
               Email Address
-              <span className="ml-1 text-red-500">*</span>
+              <span className="login-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="login-input-wrapper">
               <Form.Control
                 type="email"
                 placeholder="Enter your email"
@@ -140,45 +132,46 @@ const Login = () => {
                   setEmailTouched(true);
                 }}
                 onBlur={() => setEmailTouched(true)}
-                className={`w-full rounded-sm border py-1.5 text-sm outline-none transition
-                  ${
-                    emailError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : emailTouched &&
-                          email.trim() &&
-                          validateEmail(email)
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={`login-input ${
+                  emailError
+                    ? "login-input-error"
+                    : emailTouched &&
+                        email.trim() &&
+                        validateEmail(email)
+                      ? "login-input-success"
+                      : ""
+                }`}
               />
 
-              {/* Email Status Icon */}
               {emailError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
+                <FaCircleExclamation
+                  className="login-status-icon login-icon-error"
+                />
               ) : emailTouched &&
                 email.trim() &&
                 validateEmail(email) ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
+                <FaCircleCheck
+                  className="login-status-icon login-icon-success"
+                />
               ) : null}
             </div>
 
-            {/* Email Error */}
             {showError && emailError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
-                <FaCircleExclamation className="shrink-0" />
+              <p className="login-error-message">
+                <FaCircleExclamation className="login-error-icon" />
                 {message}
               </p>
             )}
           </div>
 
           {/* Password */}
-          <div>
-            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
+          <div className="login-field">
+            <Form.Label className="login-label">
               Password
-              <span className="ml-1 text-red-500">*</span>
+              <span className="login-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="login-input-wrapper">
               <Form.Control
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
@@ -191,53 +184,44 @@ const Login = () => {
                   setPasswordTouched(true);
                 }}
                 onBlur={() => setPasswordTouched(true)}
-                className={`w-full rounded-lg border py-1.5 text-sm outline-none transition
-                  ${
-                    passwordError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : passwordTouched && password.length >= 8
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={`login-input ${
+                  passwordError
+                    ? "login-input-error"
+                    : passwordTouched && password.length >= 8
+                      ? "login-input-success"
+                      : ""
+                }`}
               />
 
-              {/* Password Status / Visibility Icon */}
-              {passwordError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : passwordTouched && password.length >= 8 ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                >
-                  {showPassword ? (
-                    <FaRegEye size={18} />
-                  ) : (
-                    <FaEyeSlash size={18} />
-                  )}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="login-password-toggle"
+                aria-label={
+                  showPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showPassword ? (
+                  <FaRegEye size={18} />
+                ) : (
+                  <FaEyeSlash size={18} />
+                )}
+              </button>
             </div>
 
-            {/* Password Error */}
             {showError && passwordError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
-                <FaCircleExclamation className="shrink-0" />
+              <p className="login-error-message">
+                <FaCircleExclamation className="login-error-icon" />
                 {message}
               </p>
             )}
           </div>
 
           {/* Forgot Password */}
-          <div className="flex justify-end">
+          <div className="login-forgot-wrapper">
             <Link
               to="/forgot-password"
-              className="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+              className="login-forgot-link"
             >
               Forgot Password?
             </Link>
@@ -249,13 +233,10 @@ const Login = () => {
         </form>
 
         {/* Signup Link */}
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="login-signup-wrapper">
+          <p className="login-signup-text">
             Don't have an account?{" "}
-            <Link
-              to="/signup"
-              className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-            >
+            <Link to="/signup" className="login-signup-link">
               Sign Up
             </Link>
           </p>
