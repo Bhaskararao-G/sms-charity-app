@@ -28,16 +28,6 @@ const MyNavbar = () => {
 
         <Navbar.Collapse id="charity-navbar">
           <Nav className="ms-auto align-items-lg-center gap-lg-3">
-            <Nav.Link href="#notifications">
-              <FaBell className="me-2" />
-              Notifications
-            </Nav.Link>
-
-            <Nav.Link href="#profile">
-              <FaUserCircle className="me-2" />
-              Admin
-            </Nav.Link>
-
             <Nav.Link
               as={Link}
               to="/"

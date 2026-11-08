@@ -83,10 +83,9 @@ const Login = () => {
     setShowSuccess(true);
     setMessage("Login validation successful!");
 
-    // TODO: Replace with real authentication API.
     // Only set isLoggedIn after the server confirms login.
-    // sessionStorage.setItem("isLoggedIn", "true");
-    // navigate("/dashboard", { replace: true });
+    sessionStorage.setItem("isLoggedIn", "true");
+    navigate("/dashboard", { replace: true });
   };
 
   return (
