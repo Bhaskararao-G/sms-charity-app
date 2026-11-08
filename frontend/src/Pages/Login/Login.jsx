@@ -93,7 +93,7 @@ const Login = () => {
     });
 
     // Add your login API call here.
-
+sessionStorage.setItem("isLoggedIn", "true");
     // Navigate after successful login validation
     navigate("/dashboard");
   };

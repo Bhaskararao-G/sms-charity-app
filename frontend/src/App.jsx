@@ -14,9 +14,7 @@ function App() {
       <div>
         <Outlet />
       </div>
-      <Routes>
-        <Route path="/dashboard" element={<DashBoard />} />
-      </Routes>
+     
     </div>
   );
 }

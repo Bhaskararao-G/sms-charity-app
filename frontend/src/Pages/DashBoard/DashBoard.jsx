@@ -56,7 +56,7 @@ const Dashboard = () => {
 
   return (
     <div>
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 pt-14">
       <MyNavbar />
 
       <div className="flex min-h-[calc(100vh-4rem)]">
