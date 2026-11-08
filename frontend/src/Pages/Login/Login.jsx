@@ -87,14 +87,10 @@ const Login = () => {
     setShowSuccess(true);
     setMessage("Login validation successful!");
 
-    console.log({
-      email: email.trim(),
-      password,
-    });
-
     // Add your login API call here.
-sessionStorage.setItem("isLoggedIn", "true");
-    // Navigate after successful login validation
+    sessionStorage.setItem("isLoggedIn", "true");
+
+    // Navigate after successful login
     navigate("/dashboard");
   };
 

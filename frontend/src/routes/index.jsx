@@ -1,4 +1,3 @@
-
 import {
   createBrowserRouter,
   Navigate,
@@ -13,9 +12,28 @@ import Dashboard from "../Pages/DashBoard/DashBoard.jsx";
 
 // Protected Route
 const ProtectedRoute = () => {
-  const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+  const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
 
-  return isLoggedIn ? <Outlet /> : <Navigate to="/" replace />;
+  return isLoggedIn ? (
+    // Follow as per routing
+    <Outlet />
+  ) : (
+    // Navigate to default route
+    <Navigate to="/" replace />
+  );
+};
+
+// Public Route - Prevent logged-in users from accessing login
+const PublicRoute = () => {
+  const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+
+  return isLoggedIn ? (
+    // Navigate to dashboard if already logged in
+    <Navigate to="/dashboard" replace />
+  ) : (
+    // Follow as per routing
+    <Outlet />
+  );
 };
 
 const router = createBrowserRouter([
@@ -24,16 +42,21 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
-        index: true,
-        element: <Login />,
-      },
-      {
-        path: "signup",
-        element: <Signup />,
-      },
-      {
-        path: "forgot-password",
-        element: <ForgotPassword />,
+        element: <PublicRoute />,
+        children: [
+          {
+            index: true,
+            element: <Login />,
+          },
+          {
+            path: "signup",
+            element: <Signup />,
+          },
+          {
+            path: "forgot-password",
+            element: <ForgotPassword />,
+          },
+        ],
       },
       {
         element: <ProtectedRoute />,
@@ -43,6 +66,11 @@ const router = createBrowserRouter([
             element: <Dashboard />,
           },
         ],
+      },
+      // Catch-all route for undefined paths
+      {
+        path: "*",
+        element: <Navigate to="/" replace />,
       },
     ],
   },
