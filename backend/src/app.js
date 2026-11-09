@@ -1,22 +1,54 @@
+
 import express from 'express';
-// import { existsSync } from 'node:fs';
-// import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/authRoutes.js';
-import memberRoutes from './routes/memberRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+
 export const app = express();
+
 app.disable('x-powered-by');
+
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'sms-charity-api' });
+  res.json({
+    status: 'ok',
+    service: 'sms-charity-api'
+  });
 });
-app.use('/api/auth', authRoutes);
-app.use('/api/members', memberRoutes);
-app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found' }));
 
-app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// User and Member management routes
+app.use('/api/user', userRoutes);
+
+// API 404 handler
+app.use('/api', (_req, res) =>
+  res.status(404).json({
+    error: 'API endpoint not found'
+  })
+);
+
+// General 404 handler
+app.use((_req, res) =>
+  res.status(404).json({
+    error: 'Not found'
+  })
+);
+
+// Error handler
 app.use((error, _req, res, _next) => {
-  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  const status =
+    error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
+
   if (status === 500) console.error(error);
-  res.status(status).json({ error: status === 500 ? 'Internal server error' : 'Invalid request' });
+
+  res.status(status).json({
+    error:
+      status === 500
+        ? 'Internal server error'
+        : 'Invalid request'
+  });
 });
