@@ -1,26 +1,14 @@
-
-import React from "react";
-
+import MyNavbar from "../../components/navbar/Navbar";
+import Sidebar from "../../components/sidebar/Sidebar";
 import {
-  FaHome,
   FaUsers,
   FaBox,
   FaShoppingCart,
   FaChartBar,
-  FaCog,
 } from "react-icons/fa";
-import MyNavbar from "../../components/navbar/Navbar";
-
+import React, { useState } from "react";
 const Dashboard = () => {
-  const menuItems = [
-    { name: "Dashboard", icon: <FaHome /> },
-    { name: "Users", icon: <FaUsers /> },
-    { name: "Products", icon: <FaBox /> },
-    { name: "Orders", icon: <FaShoppingCart /> },
-    { name: "Analytics", icon: <FaChartBar /> },
-    { name: "Settings", icon: <FaCog /> },
-  ];
-
+   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const dashboardCards = [
     {
       title: "Total Users",
@@ -55,12 +43,18 @@ const Dashboard = () => {
   return (
     <div>
     <div className="min-h-screen bg-gray-100 pt-14">
-      <MyNavbar />
+      <MyNavbar
+  onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
+/>
+<div className="flex min-h-[calc(100vh-4rem)]">
+<Sidebar
+  isOpen={isSidebarOpen}
+  onClose={() => setIsSidebarOpen(false)}
+/>
+      
 
-      <div className="flex min-h-[calc(100vh-4rem)]">
-
-        {/* Sidebar */}
-        <aside className="hidden md:block w-52 shrink-0 bg-gray-900 text-white p-3">
+        {/*Sidebar */}
+       {/* <aside className="hidden md:block w-52 shrink-0 bg-gray-900 text-white p-3">
 
           <h2 className="text-base font-bold text-center mb-8">
             Admin
@@ -86,7 +80,7 @@ const Dashboard = () => {
             ))}
 
           </ul>
-        </aside>
+        </aside>/*}
 
         {/* Main Content */}
         <main className="flex-1 min-w-0 p-4 md:p-6 overflow-x-hidden">
