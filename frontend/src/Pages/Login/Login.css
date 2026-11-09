@@ -1,0 +1,119 @@
+@reference "../../index.css";
+
+/* Login Page */
+.login-page {
+  @apply min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4;
+}
+
+/* Login Container */
+.login-container {
+  @apply w-full max-w-md rounded-xl bg-white p-8 shadow-lg;
+}
+
+/* Header */
+.login-header {
+  @apply mb-5 text-center;
+}
+
+.login-title {
+  @apply text-2xl font-bold text-gray-800;
+}
+
+/* Form */
+.login-form {
+  @apply flex flex-col gap-4;
+}
+
+.login-field {
+  @apply w-full;
+}
+
+.login-label {
+  @apply mb-2 block text-sm font-semibold text-gray-700;
+}
+
+.login-required {
+  @apply ml-1 text-red-500;
+}
+
+/* Input */
+.login-input-wrapper {
+  @apply relative;
+}
+
+.login-input {
+  @apply w-full rounded-lg border border-gray-300 py-1.5 pr-10 text-sm outline-none transition;
+}
+
+.login-input:focus {
+  @apply border-blue-500 ring-2 ring-blue-100;
+}
+
+.login-input-error {
+  @apply border-red-500;
+}
+
+.login-input-error:focus {
+  @apply border-red-500 ring-2 ring-red-100;
+}
+
+.login-input-success {
+  @apply border-green-500;
+}
+
+.login-input-success:focus {
+  @apply border-green-500 ring-2 ring-green-100;
+}
+
+/* Status Icons */
+.login-status-icon {
+  @apply absolute right-3 top-1/2 -translate-y-1/2;
+}
+
+.login-icon-error {
+  @apply text-red-500;
+}
+
+.login-icon-success {
+  @apply text-green-500;
+}
+
+/* Password Toggle */
+.login-password-toggle {
+  @apply absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600;
+}
+
+/* Validation Messages */
+.login-error-message {
+  @apply mt-2 flex items-center gap-2 text-sm text-red-600;
+}
+
+.login-error-icon {
+  @apply shrink-0;
+}
+
+.login-success-message {
+  @apply mb-5 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700;
+}
+
+/* Forgot Password */
+.login-forgot-wrapper {
+  @apply flex justify-end;
+}
+
+.login-forgot-link {
+  @apply text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline;
+}
+
+/* Signup */
+.login-signup-wrapper {
+  @apply mt-6 text-center;
+}
+
+.login-signup-text {
+  @apply text-sm text-gray-600;
+}
+
+.login-signup-link {
+  @apply font-semibold text-blue-600 hover:text-blue-800 hover:underline;
+}
