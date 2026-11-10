@@ -2,7 +2,8 @@
 import express from 'express';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
-
+import organizationRoutes from './routes/organizationRoutes.js';
+import donationRoutes from './routes/donationRoutes.js';
 export const app = express();
 
 app.disable('x-powered-by');
@@ -21,6 +22,8 @@ app.use('/api/auth', authRoutes);
 
 // User and Member management routes
 app.use('/api/user', userRoutes);
+app.use('/api/organizations', organizationRoutes);
+app.use('/api/donations', donationRoutes);
 
 // API 404 handler
 app.use('/api', (_req, res) =>
