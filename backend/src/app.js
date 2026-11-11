@@ -4,6 +4,10 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import organizationRoutes from './routes/organizationRoutes.js';
 import donationRoutes from './routes/donationRoutes.js';
+import programRoutes from './routes/programRoutes.js';
+import programCoordinatorRoutes from './routes/programCoordinatorRoutes.js';
+import programActivityRoutes from './routes/programActivityRoutes.js';
+import programDocumentRoutes from './routes/programDocumentRoutes.js';
 export const app = express();
 
 app.disable('x-powered-by');
@@ -24,7 +28,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/donations', donationRoutes);
-
+app.use('/api/programs', programRoutes);
+app.use('/api/program-coordinators', programCoordinatorRoutes);
+app.use('/api/program-activities', programActivityRoutes);
+app.use('/api/program-documents', programDocumentRoutes);
 // API 404 handler
 app.use('/api', (_req, res) =>
   res.status(404).json({
