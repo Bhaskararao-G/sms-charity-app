@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
   FaEyeSlash,
@@ -10,30 +11,43 @@ import {
   FaCircleExclamation,
 } from "react-icons/fa6";
 
+import SButton from "../../components/shared/Button/Button";
+
+import "./Signup.css";
+import apiServer from "../../services/authService";
+
 const Signup = () => {
   const navigate = useNavigate();
+
+  // Password visibility
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // Form fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  // Messages
   const [showError, setShowError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-
   const [message, setMessage] = useState("");
 
+  // Field errors
   const [nameError, setNameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
   const [confirmPasswordError, setConfirmPasswordError] = useState(false);
 
+  // Touched fields
   const [nameTouched, setNameTouched] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+
+  // Loading
+  const [loading, setLoading] = useState(false);
 
   // Email validation
   const validateEmail = (value) => {
@@ -41,12 +55,27 @@ const Signup = () => {
     return emailRegex.test(value.trim());
   };
 
-  // Handle Signup
-  const handleSignup = (e) => {
-    e.preventDefault();
+  // Input class helper
+  const getInputClass = (hasError, isValid) => {
+    if (hasError) return "signup-input signup-input-error";
 
+    if (isValid) return "signup-input signup-input-success";
+
+    return "signup-input signup-input-default";
+  };
+
+  // Reset messages
+  const resetMessages = () => {
     setShowError(false);
     setShowSuccess(false);
+    setMessage("");
+  };
+
+  // Signup API
+  const handleSignup = async (e) => {
+    e.preventDefault();
+
+    resetMessages();
 
     setNameError(false);
     setEmailError(false);
@@ -73,7 +102,7 @@ const Signup = () => {
       return;
     }
 
-    // Email empty validation
+    // Email validation
     if (!email.trim()) {
       setShowError(true);
       setEmailError(true);
@@ -81,7 +110,6 @@ const Signup = () => {
       return;
     }
 
-    // Email format validation
     if (!validateEmail(email)) {
       setShowError(true);
       setEmailError(true);
@@ -89,15 +117,14 @@ const Signup = () => {
       return;
     }
 
-    // Password empty validation
-    if (!password.trim()) {
+    // Password validation
+    if (!password) {
       setShowError(true);
       setPasswordError(true);
       setMessage("Please enter password");
       return;
     }
 
-    // Password length validation
     if (password.length < 8) {
       setShowError(true);
       setPasswordError(true);
@@ -106,7 +133,7 @@ const Signup = () => {
     }
 
     // Confirm password validation
-    if (!confirmPassword.trim()) {
+    if (!confirmPassword) {
       setShowError(true);
       setConfirmPasswordError(true);
       setMessage("Please confirm your password");
@@ -120,80 +147,127 @@ const Signup = () => {
       return;
     }
 
-    // Success
-    setShowSuccess(true);
-    setMessage("Signup validation successful!");
+    // API request
+    try {
+      setLoading(true);
 
-    console.log({
-      name: name.trim(),
-      email: email.trim(),
-      password,
-    });
-     navigate("/");
+      const response = await axios({
+        url: apiServer.Register.url,
+        method: apiServer.Register.method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        
+        data: {
+          fullName: name.trim(),
+          email: email.trim().toLowerCase(),
+          password: password,
+        },
+      });
 
-    // Add your signup API call here
+      if (response.data.success) {
+        setShowSuccess(true);
+        setShowError(false);
+
+        setMessage(response.data.message || "Registration successful!");
+
+        toast.success(response.data.message || "Account created successfully!");
+
+        // Clear form
+        setName("");
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+
+        setNameTouched(false);
+        setEmailTouched(false);
+        setPasswordTouched(false);
+        setConfirmPasswordTouched(false);
+
+        // Navigate to login
+        setTimeout(() => {
+          navigate("/");
+        }, 1500);
+      } else {
+        setShowError(true);
+        setMessage(response.data.message || "Registration failed");
+
+        toast.error(response.data.message || "Registration failed");
+      }
+    } catch (error) {
+      console.error("Signup Error:", error);
+
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Something went wrong. Please try again.";
+
+      setShowError(true);
+      setShowSuccess(false);
+      setMessage(errorMessage);
+
+      // Show backend error
+      toast.error(errorMessage);
+
+      // Highlight relevant fields if backend provides an error
+      if (error.response?.status === 409) {
+        setEmailError(true);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
-  
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-4 shadow-lg">
-        {/* Signup Header */}
-        <div className="text-center mb-4">
-          <h3 className="text-2xl font-bold text-gray-800">Create Account</h3>
+    <div className="signup-container">
+      <div className="signup-card">
+        {/* Header */}
+        <div className="signup-header">
+          <h3 className="signup-title">Create Account</h3>
         </div>
 
         {/* Success Message */}
         {showSuccess && (
-          <div className="mb-5 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+          <div className="signup-success-message">
             <FaCircleCheck className="shrink-0 text-lg" />
             <span>{message}</span>
           </div>
         )}
 
-        <form
-          onSubmit={handleSignup}
-          noValidate
-          className="flex flex-col gap-3"
-        >
-          {/* Name */}
-          <div>
-            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
-              Full Name <span className="ml-1 text-red-500">*</span>
+        {/* Signup Form */}
+        <form onSubmit={handleSignup} noValidate className="signup-form">
+          {/* Full Name */}
+          <div className="signup-group">
+            <Form.Label className="signup-label">
+              Full Name <span className="signup-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="signup-input-wrapper">
               <Form.Control
                 type="text"
                 placeholder="Enter your full name"
                 value={name}
+                disabled={loading}
                 onChange={(e) => {
                   setName(e.target.value);
                   setNameError(false);
-                  setShowError(false);
-                  setShowSuccess(false);
+                  resetMessages();
                   setNameTouched(true);
                 }}
                 onBlur={() => setNameTouched(true)}
-                className={`w-full rounded-sm border py-1.5 text-sm outline-none transition
-                  ${
-                    nameError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : nameTouched && name.trim().length >= 3
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={getInputClass(
+                  nameError,
+                  nameTouched && name.trim().length >= 3,
+                )}
               />
 
-              {nameError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : nameTouched && name.trim().length >= 3 ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
-              ) : null}
+              {nameError && (
+                <FaCircleExclamation className="signup-icon signup-icon-error" />
+              )}
             </div>
 
             {showError && nameError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+              <p className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
               </p>
@@ -201,43 +275,39 @@ const Signup = () => {
           </div>
 
           {/* Email */}
-          <div>
-            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
-              Email Address <span className="ml-1 text-red-500">*</span>
+          <div className="signup-group">
+            <Form.Label className="signup-label">
+              Email Address <span className="signup-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="signup-input-wrapper">
               <Form.Control
                 type="email"
                 placeholder="Enter your email"
                 value={email}
+                disabled={loading}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(false);
-                  setShowError(false);
-                  setShowSuccess(false);
+                  resetMessages();
                   setEmailTouched(true);
                 }}
                 onBlur={() => setEmailTouched(true)}
-                className={`w-full rounded-sm border py-1.5 text-sm outline-none transition
-                  ${
-                    emailError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : emailTouched && email.trim() && validateEmail(email)
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={getInputClass(
+                  emailError,
+                  emailTouched &&
+                    email.trim().length > 0 &&
+                    validateEmail(email),
+                )}
               />
 
-              {emailError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : emailTouched && email.trim() && validateEmail(email) ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
-              ) : null}
+              {emailError && (
+                <FaCircleExclamation className="signup-icon signup-icon-error" />
+              )}
             </div>
 
             {showError && emailError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+              <p className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
               </p>
@@ -245,43 +315,37 @@ const Signup = () => {
           </div>
 
           {/* Password */}
-          <div>
-            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
-              Password <span className="ml-1 text-red-500">*</span>
+          <div className="signup-group">
+            <Form.Label className="signup-label">
+              Password <span className="signup-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="signup-input-wrapper">
               <Form.Control
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
+                disabled={loading}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setPasswordError(false);
-                  setShowError(false);
-                  setShowSuccess(false);
+                  resetMessages();
                   setPasswordTouched(true);
                 }}
                 onBlur={() => setPasswordTouched(true)}
-                className={`w-full rounded-lg border py-1.5 text-sm outline-none transition
-                  ${
-                    passwordError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : passwordTouched && password.length >= 8
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={getInputClass(
+                  passwordError,
+                  passwordTouched && password.length >= 8,
+                )}
               />
 
               {passwordError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : passwordTouched && password.length >= 8 ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
+                <FaCircleExclamation className="signup-icon signup-icon-error" />
               ) : (
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                  className="signup-password-toggle"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
@@ -294,7 +358,7 @@ const Signup = () => {
             </div>
 
             {showError && passwordError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+              <p className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
               </p>
@@ -302,47 +366,39 @@ const Signup = () => {
           </div>
 
           {/* Confirm Password */}
-          <div>
-            <Form.Label className="mb-2 block text-sm font-semibold text-gray-700">
-              Confirm Password <span className="ml-1 text-red-500">*</span>
+          <div className="signup-group">
+            <Form.Label className="signup-label">
+              Confirm Password <span className="signup-required">*</span>
             </Form.Label>
 
-            <div className="relative">
+            <div className="signup-input-wrapper">
               <Form.Control
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm your password"
                 value={confirmPassword}
+                disabled={loading}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
                   setConfirmPasswordError(false);
-                  setShowError(false);
-                  setShowSuccess(false);
+                  resetMessages();
                   setConfirmPasswordTouched(true);
                 }}
                 onBlur={() => setConfirmPasswordTouched(true)}
-                className={`w-full rounded-lg border py-1.5 text-sm outline-none transition
-                  ${
-                    confirmPasswordError
-                      ? "border-red-500 focus:ring-2 focus:ring-red-100"
-                      : confirmPasswordTouched &&
-                          confirmPassword.length > 0 &&
-                          password === confirmPassword
-                        ? "border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  }`}
+                className={getInputClass(
+                  confirmPasswordError,
+                  confirmPasswordTouched &&
+                    confirmPassword.length > 0 &&
+                    password === confirmPassword,
+                )}
               />
 
               {confirmPasswordError ? (
-                <FaCircleExclamation className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
-              ) : confirmPasswordTouched &&
-                confirmPassword.length > 0 &&
-                password === confirmPassword ? (
-                <FaCircleCheck className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
+                <FaCircleExclamation className="signup-icon signup-icon-error" />
               ) : (
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                  className="signup-password-toggle"
                   aria-label={
                     showConfirmPassword
                       ? "Hide confirm password"
@@ -359,7 +415,7 @@ const Signup = () => {
             </div>
 
             {showError && confirmPasswordError && (
-              <p className="mt-2 flex items-center gap-2 text-sm text-red-600">
+              <p className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
               </p>
@@ -367,19 +423,18 @@ const Signup = () => {
           </div>
 
           {/* Signup Button */}
-          <Button type="submit" variant="primary" className="w-full mt-2">
-            Sign Up
-          </Button>
+          <SButton
+            type="submit"
+            label={loading ? "Creating Account..." : "SignUp"}
+            disabled={loading}
+          />
         </form>
 
         {/* Login Link */}
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="signup-login-section">
+          <p className="signup-login-text">
             Already have an account?{" "}
-            <Link
-              to="/"
-              className="font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-            >
+            <Link to="/" className="signup-login-link">
               Login
             </Link>
           </p>

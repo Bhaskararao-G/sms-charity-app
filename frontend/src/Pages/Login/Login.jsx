@@ -11,7 +11,12 @@ import {
 } from "react-icons/fa6";
 
 import SButton from "../../components/shared/Button/Button";
+
+
+
 import "./Login.css";
+import apiServer from "../../services/authService";
+import axios from "axios";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -31,14 +36,16 @@ const Login = () => {
   const [emailTouched, setEmailTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
 
+  const [isLoading, setIsLoading] = useState(false);
+
   // Email validation
   const validateEmail = (value) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(value.trim());
   };
 
-  // Handle Login
-  const handleLogin = (e) => {
+  // Login API
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     setShowError(false);
@@ -49,6 +56,7 @@ const Login = () => {
     setEmailTouched(true);
     setPasswordTouched(true);
 
+    // Email validation
     if (!email.trim()) {
       setShowError(true);
       setEmailError(true);
@@ -63,6 +71,7 @@ const Login = () => {
       return;
     }
 
+    // Password validation
     if (!password.trim()) {
       setShowError(true);
       setPasswordError(true);
@@ -73,19 +82,90 @@ const Login = () => {
     if (password.length < 8) {
       setShowError(true);
       setPasswordError(true);
-      setMessage(
-        "Please enter a valid password (minimum 8 characters)"
-      );
+      setMessage("Password must contain at least 8 characters");
       return;
     }
 
-    // Frontend validation successful
-    setShowSuccess(true);
-    setMessage("Login validation successful!");
+    try {
+      setIsLoading(true);
 
-    // Only set isLoggedIn after the server confirms login.
-    sessionStorage.setItem("isLoggedIn", "true");
-    navigate("/dashboard", { replace: true });
+      // Clear old authentication data
+      sessionStorage.removeItem("isLoggedIn");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+      sessionStorage.removeItem("email");
+
+      // API request
+      const response = await axios({
+        url: apiServer.Login.url,
+        method: apiServer.Login.method,
+        data: {
+          email: email.trim().toLowerCase(),
+          password: password,
+        },
+      });
+
+      const result = response.data;
+
+      // Extract token
+      const token =
+        result?.token ||
+        result?.data?.token ||
+        result?.accessToken ||
+        result?.data?.accessToken;
+
+      // Extract user
+      const user =
+        result?.user ||
+        result?.data?.user ||
+        result?.data;
+
+      // Save authentication details
+      if (token) {
+        sessionStorage.setItem("token", token);
+      }
+
+      if (user && typeof user === "object") {
+        sessionStorage.setItem("user", JSON.stringify(user));
+      }
+
+      sessionStorage.setItem(
+        "email",
+        email.trim().toLowerCase()
+      );
+
+      sessionStorage.setItem("isLoggedIn", "true");
+
+      setShowError(false);
+      setShowSuccess(true);
+      setMessage(result?.message || "Login successful!");
+
+      // Navigate to dashboard
+      navigate("/dashboard", { replace: true });
+
+    } catch (error) {
+      console.error("Login Error:", error);
+
+      setShowSuccess(false);
+      setShowError(true);
+
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        (error.code === "ERR_NETWORK"
+          ? "Unable to connect to server. Please check your backend."
+          : "Invalid email or password");
+
+      setMessage(errorMessage);
+
+      if (error.response?.status === 401) {
+        setEmailError(true);
+        setPasswordError(true);
+      }
+
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -105,6 +185,7 @@ const Login = () => {
           </div>
         )}
 
+        {/* Login Form */}
         <form
           onSubmit={handleLogin}
           noValidate
@@ -113,16 +194,19 @@ const Login = () => {
 
           {/* Email */}
           <div className="login-field">
+
             <Form.Label className="login-label">
               Email Address
               <span className="login-required">*</span>
             </Form.Label>
 
             <div className="login-input-wrapper">
+
               <Form.Control
                 type="email"
                 placeholder="Enter your email"
                 value={email}
+                disabled={isLoading}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(false);
@@ -135,24 +219,19 @@ const Login = () => {
                   emailError
                     ? "login-input-error"
                     : emailTouched &&
-                        email.trim() &&
-                        validateEmail(email)
-                      ? "login-input-success"
-                      : ""
+                      email.trim() &&
+                      validateEmail(email)
+                    ? "login-input-success"
+                    : ""
                 }`}
               />
 
-              {emailError ? (
+              {emailError && (
                 <FaCircleExclamation
                   className="login-status-icon login-icon-error"
                 />
-              ) : emailTouched &&
-                email.trim() &&
-                validateEmail(email) ? (
-                <FaCircleCheck
-                  className="login-status-icon login-icon-success"
-                />
-              ) : null}
+              )}
+
             </div>
 
             {showError && emailError && (
@@ -161,20 +240,24 @@ const Login = () => {
                 {message}
               </p>
             )}
+
           </div>
 
           {/* Password */}
           <div className="login-field">
+
             <Form.Label className="login-label">
               Password
               <span className="login-required">*</span>
             </Form.Label>
 
             <div className="login-input-wrapper">
+
               <Form.Control
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
+                disabled={isLoading}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setPasswordError(false);
@@ -187,25 +270,33 @@ const Login = () => {
                   passwordError
                     ? "login-input-error"
                     : passwordTouched && password.length >= 8
-                      ? "login-input-success"
-                      : ""
+                    ? "login-input-success"
+                    : ""
                 }`}
               />
 
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="login-password-toggle"
-                aria-label={
-                  showPassword ? "Hide password" : "Show password"
-                }
-              >
-                {showPassword ? (
-                  <FaRegEye size={18} />
-                ) : (
-                  <FaEyeSlash size={18} />
-                )}
-              </button>
+              {passwordError ? (
+                <FaCircleExclamation
+                  className="login-status-icon login-icon-error"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="login-password-toggle"
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                  disabled={isLoading}
+                >
+                  {showPassword ? (
+                    <FaRegEye size={18} />
+                  ) : (
+                    <FaEyeSlash size={18} />
+                  )}
+                </button>
+              )}
+
             </div>
 
             {showError && passwordError && (
@@ -214,6 +305,7 @@ const Login = () => {
                 {message}
               </p>
             )}
+
           </div>
 
           {/* Forgot Password */}
@@ -227,7 +319,11 @@ const Login = () => {
           </div>
 
           {/* Login Button */}
-          <SButton label="Login" type="submit" />
+          <SButton
+            label={isLoading ? "Logging in..." : "Login"}
+            type="submit"
+            disabled={isLoading}
+          />
 
         </form>
 
@@ -235,7 +331,10 @@ const Login = () => {
         <div className="login-signup-wrapper">
           <p className="login-signup-text">
             Don't have an account?{" "}
-            <Link to="/signup" className="login-signup-link">
+            <Link
+              to="/signup"
+              className="login-signup-link"
+            >
               Sign Up
             </Link>
           </p>
