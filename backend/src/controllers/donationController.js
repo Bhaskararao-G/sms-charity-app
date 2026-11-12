@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 import Donation from '../models/Donation.js';
 import DonationReceipt from '../models/DonationReceipt.js';
-import User from '../models/User.js';
+import MemberDetails from '../models/MemberDetails.js';
 import Organization from '../models/Organization.js';
 import { generateReceiptNumber } from '../utils/generateReceiptNumber.js';
 import PDFDocument from 'pdfkit';
+
 // Create Donation
 export const createDonation = async (req, res) => {
   const session = await mongoose.startSession();
@@ -15,7 +16,7 @@ export const createDonation = async (req, res) => {
     await session.withTransaction(async () => {
       const {
         donorType,
-        user,
+        member,
         organization,
         amount,
         paymentMethod,
@@ -56,29 +57,37 @@ export const createDonation = async (req, res) => {
 
       let donorData = {};
 
+      // Individual donor: member is MemberDetails _id
       if (donorType === 'individual') {
-        if (!mongoose.Types.ObjectId.isValid(user || '')) {
+        if (!mongoose.Types.ObjectId.isValid(member || '')) {
           throw Object.assign(
-            new Error('Please select a valid individual donor'),
+            new Error('Please select a valid individual member'),
             { statusCode: 400 }
           );
         }
 
-        const existingUser = await User.findOne({
-          _id: user,
-          status: 'active'
-        }).session(session);
+        const existingMember = await MemberDetails.findById(member)
+          .populate('user', 'fullName email role status')
+          .session(session);
 
-        if (!existingUser) {
+        if (!existingMember || !existingMember.user) {
           throw Object.assign(
-            new Error('Active individual donor not found'),
+            new Error('Member not found'),
             { statusCode: 404 }
           );
         }
 
-        donorData.user = existingUser._id;
+        if (existingMember.user.status !== 'active') {
+          throw Object.assign(
+            new Error('Member account is not active'),
+            { statusCode: 400 }
+          );
+        }
+
+        donorData.member = existingMember._id;
       }
 
+      // Organization donor
       if (donorType === 'organization') {
         if (!mongoose.Types.ObjectId.isValid(organization || '')) {
           throw Object.assign(
@@ -159,11 +168,13 @@ export const createDonation = async (req, res) => {
 export const updateDonation = async (req, res) => {
   try {
     const { id } = req.params;
-if (!mongoose.Types.ObjectId.isValid(id)) {
-  return res.status(400).json({
-    message: 'Invalid donation ID'
-  });
-}
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid donation ID'
+      });
+    }
+
     const {
       amount,
       paymentMethod,
@@ -219,22 +230,23 @@ if (!mongoose.Types.ObjectId.isValid(id)) {
 
       donation.donationDate = parsedDate;
     }
-const receipt = await DonationReceipt.findOne({
-  donation: donation._id
-});
 
-if (!receipt) {
-  return res.status(404).json({
-    message: 'Receipt not found for this donation'
-  });
-}
+    const receipt = await DonationReceipt.findOne({
+      donation: donation._id
+    });
+
+    if (!receipt) {
+      return res.status(404).json({
+        message: 'Receipt not found for this donation'
+      });
+    }
+
     await donation.save();
-    
 
     return res.status(200).json({
       message: 'Donation updated successfully',
       donation,
-  receipt
+      receipt
     });
 
   } catch (error) {
@@ -245,10 +257,18 @@ if (!receipt) {
   }
 };
 
+
+// Get All Donations
 export const getDonations = async (req, res) => {
   try {
     const donations = await Donation.find()
-      .populate('user', 'memberId fullName email')
+      .populate({
+        path: 'member',
+        populate: {
+          path: 'user',
+          select: 'fullName email role status'
+        }
+      })
       .populate('organization', 'name')
       .sort({ createdAt: -1 });
 
@@ -285,6 +305,9 @@ export const getDonations = async (req, res) => {
     });
   }
 };
+
+
+// Get Donation Receipt
 export const getDonationReceipt = async (req, res) => {
   try {
     const { receiptNumber } = req.params;
@@ -295,8 +318,11 @@ export const getDonationReceipt = async (req, res) => {
       path: 'donation',
       populate: [
         {
-          path: 'user',
-          select: 'memberId fullName email memberDetails'
+          path: 'member',
+          populate: {
+            path: 'user',
+            select: 'fullName email role status'
+          }
         },
         {
           path: 'organization',
@@ -323,6 +349,9 @@ export const getDonationReceipt = async (req, res) => {
     });
   }
 };
+
+
+// Download Donation Receipt PDF
 export const downloadDonationReceipt = async (req, res) => {
   try {
     const { receiptNumber } = req.params;
@@ -333,8 +362,11 @@ export const downloadDonationReceipt = async (req, res) => {
       path: 'donation',
       populate: [
         {
-          path: 'user',
-          select: 'memberId fullName email memberDetails'
+          path: 'member',
+          populate: {
+            path: 'user',
+            select: 'fullName email role status'
+          }
         },
         {
           path: 'organization',
@@ -343,17 +375,19 @@ export const downloadDonationReceipt = async (req, res) => {
       ]
     });
 
-    if (!receipt) {
+    if (!receipt || !receipt.donation) {
       return res.status(404).json({
-        message: 'Receipt not found'
+        message: 'Receipt or associated donation not found'
       });
     }
 
     const donation = receipt.donation;
+    const memberDetails = donation.member;
+    const memberUser = memberDetails?.user;
 
     const donorName =
       donation.donorType === 'individual'
-        ? donation.user?.fullName
+        ? memberUser?.fullName
         : donation.organization?.name;
 
     const doc = new PDFDocument({ margin: 50 });
@@ -371,6 +405,7 @@ export const downloadDonationReceipt = async (req, res) => {
       .text('SMS CHARITY', { align: 'center' });
 
     doc.moveDown();
+
     doc
       .fontSize(18)
       .text('DONATION RECEIPT', { align: 'center' });
@@ -385,15 +420,14 @@ export const downloadDonationReceipt = async (req, res) => {
     doc.moveDown();
 
     doc.text(`Donor Type: ${donation.donorType}`);
-doc.text(`Donor Name: ${donorName || 'N/A'}`);
+    doc.text(`Donor Name: ${donorName || 'N/A'}`);
 
-if (donation.donorType === 'individual' && donation.user) {
-  doc.text(`Member ID: ${donation.user.memberId || 'N/A'}`);
-  doc.text(`Email: ${donation.user.email || 'N/A'}`);
-  doc.text(
-    `Phone: ${donation.user.memberDetails?.phoneNumber || 'N/A'}`
-  );
-}
+    if (donation.donorType === 'individual' && memberDetails) {
+      doc.text(`Member ID: ${memberDetails.memberId || 'N/A'}`);
+      doc.text(`Email: ${memberUser?.email || 'N/A'}`);
+      doc.text(`Phone: ${memberDetails.phoneNumber || 'N/A'}`);
+    }
+
     doc.text(`Amount: Rs. ${donation.amount}`);
     doc.text(`Payment Method: ${donation.paymentMethod}`);
     doc.text(`Purpose: ${donation.purpose}`);
@@ -412,6 +446,86 @@ if (donation.donorType === 'individual' && donation.user) {
   } catch (error) {
     return res.status(500).json({
       message: 'Failed to download receipt',
+      error: error.message
+    });
+  }
+};
+// Archive Donation
+export const archiveDonation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid donation ID'
+      });
+    }
+
+    const donation = await Donation.findById(id);
+
+    if (!donation) {
+      return res.status(404).json({
+        message: 'Donation not found'
+      });
+    }
+
+    if (donation.status === 'archived') {
+      return res.status(400).json({
+        message: 'Donation is already archived'
+      });
+    }
+
+    donation.status = 'archived';
+    await donation.save();
+
+    return res.status(200).json({
+      message: 'Donation archived successfully',
+      donation
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to archive donation',
+      error: error.message
+    });
+  }
+};
+// Activate Archived Donation
+export const activateDonation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid donation ID'
+      });
+    }
+
+    const donation = await Donation.findById(id);
+
+    if (!donation) {
+      return res.status(404).json({
+        message: 'Donation not found'
+      });
+    }
+
+    if (donation.status === 'active') {
+      return res.status(400).json({
+        message: 'Donation is already active'
+      });
+    }
+
+    donation.status = 'active';
+    await donation.save();
+
+    return res.status(200).json({
+      message: 'Donation activated successfully',
+      donation
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to activate donation',
       error: error.message
     });
   }

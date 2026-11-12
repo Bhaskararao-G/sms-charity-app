@@ -1,18 +1,11 @@
-
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    memberId: {
-      type: String,
-      unique: true,
-      required: true
-    },
-
     fullName: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     email: {
@@ -20,74 +13,51 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
     },
 
     password: {
       type: String,
       required: true,
-      select: false
+      select: false,
     },
 
     role: {
       type: String,
-      enum: ['admin', 'member'],
-      default: 'member'
+      enum: ["admin", "member"],
+      default: "member",
     },
 
     status: {
       type: String,
-      enum: ['active', 'archived'],
-      default: 'active'
-    },
-
-    memberDetails: {
-      phoneNumber: {
-        type: String,
-        trim: true
-      },
-
-      bloodGroup: {
-        type: String,
-        trim: true
-      },
-
-      education: {
-        type: String,
-        trim: true
-      },
-
-      address: {
-        type: String,
-        trim: true
-      },
-
-      occupation: {
-        type: String,
-        trim: true
-      }
+      enum: ["active", "archived"],
+      default: "active",
     },
 
     resetPasswordToken: {
       type: String,
-      select: false
+      select: false,
     },
 
     resetPasswordExpires: {
       type: Date,
-      select: false
+      select: false,
     },
-
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    }
+    
   },
+
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
-const User = mongoose.model('User', userSchema);
+userSchema.virtual("memberDetails", {
+  ref: "MemberDetails",
+  localField: "_id",
+  foreignField: "user",
+  justOne: true,
+});
+
+const User = mongoose.model("User", userSchema);
 
 export default User;

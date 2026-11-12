@@ -1,20 +1,21 @@
-import express from 'express';
+import express from "express";
 import cors from "cors";
-import authRoutes from './routes/authRoutes.js';
-import userRoutes from './routes/userRoutes.js';
-import organizationRoutes from './routes/organizationRoutes.js';
-import donationRoutes from './routes/donationRoutes.js';
-import programRoutes from './routes/programRoutes.js';
-import programCoordinatorRoutes from './routes/programCoordinatorRoutes.js';
-import programActivityRoutes from './routes/programActivityRoutes.js';
-import programDocumentRoutes from './routes/programDocumentRoutes.js';
-import programBeneficiaryRoutes from './routes/programBeneficiaryRoutes.js';
-import donationAllocationRoutes from './routes/donationAllocationRoutes.js';
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import memberDetailsRoutes from "./routes/memberDetailsRoutes.js";
+import organizationRoutes from "./routes/organizationRoutes.js";
+import donationRoutes from "./routes/donationRoutes.js";
+import programRoutes from "./routes/programRoutes.js";
+import programCoordinatorRoutes from "./routes/programCoordinatorRoutes.js";
+import programActivityRoutes from "./routes/programActivityRoutes.js";
+import programDocumentRoutes from "./routes/programDocumentRoutes.js";
+import programBeneficiaryRoutes from "./routes/programBeneficiaryRoutes.js";
+import donationAllocationRoutes from "./routes/donationAllocationRoutes.js";
 export const app = express();
 
-app.disable('x-powered-by');
+app.disable("x-powered-by");
 
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: "100kb" }));
 
 // CORS configuration
 app.use(
@@ -23,56 +24,51 @@ app.use(
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
-  })
+  }),
 );
 
-app.get('/api/health', (_req, res) => {
+app.get("/api/health", (_req, res) => {
   res.json({
-    status: 'ok',
-    service: 'sms-charity-api'
+    status: "ok",
+    service: "sms-charity-api",
   });
 });
 
 // Authentication routes
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
 
 // User and Member management routes
-app.use('/api/user', userRoutes);
-app.use('/api/organizations', organizationRoutes);
-app.use('/api/donations', donationRoutes);
-app.use('/api/programs', programRoutes);
-app.use('/api/program-coordinators', programCoordinatorRoutes);
-app.use('/api/program-activities', programActivityRoutes);
-app.use('/api/program-documents', programDocumentRoutes);
-app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
-app.use('/api/donation-allocations', donationAllocationRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/members", memberDetailsRoutes);
+app.use("/api/organizations", organizationRoutes);
+app.use("/api/donations", donationRoutes);
+app.use("/api/programs", programRoutes);
+app.use("/api/program-coordinators", programCoordinatorRoutes);
+app.use("/api/program-activities", programActivityRoutes);
+app.use("/api/program-documents", programDocumentRoutes);
+app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
+app.use("/api/donation-allocations", donationAllocationRoutes);
 // API 404 handler
-app.use('/api', (_req, res) =>
+app.use("/api", (_req, res) =>
   res.status(404).json({
-    error: 'API endpoint not found'
-  })
+    error: "API endpoint not found",
+  }),
 );
 
 // General 404 handler
 app.use((_req, res) =>
   res.status(404).json({
-    error: 'Not found'
-  })
+    error: "Not found",
+  }),
 );
 
 // Error handler
 app.use((error, _req, res, _next) => {
-  const status =
-    error.status >= 400 && error.status < 500
-      ? error.status
-      : 500;
+  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
 
   if (status === 500) console.error(error);
 
   res.status(status).json({
-    error:
-      status === 500
-        ? 'Internal server error'
-        : 'Invalid request'
+    error: status === 500 ? "Internal server error" : "Invalid request",
   });
 });

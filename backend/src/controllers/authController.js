@@ -1,12 +1,13 @@
 
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import MemberDetails from '../models/MemberDetails.js';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { sendEmail } from '../config/email.js';
 import { generateMemberId } from '../utils/generateMemberId.js';
 
-// 1. Register User - Every signup user becomes Admin
+
 export const registerUser = async (req, res) => {
   try {
     const { fullName, email, password } = req.body;
@@ -37,43 +38,59 @@ export const registerUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Generate automatic Member ID
-    const memberId = await generateMemberId();
-
-    // Create Admin in User collection
+    // Create Admin User
     const newUser = await User.create({
-      memberId,
       fullName: fullName.trim(),
       email: normalizedEmail,
       password: hashedPassword,
       role: 'admin',
-      status: 'active',
-      memberDetails: {}
+      status: 'active'
     });
 
-    return res.status(201).json({
-      message: 'Admin registration successful',
-      user: {
-        id: newUser._id,
-        memberId: newUser.memberId,
-        fullName: newUser.fullName,
-        email: newUser.email,
-        role: newUser.role,
-        status: newUser.status
-      }
-    });
+    try {
+      // Generate Member ID
+      const memberId = await generateMemberId();
+
+      // Create separate MemberDetails record
+      const memberDetails = await MemberDetails.create({
+        user: newUser._id,
+        memberId,
+        createdBy: newUser._id
+      });
+
+      return res.status(201).json({
+        message: 'Admin registration successful',
+        user: {
+          id: newUser._id,
+          fullName: newUser.fullName,
+          email: newUser.email,
+          role: newUser.role,
+          status: newUser.status
+        },
+        memberDetails: {
+          id: memberDetails._id,
+          memberId: memberDetails.memberId
+        }
+      });
+
+    } catch (memberError) {
+      // Rollback User if MemberDetails creation fails
+      await User.findByIdAndDelete(newUser._id);
+      throw memberError;
+    }
 
   } catch (error) {
     console.error('Registration error:', error);
 
     if (error.code === 11000) {
       return res.status(409).json({
-        message: 'Email already registered'
+        message: 'Duplicate email or member ID'
       });
     }
 
     return res.status(500).json({
-      message: 'Registration failed'
+      message: 'Registration failed',
+      error: error.message
     });
   }
 };
@@ -122,13 +139,16 @@ export const loginUser = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
     );
+    const memberDetails = await MemberDetails.findOne({
+  user: user._id
+});
 
     return res.status(200).json({
       message: 'Login successful',
       token,
       user: {
         id: user._id,
-        memberId: user.memberId,
+        memberId: memberDetails?.memberId || null,
         fullName: user.fullName,
         email: user.email,
         role: user.role,

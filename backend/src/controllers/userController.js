@@ -1,73 +1,18 @@
 
-import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
-import { generateMemberId } from '../utils/generateMemberId.js';
 
-// 1. Admin creates a new Member
-export const createUser = async (req, res) => {
-  try {
-    const {
-      fullName,
-      email,
-      memberDetails
-    } = req.body;
-
-    if (!fullName || !email) {
-      return res.status(400).json({
-        message: 'Please provide fullName and email'
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-
-    const existingUser = await User.findOne({
-      email: normalizedEmail
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        message: 'Email already registered'
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash('12345678', 10);
-
-    const memberId = await generateMemberId();
-
-    const user = await User.create({
-      memberId,
-      fullName,
-      email: normalizedEmail,
-      password: hashedPassword,
-      role: 'member',
-      memberDetails: memberDetails || {},
-      createdBy: req.user._id
-    });
-
-    const safeUser = await User.findById(user._id)
-  .select('-password -resetPasswordToken -resetPasswordExpires');
-
-return res.status(201).json({
-  message: 'Member created successfully',
-  user: safeUser
-});
-
-  } catch (error) {
-    console.error('Create user error:', error);
-
-    return res.status(500).json({
-      message: 'Failed to create user'
-    });
-  }
-};
-
-
-// 2. Get all Users (Admins + Members)
+// 1. Get All Users
 export const getUsers = async (req, res) => {
   try {
     const users = await User.find()
       .select('-password -resetPasswordToken -resetPasswordExpires')
-      .populate('createdBy', 'fullName email')
+      .populate({
+        path: 'memberDetails',
+        populate: {
+          path: 'createdBy',
+          select: 'fullName email'
+        }
+      })
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -80,18 +25,25 @@ export const getUsers = async (req, res) => {
     console.error('Get users error:', error);
 
     return res.status(500).json({
-      message: 'Failed to fetch users'
+      message: 'Failed to fetch users',
+      error: error.message
     });
   }
 };
 
 
-// 3. Get User by ID
+// 2. Get User By ID
 export const getUserById = async (req, res) => {
   try {
     const user = await User.findById(req.params.id)
       .select('-password -resetPasswordToken -resetPasswordExpires')
-      .populate('createdBy', 'fullName email');
+      .populate({
+        path: 'memberDetails',
+        populate: {
+          path: 'createdBy',
+          select: 'fullName email'
+        }
+      });
 
     if (!user) {
       return res.status(404).json({
@@ -108,17 +60,17 @@ export const getUserById = async (req, res) => {
     console.error('Get user error:', error);
 
     return res.status(500).json({
-      message: 'Failed to fetch user'
+      message: 'Failed to fetch user',
+      error: error.message
     });
   }
 };
 
 
-// 4. Update User and Member Details
+// 3. Update User
 export const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-
     const updates = {};
 
     const allowedFields = ['fullName', 'email'];
@@ -128,24 +80,7 @@ export const updateUser = async (req, res) => {
         updates[field] =
           field === 'email'
             ? req.body[field].toLowerCase().trim()
-            : req.body[field];
-      }
-    }
-
-    const allowedMemberFields = [
-      'phoneNumber',
-      'bloodGroup',
-      'education',
-      'address',
-      'occupation'
-    ];
-
-    if (req.body.memberDetails) {
-      for (const field of allowedMemberFields) {
-        if (req.body.memberDetails[field] !== undefined) {
-          updates[`memberDetails.${field}`] =
-            req.body.memberDetails[field];
-        }
+            : req.body[field].trim();
       }
     }
 
@@ -185,19 +120,23 @@ export const updateUser = async (req, res) => {
     }
 
     return res.status(500).json({
-      message: 'Failed to update user'
+      message: 'Failed to update user',
+      error: error.message
     });
   }
 };
 
 
-// 5. Archive User
+// 4. Archive User
 export const archiveUser = async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { status: 'archived' },
-      { returnDocument: 'after' }
+      {
+        returnDocument: 'after',
+        runValidators: true
+      }
     ).select('-password -resetPasswordToken -resetPasswordExpires');
 
     if (!user) {
@@ -215,19 +154,23 @@ export const archiveUser = async (req, res) => {
     console.error('Archive user error:', error);
 
     return res.status(500).json({
-      message: 'Failed to archive user'
+      message: 'Failed to archive user',
+      error: error.message
     });
   }
 };
 
 
-// 6. Activate User
+// 5. Activate User
 export const activateUser = async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { status: 'active' },
-      { returnDocument: 'after' }
+      {
+        returnDocument: 'after',
+        runValidators: true
+      }
     ).select('-password -resetPasswordToken -resetPasswordExpires');
 
     if (!user) {
@@ -245,13 +188,14 @@ export const activateUser = async (req, res) => {
     console.error('Activate user error:', error);
 
     return res.status(500).json({
-      message: 'Failed to activate user'
+      message: 'Failed to activate user',
+      error: error.message
     });
   }
 };
 
 
-// 7. Make Member Admin
+// 6. Promote Member to Admin
 export const makeAdmin = async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(
@@ -278,7 +222,8 @@ export const makeAdmin = async (req, res) => {
     console.error('Make admin error:', error);
 
     return res.status(500).json({
-      message: 'Failed to make user admin'
+      message: 'Failed to make user admin',
+      error: error.message
     });
   }
 };

@@ -8,7 +8,11 @@ const organizationSchema = new mongoose.Schema(
       required: true,
       trim: true,
       unique: true
-    }
+    },status: {
+  type: String,
+  enum: ['active', 'archived'],
+  default: 'active'
+}
   },
   { timestamps: true }
 );

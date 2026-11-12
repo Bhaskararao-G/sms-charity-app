@@ -2,7 +2,6 @@
 import express from 'express';
 
 import {
-  createUser,
   getUsers,
   getUserById,
   updateUser,
@@ -11,33 +10,32 @@ import {
   makeAdmin
 } from '../controllers/userController.js';
 
-import { protect } from '../middleware/authMiddleware.js';
-import { adminOnly } from '../middleware/adminMiddleware.js';
+import {
+  protect,
+  adminOnly
+} from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// All user CRUD operations require Admin authentication
 router.use(protect, adminOnly);
 
-// Create Member
-router.post('/create', createUser);
+// Get all users
+router.get('/', getUsers);
 
-// Get all Users
-router.get('/get', getUsers);
+// Get user by ID
+router.get('/:id', getUserById);
 
-// Get User by ID
-router.get('/get/:id', getUserById);
+// Update user name and email
+router.put('/:id', updateUser);
 
-// Update User and Member Details
-router.put('/update/:id', updateUser);
+// Archive user
+router.patch('/:id/archive', archiveUser);
 
-// Archive User
-router.patch('/archive/:id', archiveUser);
+// Activate user
+router.patch('/:id/activate', activateUser);
 
-// Activate User
-router.patch('/activate/:id', activateUser);
-
-// Promote Member to Admin
-router.patch('/make-admin/:id', makeAdmin);
+// Promote member to admin
+router.patch('/:id/make-admin', makeAdmin);
 
 export default router;
+
