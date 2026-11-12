@@ -8,6 +8,8 @@ import programRoutes from './routes/programRoutes.js';
 import programCoordinatorRoutes from './routes/programCoordinatorRoutes.js';
 import programActivityRoutes from './routes/programActivityRoutes.js';
 import programDocumentRoutes from './routes/programDocumentRoutes.js';
+import programBeneficiaryRoutes from './routes/programBeneficiaryRoutes.js';
+import donationAllocationRoutes from './routes/donationAllocationRoutes.js';
 export const app = express();
 
 app.disable('x-powered-by');
@@ -32,6 +34,8 @@ app.use('/api/programs', programRoutes);
 app.use('/api/program-coordinators', programCoordinatorRoutes);
 app.use('/api/program-activities', programActivityRoutes);
 app.use('/api/program-documents', programDocumentRoutes);
+app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
+app.use('/api/donation-allocations', donationAllocationRoutes);
 // API 404 handler
 app.use('/api', (_req, res) =>
   res.status(404).json({
