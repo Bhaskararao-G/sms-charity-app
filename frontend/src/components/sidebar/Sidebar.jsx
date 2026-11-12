@@ -1,5 +1,5 @@
 
-import React from "react";
+import { NavLink } from "react-router-dom";
 import {
   FaHome,
   FaUsers,
@@ -12,8 +12,8 @@ import {
 
 const Sidebar = ({ isOpen, onClose }) => {
   const menuItems = [
-    { name: "Dashboard", icon: <FaHome /> },
-    { name: "Members", icon: <FaUsers /> },
+    { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
+    { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
     { name: "Donations", icon: <FaBox /> },
     { name: "Events", icon: <FaShoppingCart /> },
     { name: "Reports", icon: <FaChartBar /> },
@@ -24,49 +24,62 @@ const Sidebar = ({ isOpen, onClose }) => {
     <>
       {/* Mobile overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+        <button
+          type="button"
+          className="dashboard-sidebar-overlay"
           onClick={onClose}
+          aria-label="Close sidebar"
+          tabIndex={-1}
         />
       )}
 
       <aside
-        className={`
-          fixed md:sticky top-14 left-0 z-50
-          h-[calc(100vh-3.5rem)] w-56 shrink-0
-          bg-gray-900 text-white p-3
-          transform transition-transform duration-300
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
-          md:translate-x-0
-        `}
+        id="dashboard-sidebar"
+        aria-label="Dashboard sidebar"
+        className={`dashboard-sidebar ${isOpen ? "is-open" : ""}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onClose();
+        }}
       >
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-base font-bold">Admin</h2>
+        <div className="dashboard-sidebar-header">
+          <h2>Admin</h2>
 
           <button
             type="button"
             onClick={onClose}
-            className="md:hidden text-white text-xl"
+            className="dashboard-sidebar-close"
             aria-label="Close sidebar"
           >
             <FaTimes />
           </button>
         </div>
 
-        <ul className="space-y-3 pl-0 list-none">
-          {menuItems.map((item, index) => (
-            <li
-              key={item.name}
-              onClick={onClose}
-              className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition ${
-                index === 0 ? "bg-blue-600" : "hover:bg-gray-700"
-              }`}
-            >
-              <span className="text-lg">{item.icon}</span>
-              <span>{item.name}</span>
+        <nav aria-label="Dashboard navigation">
+        <ul className="dashboard-sidebar-menu">
+          {menuItems.map((item) => (
+            <li key={item.name}>
+              {item.path ? (
+                <NavLink
+                  to={item.path}
+                  end={item.end}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `dashboard-sidebar-item ${isActive ? "is-active" : ""}`
+                  }
+                >
+                  <span className="dashboard-sidebar-icon">{item.icon}</span>
+                  <span>{item.name}</span>
+                </NavLink>
+              ) : (
+                <span className="dashboard-sidebar-item">
+                  <span className="dashboard-sidebar-icon">{item.icon}</span>
+                  <span>{item.name}</span>
+                </span>
+              )}
             </li>
           ))}
         </ul>
+        </nav>
       </aside>
     </>
   );
