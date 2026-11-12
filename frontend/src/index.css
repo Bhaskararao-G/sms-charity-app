@@ -1,6 +1,7 @@
 
 @import "tailwindcss";
 
+
 /* Hide scrollbar in all browsers */
 .scrollbar-hide {
   -ms-overflow-style: none !important;

@@ -6,9 +6,13 @@ import {
   FaShoppingCart,
   FaChartBar,
 } from "react-icons/fa";
-import React, { useState } from "react";
+import MyNavbar from "../../components/navbar/Navbar";
+import Sidebar from "./Sidebar/Sidebar";
+import DashBoardRoutes from "../../routes/DashBoardRoutes";
 const Dashboard = () => {
-   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+import React, { useState } from "react";
+  
   const dashboardCards = [
     {
       title: "Total Users",
@@ -41,79 +45,69 @@ const Dashboard = () => {
   ];
 
   return (
-    <div>
-    <div className="min-h-screen bg-gray-100 pt-14">
+    <div className="min-h-screen bg-gray-100">
+
+      {/* Navbar */}
       <MyNavbar
-  onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
-/>
-<div className="flex min-h-[calc(100vh-4rem)]">
-<Sidebar
-  isOpen={isSidebarOpen}
-  onClose={() => setIsSidebarOpen(false)}
-/>
-      
+        setSidebarOpen={setSidebarOpen}
+      />
 
-        {/*Sidebar */}
-       {/* <aside className="hidden md:block w-52 shrink-0 bg-gray-900 text-white p-3">
+      {/* Sidebar + Main Content */}
+      <div className="flex gap-4 min-h-[calc(100vh-4rem)]">
 
-          <h2 className="text-base font-bold text-center mb-8">
-            Admin
-          </h2>
-
-          <ul className="space-y-3 pl-0 list-none">
-
-            {menuItems.map((item, index) => (
-              <li
-                key={item.name}
-                className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition ${
-                  index === 0
-                    ? "bg-blue-600"
-                    : "hover:bg-gray-700"
-                }`}
-              >
-                <span className="text-lg">
-                  {item.icon}
-                </span>
-
-                <span>{item.name}</span>
-              </li>
-            ))}
-
-          </ul>
-        </aside>/*}
+        {/* Sidebar */}
+        <Sidebar
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+        />
 
         {/* Main Content */}
-        <main className="flex-1 min-w-0 p-4 md:p-6 overflow-x-hidden">
+        <main className="
+          min-w-0 flex-1
+          md:p-6
+          lg:ml-64
+          sm:p-6
+        ">
 
           {/* Dashboard Header */}
-          <div className="bg-white rounded-lg shadow-sm p-4 flex flex-wrap justify-between items-center gap-3">
-
+          {/* <div className="
+            bg-white rounded-lg shadow-sm mt-8 p-3
+            flex flex-wrap justify-between
+            items-center gap-3
+          ">
             <h2 className="text-xl font-bold text-gray-800">
               Dashboard
             </h2>
 
             <div className="flex items-center gap-3">
-
               <span className="text-gray-600">
                 Welcome, Admin
               </span>
 
-              <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+              <div className="
+                w-10 h-10 rounded-full
+                bg-blue-600 text-white
+                flex items-center justify-center font-bold
+              ">
                 A
               </div>
-
             </div>
-          </div>
+          </div> */}
 
           {/* Dashboard Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mt-6">
-
+          {/* <div className="
+            grid grid-cols-1 sm:grid-cols-2
+            xl:grid-cols-4 gap-5 mt-6
+          ">
             {dashboardCards.map((card) => (
               <div
                 key={card.title}
-                className="bg-white p-5 rounded-xl shadow-sm hover:shadow-lg transition"
+                className="
+                  bg-white p-5 rounded-xl
+                  shadow-sm hover:shadow-lg
+                  transition
+                "
               >
-
                 <div className="flex justify-between items-center">
 
                   <div>
@@ -121,7 +115,10 @@ const Dashboard = () => {
                       {card.title}
                     </p>
 
-                    <h3 className="text-2xl font-bold text-gray-800 mt-2">
+                    <h3 className="
+                      text-2xl font-bold
+                      text-gray-800 mt-2
+                    ">
                       {card.count}
                     </h3>
 
@@ -130,21 +127,23 @@ const Dashboard = () => {
                     </p>
                   </div>
 
-                  <div
-                    className={`${card.color} text-white p-4 rounded-lg text-xl`}
-                  >
+                  <div className={`
+                    ${card.color}
+                    text-white p-4 rounded-lg text-xl
+                  `}>
                     {card.icon}
                   </div>
 
                 </div>
               </div>
             ))}
-
-          </div>
+          </div> */}
 
           {/* Dashboard Information */}
-          <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
-
+          {/* <div className="
+            bg-white rounded-xl shadow-sm
+            p-6 mt-6
+          ">
             <h3 className="text-xl font-bold text-gray-800 mb-3">
               Welcome to Admin Dashboard
             </h3>
@@ -153,12 +152,11 @@ const Dashboard = () => {
               Manage your users, products, orders and business
               activities from one place.
             </p>
-
-          </div>
+          </div> */}
+          <DashBoardRoutes />
 
         </main>
       </div>
-    </div>
     </div>
   );
 };
