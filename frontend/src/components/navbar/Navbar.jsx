@@ -1,9 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Navbar, Nav, Container } from "react-bootstrap";
-import { FaHandHoldingHeart, FaBell, FaUserCircle } from "react-icons/fa";
+import {
+  FaHandHoldingHeart,
+  FaBell,
+  FaUserCircle,
+  FaBars,
+} from "react-icons/fa";
 
-const MyNavbar = () => {
+const MyNavbar = ({ onMenuClick }) => {
   return (
     <Navbar
       bg="primary"
@@ -13,6 +18,14 @@ const MyNavbar = () => {
       className="shadow-sm"
     >
       <Container fluid className="px-3 px-md-4">
+        <button
+  type="button"
+  onClick={onMenuClick}
+  className="d-md-none btn btn-outline-light me-2"
+  aria-label="Open sidebar"
+>
+  <FaBars />
+</button>
         {/* Brand */}
         <Navbar.Brand
           as={Link}
@@ -27,7 +40,7 @@ const MyNavbar = () => {
         <Navbar.Toggle aria-controls="charity-navbar" />
 
         <Navbar.Collapse id="charity-navbar">
-          <Nav className="ms-auto align-items-lg-center gap-lg-3">
+          <Nav className="ms-auto align-items-end align-items-lg-center gap-lg-3">
             <Nav.Link
               as={Link}
               to="/"

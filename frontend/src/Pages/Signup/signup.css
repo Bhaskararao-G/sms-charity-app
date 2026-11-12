@@ -1,0 +1,107 @@
+@reference "../../index.css";
+
+/* Main Signup Container */
+.signup-container {
+  @apply min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4;
+}
+
+/* Signup Card */
+.signup-card {
+  @apply w-full max-w-md rounded-xl bg-white p-4 shadow-lg;
+}
+
+/* Header */
+.signup-header {
+  @apply mb-4 text-center;
+}
+
+.signup-title {
+  @apply text-2xl font-bold text-gray-800;
+}
+
+/* Form */
+.signup-form {
+  @apply flex flex-col gap-3;
+}
+
+/* Form Group */
+.signup-group {
+  @apply relative;
+}
+
+/* Labels */
+.signup-label {
+  @apply mb-2 block text-sm font-semibold text-gray-700;
+}
+
+.signup-required {
+  @apply ml-1 text-red-500;
+}
+
+/* Input Wrapper */
+.signup-input-wrapper {
+  @apply relative;
+}
+
+/* Input */
+.signup-input {
+  @apply w-full rounded-lg border px-3 py-2 text-sm outline-none transition;
+}
+
+.signup-input-default {
+  @apply border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+}
+
+.signup-input-error {
+  @apply border-red-500 focus:ring-2 focus:ring-red-100;
+}
+
+.signup-input-success {
+  @apply border-green-500 focus:ring-2 focus:ring-green-100;
+}
+
+/* Icons */
+.signup-icon {
+  @apply absolute right-3 top-1/2 -translate-y-1/2;
+}
+
+.signup-icon-error {
+  @apply text-red-500;
+}
+
+.signup-icon-success {
+  @apply text-green-500;
+}
+
+/* Password Toggle */
+.signup-password-toggle {
+  @apply absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600;
+}
+
+/* Error Message */
+.signup-error-message {
+  @apply mt-2 flex items-center gap-2 text-sm text-red-600;
+}
+
+/* Success Message */
+.signup-success-message {
+  @apply mb-5 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700;
+}
+
+/* Button */
+.signup-button {
+  @apply mt-2 w-full;
+}
+
+/* Login */
+.signup-login-section {
+  @apply mt-6 text-center;
+}
+
+.signup-login-text {
+  @apply text-sm text-gray-600;
+}
+
+.signup-login-link {
+  @apply font-semibold text-blue-600 hover:text-blue-800 hover:underline;
+}
