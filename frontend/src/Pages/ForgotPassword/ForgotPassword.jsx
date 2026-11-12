@@ -1,7 +1,9 @@
 
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Form, Button } from "react-bootstrap";
+import { Form } from "react-bootstrap";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
   FaCheckCircle,
@@ -9,18 +11,21 @@ import {
   FaArrowLeft,
 } from "react-icons/fa";
 
-// import "./forgotpassword.css";
+import SButton from "../../components/shared/Button/Button";
+
+
+import "./ForgotPassword.css";
+import apiServer from "../../services/authService";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
-
   const [touched, setTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // Email validation
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-    email.trim()
-  );
+  const emailValid =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   // Error validation
   const error = !email.trim()
@@ -32,8 +37,14 @@ const ForgotPassword = () => {
   const showError = (touched || submitted) && !!error;
   const showSuccess = (touched || submitted) && !error;
 
+  // Handle Email Change
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
+    setSubmitted(false);
+  };
+
   // Handle Submit
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setSubmitted(true);
@@ -43,77 +54,103 @@ const ForgotPassword = () => {
       return;
     }
 
-    // console.log("Forgot Password Email:", email.trim());
+    try {
+      setLoading(true);
 
-    // alert("Password reset request submitted successfully!");
+      const response = await axios({
+        url: apiServer.ForgotPassword.url,
+        method: apiServer.ForgotPassword.method,
+        data: {
+          email: email.trim(),
+        },
+      });
 
-    // Connect your forgot password API here.
+      console.log("Forgot Password Response:", response.data);
+
+      toast.success(
+        response.data?.message ||
+        "Password reset instructions have been sent to your email."
+      );
+
+      setEmail("");
+      setTouched(false);
+      setSubmitted(false);
+
+    } catch (error) {
+      console.error(
+        "Forgot Password Error:",
+        error.response?.data || error.message
+      );
+
+      toast.error(
+        error.response?.data?.message ||
+        "Unable to process your request. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-4">
-
-      <div className="w-full max-w-md rounded-xl border-0 bg-white shadow-lg">
-
-        <div className="p-6 sm:p-8">
+    <div className="forgot-page">
+      <div className="forgot-card">
+        <div className="forgot-card-content">
 
           {/* Header */}
-          <div className="mb-6 text-center">
-
-            <h4 className="text-2xl font-bold text-gray-800">
+          <div className="forgot-header">
+            <h4 className="forgot-title">
               Forgot Password?
             </h4>
-
           </div>
+
+          {/* Description */}
+          <p className="forgot-description">
+            Enter your registered email address to receive
+            password reset instructions.
+          </p>
 
           {/* Forgot Password Form */}
           <Form onSubmit={handleSubmit} noValidate>
 
             {/* Email */}
-            <Form.Group className="pb-6">
+            <Form.Group className="forgot-form-group">
 
-              <Form.Label className="mb-2 block text-base font-semibold text-gray-700">
-
+              <Form.Label className="forgot-label">
                 Email Address
-
-                <span className="ml-1 text-red-500">
-                  *
-                </span>
-
+                <span className="forgot-required">*</span>
               </Form.Label>
 
-              <div className="relative">
+              <div className="forgot-input-wrapper">
 
                 <Form.Control
                   type="email"
                   size="md"
                   placeholder="Enter your registered email"
                   value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                  }}
+                  onChange={handleEmailChange}
                   onBlur={() => setTouched(true)}
-                  className={`rounded-sm text-sm shadow-none transition
-                    ${
-                      showError
-                        ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-                        : showSuccess
-                        ? "border-green-500 focus:border-green-500 focus:ring-2 focus:ring-green-100"
-                        : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    }`}
+                  className={`forgot-input ${
+                    showError
+                      ? "forgot-input-error"
+                      : showSuccess
+                      ? "forgot-input-success"
+                      : "forgot-input-default"
+                  }`}
                   aria-invalid={showError}
-                  aria-describedby={showError ? "email-error" : undefined}
+                  aria-describedby={
+                    showError ? "email-error" : undefined
+                  }
                 />
 
                 {/* Error Icon */}
                 {showError && (
-                  <FaTimesCircle className="absolute right-3 top-1/2 -translate-y-1/2 text-red-500" />
+                  <FaTimesCircle className="forgot-error-icon" />
                 )}
 
                 {/* Success Icon */}
-                {showSuccess && (
-                  <FaCheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500" />
-                )}
+                {/* {showSuccess && (
+                  <FaCheckCircle className="forgot-success-icon" />
+                )} */}
 
               </div>
 
@@ -121,9 +158,9 @@ const ForgotPassword = () => {
               {showError && (
                 <p
                   id="email-error"
-                  className="mt-2 flex items-center gap-2 text-sm text-red-600"
+                  className="forgot-error-message"
                 >
-                  <FaTimesCircle className="shrink-0" />
+                  <FaTimesCircle className="forgot-error-message-icon" />
                   {error}
                 </p>
               )}
@@ -131,27 +168,24 @@ const ForgotPassword = () => {
             </Form.Group>
 
             {/* Submit Button */}
-            <Button
+            <SButton
+              className="forgot-submit"
               type="submit"
-              variant="primary"
-              className="w-full"
-            >
-              Reset Password
-            </Button>
+              label={loading ? "Sending..." : "Reset Password"}
+              disabled={loading}
+            />
 
           </Form>
 
           {/* Back to Login */}
-          <div className="mt-4 text-center">
-
+          <div className="forgot-back-wrapper">
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+              className="forgot-back-link"
             >
               <FaArrowLeft />
               Back to Login
             </Link>
-
           </div>
 
         </div>
@@ -161,4 +195,3 @@ const ForgotPassword = () => {
 };
 
 export default ForgotPassword;
-

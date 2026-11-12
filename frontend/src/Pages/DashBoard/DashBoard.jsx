@@ -1,21 +1,18 @@
-
-import React, { useState } from "react";
-
+import MyNavbar from "../../components/navbar/Navbar";
+import Sidebar from "../../components/sidebar/Sidebar";
 import {
   FaUsers,
   FaBox,
   FaShoppingCart,
   FaChartBar,
 } from "react-icons/fa";
-
 import MyNavbar from "../../components/navbar/Navbar";
 import Sidebar from "./Sidebar/Sidebar";
 import DashBoardRoutes from "../../routes/DashBoardRoutes";
-
-
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+import React, { useState } from "react";
+  
   const dashboardCards = [
     {
       title: "Total Users",

@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from "cors";
 // import { existsSync } from 'node:fs';
 // import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/authRoutes.js';
@@ -6,6 +7,16 @@ import authRoutes from './routes/authRoutes.js';
 export const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
+
+// CORS configuration
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'sms-charity-api' });
