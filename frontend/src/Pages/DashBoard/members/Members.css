@@ -1,0 +1,385 @@
+
+
+
+
+
+@import "tailwindcss";
+
+
+/* ========================================
+   MEMBERS PAGE
+======================================== */
+
+.members-page {
+  @apply mt-7 min-h-screen space-y-6 bg-gray-50 pb-8;
+}
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+.members-header {
+  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-center;
+}
+
+.members-title {
+  @apply text-2xl font-bold tracking-tight text-gray-900;
+}
+
+.members-subtitle {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+.add-member-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-blue-100 transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg active:scale-95;
+}
+
+/* ========================================
+   STATISTICS CARDS
+======================================== */
+
+
+.member-stat-card {
+  @apply flex items-center w-3/12 gap-6 mx-auto rounded-md text-center border border-gray-100 bg-white pl-3 py-3 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl;
+}
+
+.stat-icon {
+  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl;
+}
+
+.total-icon {
+  @apply bg-blue-50 text-blue-600;
+}
+
+.active-icon {
+  @apply bg-emerald-50 text-emerald-600;
+}
+
+.inactive-icon {
+  @apply bg-red-50 text-red-600;
+}
+
+.stat-number {
+  @apply text-2xl font-bold tracking-tight text-gray-900;
+}
+
+.stat-label {
+  @apply mt-1 text-sm font-medium text-gray-500;
+}
+
+/* ========================================
+   MEMBERS CARD
+======================================== */
+
+.members-card {
+  @apply overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm;
+}
+
+/* ========================================
+   TOOLBAR
+======================================== */
+
+.member-toolbar {
+  @apply flex flex-col justify-between gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center;
+}
+
+.member-section-title {
+  @apply text-lg font-bold text-gray-800;
+}
+
+.member-search {
+  @apply relative w-full sm:w-80;
+}
+
+.member-search-icon {
+  @apply absolute left-3 top-1/2 -translate-y-1/2 text-gray-400;
+}
+
+.member-search-input {
+  @apply w-full rounded-sm border border-gray-200 bg-gray-50 py-1.5 pl-10 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50;
+}
+
+/* ========================================
+   MEMBERS TABLE
+======================================== */
+
+.member-table-wrapper {
+  @apply w-full overflow-x-auto;
+}
+
+.members-table {
+  @apply w-full min-w-[1300.5px] text-left;
+}
+
+.members-table thead {
+  @apply bg-gray-400;
+}
+
+.members-table th {
+  @apply whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider;
+}
+
+.members-table tbody {
+  @apply divide-y divide-gray-100;
+}
+
+.members-table tbody tr {
+  @apply transition-colors border-b border-b-gray-200 duration-200 hover:bg-blue-50/40;
+}
+
+.members-table td {
+  @apply px-5 py-4 text-sm text-gray-600;
+}
+
+.member-id {
+  @apply font-medium text-gray-400;
+}
+
+/* ========================================
+   MEMBER PROFILE
+======================================== */
+
+.member-name {
+  @apply flex items-center gap-3;
+}
+
+.member-avatar {
+  @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-4 ring-blue-50;
+}
+
+.member-full-name {
+  @apply font-semibold text-gray-800;
+}
+
+.blood-group-badge {
+  @apply inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600;
+}
+
+/* ========================================
+   ADDRESS
+======================================== */
+
+.member-address {
+  @apply flex min-w-[150px] flex-col gap-1 text-xs text-gray-500;
+}
+
+.member-address strong {
+  @apply text-sm font-semibold text-gray-700;
+}
+
+.address-section-title {
+  @apply mb-2 mt-1 border-b border-gray-200 pb-2 text-sm font-bold text-gray-700;
+}
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.status-badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold;
+}
+
+.status-active {
+  @apply bg-emerald-50 text-emerald-700;
+}
+
+.status-inactive {
+  @apply bg-red-50 text-red-600;
+}
+
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
+.action-buttons {
+  @apply flex items-center justify-center gap-2;
+}
+
+.edit-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
+}
+
+.delete-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white;
+}
+
+/* ========================================
+   TABLE FOOTER
+======================================== */
+
+.members-footer {
+  @apply border-t border-gray-100 bg-gray-50 px-5 py-2.5 text-sm text-gray-500;
+}
+
+/* ========================================
+   MODAL OVERLAY
+======================================== */
+
+.member-modal-overlay {
+  @apply fixed inset-0 z-[998] flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
+}
+
+/* ========================================
+   MODAL CONTAINER
+======================================== */
+
+.member-modal {
+  @apply my-auto max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl;
+}
+
+/* ========================================
+   MODAL HEADER
+======================================== */
+
+.modal-custom-header {
+  @apply sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-5;
+}
+
+.modal-title {
+  @apply text-xl font-bold tracking-tight text-gray-900;
+}
+
+.modal-description {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+.modal-close-btn {
+  @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-all hover:bg-red-50 hover:text-red-600;
+}
+
+/* ========================================
+   MODAL BODY
+======================================== */
+
+.modal-body {
+  @apply grid max-h-[65vh] grid-cols-1 gap-5 overflow-y-auto px-6 sm:grid-cols-2;
+}
+
+.modal-field {
+  @apply min-w-0;
+}
+
+.modal-label {
+  @apply mb-2 block text-sm font-semibold text-gray-700;
+}
+
+.required-star {
+  @apply ml-1 text-red-500;
+}
+
+/* ========================================
+   FORM INPUTS
+======================================== */
+
+.modal-input {
+  @apply w-full rounded-sm border border-gray-200 bg-gray-50 px-4 py-1.5 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50;
+}
+
+.modal-textarea {
+  @apply w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50;
+}
+
+.modal-full-width {
+  @apply sm:col-span-2;
+}
+
+/* ========================================
+   MODAL FOOTER
+======================================== */
+
+.modal-custom-footer {
+  @apply sticky bottom-0 z-10 flex flex-col-reverse justify-end gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row;
+}
+
+.cancel-btn {
+  @apply rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-100;
+}
+
+.save-member-btn {
+  @apply rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-blue-700 hover:shadow-md active:scale-95;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 640px) {
+  .members-page {
+    @apply mt-4 space-y-5;
+  }
+
+  .members-header {
+    @apply items-stretch;
+  }
+
+  .members-title {
+    @apply text-xl;
+  }
+
+  .add-member-btn {
+    @apply w-full;
+  }
+
+  .member-stat-card {
+    @apply p-4;
+  }
+
+  .member-toolbar {
+    @apply p-4;
+  }
+
+  .member-search {
+    @apply w-full;
+  }
+
+  .member-modal-overlay {
+    @apply items-start p-2;
+  }
+
+  .member-modal {
+    @apply my-2 max-h-[95vh] rounded-xl;
+  }
+
+  .modal-custom-header {
+    @apply px-4 py-4;
+  }
+
+  .modal-body {
+    @apply max-h-none grid-cols-1 gap-4 p-4;
+  }
+
+  .modal-full-width {
+    @apply col-span-1;
+  }
+
+  .modal-custom-footer {
+    @apply px-4 py-4;
+  }
+}
+
+
+/* Validation Error */
+
+.validation-error {
+  @apply mt-1.5 text-xs font-medium text-red-600;
+}
+
+/* Invalid Input */
+
+.modal-input[aria-invalid="true"] {
+  @apply border-red-500 bg-red-50/30 focus:border-red-500 focus:ring-2 focus:ring-red-100;
+}
+
+/* Required Star */
+
+.required-star {
+  @apply ml-1 text-red-500;
+}
+
+/* Empty Table */
+
+.members-empty {
+  @apply py-10 text-center text-sm font-medium text-gray-400;
+}
+
+
