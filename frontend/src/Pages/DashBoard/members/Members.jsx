@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 
 import {
   FaPlus,
@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 
 import "./Members.css";
+import STable from "../../../components/shared/Table/STable";
 
 const initialMembers = [
   {
@@ -324,6 +325,79 @@ const Members = () => {
       validationErrors[field] ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""
     }`;
 
+  const memberColumns = [
+    {
+      key: "id",
+      label: "ID",
+      cellClassName: "member-id",
+      render: (_member, index) => index + 1,
+    },
+    {
+      key: "fullName",
+      label: "Member",
+      render: (member) => (
+        <div className="member-name">
+          <div className="member-avatar">
+            {member.fullName.charAt(0).toUpperCase()}
+          </div>
+          <span className="member-full-name">{member.fullName}</span>
+        </div>
+      ),
+    },
+    { key: "email", label: "Email" },
+    { key: "phoneNumber", label: "Phone" },
+    {
+      key: "bloodGroup",
+      label: "Blood Group",
+      render: (member) => (
+        <span className="blood-group-badge">{member.bloodGroup || "N/A"}</span>
+      ),
+    },
+    {
+      key: "occupation",
+      label: "Occupation",
+      render: (member) => member.occupation || "N/A",
+    },
+    {
+      key: "address",
+      label: "Address",
+      render: (member) => (
+        <div className="member-address">
+          <strong>{member.houseNumber}</strong>
+          <span>{member.street}</span>
+          <span>{member.city}, {member.state}</span>
+          <span>{member.pinCode}, {member.country}</span>
+        </div>
+      ),
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (member) => (
+        <div className="action-buttons">
+          <button
+            type="button"
+            className="edit-btn"
+            onClick={() => openEditModal(member)}
+            title="Edit member"
+            aria-label={`Edit ${member.fullName}`}
+          >
+            <FaEdit />
+          </button>
+          <button
+            type="button"
+            className="delete-btn"
+            onClick={() => handleDelete(member.id)}
+            title="Delete member"
+            aria-label={`Delete ${member.fullName}`}
+          >
+            <FaTrash />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="members-page">
 
@@ -389,107 +463,15 @@ const Members = () => {
           </div>
         </div>
 
-        <div className="member-table-wrapper">
-          <table className="members-table">
-
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Member</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Blood Group</th>
-                <th>Occupation</th>
-                <th>Address</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredMembers.length > 0 ? (
-                filteredMembers.map((member, index) => (
-                  <tr key={member.id}>
-
-                    <td className="member-id">
-                      {index + 1}
-                    </td>
-
-                    <td>
-                      <div className="member-name">
-                        <div className="member-avatar">
-                          {member.fullName.charAt(0).toUpperCase()}
-                        </div>
-
-                        <span className="member-full-name">
-                          {member.fullName}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td>{member.email}</td>
-                    <td>{member.phoneNumber}</td>
-
-                    <td>
-                      <span className="blood-group-badge">
-                        {member.bloodGroup || "N/A"}
-                      </span>
-                    </td>
-
-                    <td>{member.occupation || "N/A"}</td>
-
-                    <td>
-                      <div className="member-address">
-                        <strong>{member.houseNumber}</strong>
-                        <span>{member.street}</span>
-
-                        <span>
-                          {member.city}, {member.state}
-                        </span>
-
-                        <span>
-                          {member.pinCode}, {member.country}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td>
-                      <div className="action-buttons">
-
-                        <button
-                          type="button"
-                          className="edit-btn"
-                          onClick={() => openEditModal(member)}
-                          title="Edit member"
-                        >
-                          <FaEdit />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="delete-btn"
-                          onClick={() => handleDelete(member.id)}
-                          title="Delete member"
-                        >
-                          <FaTrash />
-                        </button>
-
-                      </div>
-                    </td>
-
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="8" className="members-empty">
-                    No members found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-
-          </table>
-        </div>
-
+        <STable
+          columns={memberColumns}
+          data={filteredMembers}
+          rowKey="id"
+          className="members-table"
+          emptyMessage="No members found."
+          emptyClassName="members-empty"
+          aria-label="Members"
+        />
         <div className="members-footer">
           Showing {filteredMembers.length} of {members.length} members
         </div>
