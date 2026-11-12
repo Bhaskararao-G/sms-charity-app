@@ -38,7 +38,7 @@ const PublicRoute = () => {
 
 const router = createBrowserRouter([
   {
-    path: "/",
+    path: "/*",
     element: <App />,
     children: [
       {

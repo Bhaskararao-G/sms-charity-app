@@ -5,8 +5,6 @@ import { Outlet, Route, Routes } from "react-router-dom";
 import DashBoard from "./Pages/DashBoard/DashBoard";
 import MyNavbar from "./components/navbar/Navbar";
 
-
-
 function App() {
   return (
     <div>
@@ -14,7 +12,6 @@ function App() {
       <div>
         <Outlet />
       </div>
-     
     </div>
   );
 }
