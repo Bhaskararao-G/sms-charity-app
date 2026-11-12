@@ -1,9 +1,6 @@
 import express from 'express';
 import cors from "cors";
 import authRoutes from './routes/authRoutes.js';
-
-import express from 'express';
-import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import organizationRoutes from './routes/organizationRoutes.js';
 import donationRoutes from './routes/donationRoutes.js';
