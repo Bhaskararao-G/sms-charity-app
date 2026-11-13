@@ -11,6 +11,7 @@ import programActivityRoutes from "./routes/programActivityRoutes.js";
 import programDocumentRoutes from "./routes/programDocumentRoutes.js";
 import programBeneficiaryRoutes from "./routes/programBeneficiaryRoutes.js";
 import donationAllocationRoutes from "./routes/donationAllocationRoutes.js";
+import dashboardRoutes from './routes/dashboardRoutes.js';
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -58,6 +59,9 @@ app.use("/api/program-activities", programActivityRoutes);
 app.use("/api/program-documents", programDocumentRoutes);
 app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
 app.use("/api/donation-allocations", donationAllocationRoutes);
+app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
+app.use('/api/donation-allocations', donationAllocationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 // API 404 handler
 app.use("/api", (_req, res) =>
   res.status(404).json({
