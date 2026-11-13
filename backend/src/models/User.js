@@ -1,11 +1,11 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
     fullName: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     email: {
@@ -13,30 +13,51 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
     },
 
     password: {
       type: String,
       required: true,
-      select: false
+      select: false,
     },
-    resetPasswordToken: {
-  type: String,
-  select: false
-},
 
-resetPasswordExpires: {
-  type: Date,
-  select: false
-}
+    role: {
+      type: String,
+      enum: ["admin", "member"],
+      default: "member",
+    },
+
+    status: {
+      type: String,
+      enum: ["active", "archived"],
+      default: "active",
+    },
+
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
+    
   },
+
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
+userSchema.virtual("memberDetails", {
+  ref: "MemberDetails",
+  localField: "_id",
+  foreignField: "user",
+  justOne: true,
+});
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
 
 export default User;

@@ -1,12 +1,32 @@
-import express from 'express';
+import express from "express";
 import cors from "cors";
-// import { existsSync } from 'node:fs';
-// import { fileURLToPath } from 'node:url';
-import authRoutes from './routes/authRoutes.js';
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import memberDetailsRoutes from "./routes/memberDetailsRoutes.js";
+import organizationRoutes from "./routes/organizationRoutes.js";
+import donationRoutes from "./routes/donationRoutes.js";
+import programRoutes from "./routes/programRoutes.js";
+import programCoordinatorRoutes from "./routes/programCoordinatorRoutes.js";
+import programActivityRoutes from "./routes/programActivityRoutes.js";
+import programDocumentRoutes from "./routes/programDocumentRoutes.js";
+import programBeneficiaryRoutes from "./routes/programBeneficiaryRoutes.js";
+import donationAllocationRoutes from "./routes/donationAllocationRoutes.js";
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export const app = express();
-app.disable('x-powered-by');
-app.use(express.json({ limit: '100kb' }));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"))
+);
+
+app.disable("x-powered-by");
+
+app.use(express.json({ limit: "100kb" }));
 
 // CORS configuration
 app.use(
@@ -15,24 +35,54 @@ app.use(
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
-  })
+  }),
 );
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'sms-charity-api' });
+app.get("/api/health", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "sms-charity-api",
+  });
 });
-app.use('/api/auth', authRoutes);
-app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found' }));
 
-// const frontendDist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
-// if (existsSync(frontendDist)) {
-//   app.use(express.static(frontendDist));
-//   app.get('/{*path}', (_req, res) => res.sendFile(`${frontendDist}/index.html`));
-// }
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
-app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
+// User and Member management routes
+app.use("/api/user", userRoutes);
+app.use("/api/members", memberDetailsRoutes);
+app.use("/api/organizations", organizationRoutes);
+app.use("/api/donations", donationRoutes);
+app.use("/api/programs", programRoutes);
+app.use("/api/program-coordinators", programCoordinatorRoutes);
+app.use("/api/program-activities", programActivityRoutes);
+app.use("/api/program-documents", programDocumentRoutes);
+app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
+app.use("/api/donation-allocations", donationAllocationRoutes);
+app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
+app.use('/api/donation-allocations', donationAllocationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+// API 404 handler
+app.use("/api", (_req, res) =>
+  res.status(404).json({
+    error: "API endpoint not found",
+  }),
+);
+
+// General 404 handler
+app.use((_req, res) =>
+  res.status(404).json({
+    error: "Not found",
+  }),
+);
+
+// Error handler
 app.use((error, _req, res, _next) => {
   const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+
   if (status === 500) console.error(error);
-  res.status(status).json({ error: status === 500 ? 'Internal server error' : 'Invalid request' });
+
+  res.status(status).json({
+    error: status === 500 ? "Internal server error" : "Invalid request",
+  });
 });

@@ -1,23 +1,33 @@
+
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import MemberDetails from '../models/MemberDetails.js';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { sendEmail } from '../config/email.js';
+import { generateMemberId } from '../utils/generateMemberId.js';
+
 
 export const registerUser = async (req, res) => {
   try {
     const { fullName, email, password } = req.body;
 
-    // Check required fields
     if (!fullName || !email || !password) {
       return res.status(400).json({
         message: 'Please provide full name, email and password'
       });
     }
 
-    // Check whether user already exists
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: 'Password must be at least 8 characters long'
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
     const existingUser = await User.findOne({
-      email: email.toLowerCase().trim()
+      email: normalizedEmail
     });
 
     if (existingUser) {
@@ -26,43 +36,77 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user
+    // Create Admin User
     const newUser = await User.create({
-      fullName,
-      email,
-      password: hashedPassword
+      fullName: fullName.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: 'admin',
+      status: 'active'
     });
 
-    return res.status(201).json({
-      message: 'Registration successful',
-      user: {
-        id: newUser._id,
-        fullName: newUser.fullName,
-        email: newUser.email
-      }
-    });
+    try {
+      // Generate Member ID
+      const memberId = await generateMemberId();
+
+      // Create separate MemberDetails record
+      const memberDetails = await MemberDetails.create({
+        user: newUser._id,
+        memberId,
+        createdBy: newUser._id
+      });
+
+      return res.status(201).json({
+        message: 'Admin registration successful',
+        user: {
+          id: newUser._id,
+          fullName: newUser.fullName,
+          email: newUser.email,
+          role: newUser.role,
+          status: newUser.status
+        },
+        memberDetails: {
+          id: memberDetails._id,
+          memberId: memberDetails.memberId
+        }
+      });
+
+    } catch (memberError) {
+      // Rollback User if MemberDetails creation fails
+      await User.findByIdAndDelete(newUser._id);
+      throw memberError;
+    }
 
   } catch (error) {
+    console.error('Registration error:', error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'Duplicate email or member ID'
+      });
+    }
+
     return res.status(500).json({
-      message: 'Registration failed'
+      message: 'Registration failed',
+      error: error.message
     });
   }
 };
+
+
+// 2. Login User
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
       return res.status(400).json({
         message: 'Please provide email and password'
       });
     }
 
-    // Find user by email
     const user = await User.findOne({
       email: email.toLowerCase().trim()
     }).select('+password');
@@ -73,7 +117,6 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Compare password
     const isPasswordValid = await bcrypt.compare(
       password,
       user.password
@@ -85,29 +128,45 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Generate JWT token
+    if (user.status === 'archived') {
+      return res.status(403).json({
+        message: 'Your account is archived. Please contact Admin.'
+      });
+    }
+
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
     );
+    const memberDetails = await MemberDetails.findOne({
+  user: user._id
+});
 
     return res.status(200).json({
       message: 'Login successful',
       token,
       user: {
         id: user._id,
+        memberId: memberDetails?.memberId || null,
         fullName: user.fullName,
-        email: user.email
+        email: user.email,
+        role: user.role,
+        status: user.status
       }
     });
 
   } catch (error) {
+    console.error('Login error:', error);
+
     return res.status(500).json({
       message: 'Login failed'
     });
   }
 };
+
+
+// 3. Forgot Password
 export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -122,34 +181,27 @@ export const forgotPassword = async (req, res) => {
       email: email.toLowerCase().trim()
     });
 
-    // Same response for existing and non-existing emails
     if (!user) {
       return res.status(200).json({
-        message: 'Email is not registered. please check and try again'
+        message: 'Email is not registered. Please check and try again'
       });
     }
 
-    // Generate secure random token
     const resetToken = crypto.randomBytes(32).toString('hex');
 
-    // Hash token before saving in database
     const hashedToken = crypto
       .createHash('sha256')
       .update(resetToken)
       .digest('hex');
 
     user.resetPasswordToken = hashedToken;
-
-    // Token expires in 15 minutes
     user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
 
     await user.save();
 
-    // Create reset link
     const resetUrl =
       `${process.env.FRONTEND_URL}/resetpassword/${resetToken}`;
 
-    // Send email
     await sendEmail({
       to: user.email,
       subject: 'SMS Charity - Password Reset',
@@ -168,37 +220,37 @@ export const forgotPassword = async (req, res) => {
     });
 
   } catch (error) {
+    console.error('Forgot password error:', error);
+
     return res.status(500).json({
       message: 'Unable to process password reset request'
     });
   }
 };
 
+
+// 4. Reset Password
 export const resetPassword = async (req, res) => {
   try {
     const { token, newPassword } = req.body;
 
-    // Check required fields
     if (!token || !newPassword) {
       return res.status(400).json({
         message: 'Please provide token and new password'
       });
     }
 
-    // Validate password length
     if (newPassword.length < 8) {
       return res.status(400).json({
         message: 'Password must be at least 8 characters long'
       });
     }
 
-    // Hash the received token
     const hashedToken = crypto
       .createHash('sha256')
       .update(token)
       .digest('hex');
 
-    // Find user with valid, non-expired reset token
     const user = await User.findOne({
       resetPasswordToken: hashedToken,
       resetPasswordExpires: { $gt: Date.now() }
@@ -210,10 +262,8 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Hash new password
     user.password = await bcrypt.hash(newPassword, 10);
 
-    // Clear reset token after successful password update
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
 
@@ -224,7 +274,8 @@ export const resetPassword = async (req, res) => {
     });
 
   } catch (error) {
-   
+    console.error('Reset password error:', error);
+
     return res.status(500).json({
       message: 'Password reset failed'
     });
