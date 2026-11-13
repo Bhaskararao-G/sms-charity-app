@@ -157,3 +157,120 @@ export const archiveProgramDocument = async (req, res) => {
     });
   }
 };
+export const getProgramDocumentById = async (req, res) => {
+  try {
+    const { documentId } = req.params;
+
+    const document = await ProgramDocument.findById(documentId)
+      .populate('program', 'programId programName')
+      .populate('activity', 'activityName')
+      .populate('uploadedBy', 'fullName email');
+
+    if (!document) {
+      return res.status(404).json({
+        message: 'Program document not found'
+      });
+    }
+
+    return res.status(200).json({ document });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to fetch program document',
+      error: error.message
+    });
+  }
+};
+export const updateProgramDocument = async (req, res) => {
+  try {
+    const { documentId } = req.params;
+    const { title, description, activityId } = req.body;
+
+    const document = await ProgramDocument.findById(documentId);
+
+    if (!document) {
+      return res.status(404).json({
+        message: 'Program document not found'
+      });
+    }
+
+    if (document.status === 'archived') {
+      return res.status(400).json({
+        message: 'Cannot update an archived document'
+      });
+    }
+
+    if (title !== undefined) document.title = title;
+    if (description !== undefined) document.description = description;
+
+    if (activityId !== undefined) {
+      if (activityId === null || activityId === '') {
+        document.activity = null;
+      } else {
+        const activity = await ProgramActivity.findOne({
+          _id: activityId,
+          program: document.program
+        });
+
+        if (!activity) {
+          return res.status(400).json({
+            message: 'Activity does not belong to this program'
+          });
+        }
+
+        document.activity = activity._id;
+      }
+    }
+
+    await document.save();
+
+    const updatedDocument = await ProgramDocument.findById(document._id)
+      .populate('program', 'programId programName')
+      .populate('activity', 'activityName')
+      .populate('uploadedBy', 'fullName email');
+
+    return res.status(200).json({
+      message: 'Program document updated successfully',
+      document: updatedDocument
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to update program document',
+      error: error.message
+    });
+  }
+};
+export const restoreProgramDocument = async (req, res) => {
+  try {
+    const { documentId } = req.params;
+
+    const document = await ProgramDocument.findById(documentId);
+
+    if (!document) {
+      return res.status(404).json({
+        message: 'Program document not found'
+      });
+    }
+
+    if (document.status === 'active') {
+      return res.status(400).json({
+        message: 'Document is already active'
+      });
+    }
+
+    document.status = 'active';
+    await document.save();
+
+    return res.status(200).json({
+      message: 'Program document restored successfully',
+      document
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to restore program document',
+      error: error.message
+    });
+  }
+};

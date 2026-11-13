@@ -38,10 +38,15 @@ const programActivitySchema = new mongoose.Schema(
     },
 
     status: {
-      type: String,
-      enum: ['planned', 'ongoing', 'completed', 'cancelled'],
-      default: 'planned'
-    },
+  type: String,
+  enum: ['planned', 'ongoing', 'completed', 'cancelled', 'archived'],
+  default: 'planned'
+},
+
+previousStatus: {
+  type: String,
+  enum: ['planned', 'ongoing', 'completed', 'cancelled']
+},
 
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

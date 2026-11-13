@@ -1,6 +1,7 @@
 import ProgramActivity from '../models/ProgramActivity.js';
 import Program from '../models/Program.js';
 import ProgramCoordinator from '../models/ProgramCoordinator.js';
+import User from '../models/User.js';
 
 // Create a program activity
 export const createActivity = async (req, res) => {
@@ -42,6 +43,13 @@ export const createActivity = async (req, res) => {
         message: 'Invalid activity date'
       });
     }
+    const coordinator = await User.findById(coordinatorId);
+
+if (!coordinator || coordinator.status !== 'active') {
+  return res.status(400).json({
+    message: 'Coordinator not found or user account is inactive'
+  });
+}
 
     const assignment = await ProgramCoordinator.findOne({
       program: program._id,
@@ -177,6 +185,13 @@ export const updateActivity = async (req, res) => {
     }
 
     if (coordinatorId !== undefined) {
+       const coordinator = await User.findById(coordinatorId);
+
+  if (!coordinator || coordinator.status !== 'active') {
+    return res.status(400).json({
+      message: 'Coordinator not found or user account is inactive'
+    });
+  }
       const assignment = await ProgramCoordinator.findOne({
         program: activity.program,
         coordinator: coordinatorId,
@@ -210,6 +225,140 @@ export const updateActivity = async (req, res) => {
 
     return res.status(500).json({
       message: 'Server error while updating program activity'
+    });
+  }
+};
+export const getActivityById = async (req, res) => {
+  try {
+    const { activityId } = req.params;
+
+    const activity = await ProgramActivity.findById(activityId)
+      .populate('program', 'programId programName status')
+      .populate('coordinator', 'fullName email role status')
+      .populate('createdBy', 'fullName email');
+
+    if (!activity) {
+      return res.status(404).json({
+        message: 'Program activity not found'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Activity details fetched successfully',
+      activity
+    });
+
+  } catch (error) {
+    console.error('Get Activity By ID Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to fetch activity details',
+      error: error.message
+    });
+  }
+};
+export const archiveActivity = async (req, res) => {
+  try {
+    const { activityId } = req.params;
+
+    const activity = await ProgramActivity.findById(activityId);
+
+    if (!activity) {
+      return res.status(404).json({
+        message: 'Program activity not found'
+      });
+    }
+
+    if (activity.status === 'archived') {
+      return res.status(400).json({
+        message: 'Activity is already archived'
+      });
+    }
+
+    // Preserve the original activity status before archiving
+    activity.previousStatus = activity.status;
+    activity.status = 'archived';
+
+    await activity.save();
+
+    return res.status(200).json({
+      message: 'Program activity archived successfully',
+      activityId: activity._id,
+      status: activity.status
+    });
+
+  } catch (error) {
+    console.error('Archive Activity Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to archive program activity',
+      error: error.message
+    });
+  }
+};
+export const restoreActivity = async (req, res) => {
+  try {
+    const { activityId } = req.params;
+
+    const activity = await ProgramActivity.findById(activityId);
+
+    if (!activity) {
+      return res.status(404).json({
+        message: 'Program activity not found'
+      });
+    }
+
+    if (activity.status !== 'archived') {
+      return res.status(400).json({
+        message: 'Activity is not archived'
+      });
+    }
+
+    const program = await Program.findById(activity.program);
+
+    if (!program || program.status === 'archived') {
+      return res.status(400).json({
+        message: 'Cannot restore activity because program is unavailable'
+      });
+    }
+
+    const coordinator = await User.findById(activity.coordinator);
+
+    if (!coordinator || coordinator.status !== 'active') {
+      return res.status(400).json({
+        message: 'Cannot restore activity because coordinator is inactive'
+      });
+    }
+
+    const assignment = await ProgramCoordinator.findOne({
+      program: activity.program,
+      coordinator: activity.coordinator,
+      status: 'active'
+    });
+
+    if (!assignment) {
+      return res.status(400).json({
+        message: 'Cannot restore activity because coordinator assignment is inactive'
+      });
+    }
+
+    activity.status = activity.previousStatus || 'planned';
+    activity.previousStatus = undefined;
+
+    await activity.save();
+
+    return res.status(200).json({
+      message: 'Program activity restored successfully',
+      activityId: activity._id,
+      status: activity.status
+    });
+
+  } catch (error) {
+    console.error('Restore Activity Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to restore program activity',
+      error: error.message
     });
   }
 };

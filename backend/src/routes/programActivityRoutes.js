@@ -3,7 +3,10 @@ import express from 'express';
 import {
   createActivity,
   getProgramActivities,
-  updateActivity
+  updateActivity,
+  getActivityById,
+  archiveActivity,
+  restoreActivity
 } from '../controllers/programActivityController.js';
 
 import { protect } from '../middleware/authMiddleware.js';
@@ -22,5 +25,8 @@ router.get('/:programId', getProgramActivities);
 
 // Update activity
 router.put('/update/:activityId', updateActivity);
+router.get('/details/:activityId', getActivityById);
+router.patch('/archive/:activityId', archiveActivity);
+router.patch('/restore/:activityId', restoreActivity);
 
 export default router;

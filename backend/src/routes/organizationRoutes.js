@@ -5,7 +5,7 @@ import {
   getOrganizations,
   updateOrganization,
   archiveOrganization,
-  activateOrganization
+  activateOrganization,getOrganizationById
 } from '../controllers/organizationController.js';
 
 import { protect } from '../middleware/authMiddleware.js';
@@ -17,6 +17,7 @@ router.use(protect, adminOnly);
 
 router.post('/create', createOrganization);
 router.get('/get', getOrganizations);
+router.get('/get/:id', getOrganizationById);
 router.put('/update/:id', updateOrganization);
 
 router.patch('/archive/:id', archiveOrganization);

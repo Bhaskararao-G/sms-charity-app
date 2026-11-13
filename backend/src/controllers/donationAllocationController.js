@@ -33,6 +33,11 @@ export const createAllocation = async (req, res) => {
         message: 'Donation not found'
       });
     }
+    if (donation.status !== 'active') {
+  return res.status(400).json({
+    message: 'Cannot allocate an archived donation'
+  });
+}
 
     const program = await Program.findOne({ programId });
 
@@ -223,6 +228,11 @@ export const updateAllocation = async (req, res) => {
         message: 'Related donation or program not found'
       });
     }
+    if (donation.status !== 'active') {
+  return res.status(400).json({
+    message: 'Cannot update allocation because donation is archived'
+  });
+}
 
     const otherDonationAllocations = await DonationAllocation.aggregate([
       {
@@ -392,10 +402,16 @@ export const restoreAllocation = async (req, res) => {
     const program = await Program.findById(allocation.program);
 
     if (!donation || !program || program.status === 'archived') {
-      return res.status(400).json({
-        message: 'Related donation or program is unavailable'
-      });
-    }
+  return res.status(400).json({
+    message: 'Related donation or program is unavailable'
+  });
+}
+
+if (donation.status !== 'active') {
+  return res.status(400).json({
+    message: 'Cannot restore allocation because donation is archived'
+  });
+}
 
     const activeAllocations = await DonationAllocation.aggregate([
       {

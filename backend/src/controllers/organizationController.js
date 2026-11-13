@@ -196,3 +196,23 @@ export const activateOrganization = async (req, res) => {
     });
   }
 };
+export const getOrganizationById = async (req, res) => {
+  try {
+    const organization = await Organization.findById(req.params.id);
+
+    if (!organization) {
+      return res.status(404).json({
+        message: 'Organization not found'
+      });
+    }
+
+    res.status(200).json({
+      organization
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Error fetching organization',
+      error: error.message
+    });
+  }
+};

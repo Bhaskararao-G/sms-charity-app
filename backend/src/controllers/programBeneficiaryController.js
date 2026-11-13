@@ -104,6 +104,41 @@ export const getProgramBeneficiaries = async (req, res) => {
     });
   }
 };
+export const getAllBeneficiaries = async (req, res) => {
+  try {
+    const { status } = req.query;
+
+    const filter = {};
+
+    if (status) {
+      if (!['active', 'inactive', 'archived'].includes(status)) {
+        return res.status(400).json({
+          message: 'Invalid beneficiary status'
+        });
+      }
+
+      filter.status = status;
+    }
+
+    const beneficiaries = await ProgramBeneficiary.find(filter)
+      .populate('program', 'programId programName status')
+      .populate('addedBy', 'fullName email role')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      totalBeneficiaries: beneficiaries.length,
+      beneficiaries
+    });
+
+  } catch (error) {
+    console.error('Get All Beneficiaries Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to fetch beneficiaries',
+      error: error.message
+    });
+  }
+};
 export const getBeneficiaryById = async (req, res) => {
   try {
     const { beneficiaryId } = req.params;
@@ -271,6 +306,92 @@ export const restoreBeneficiary = async (req, res) => {
 
     return res.status(500).json({
       message: 'Failed to restore beneficiary',
+      error: error.message
+    });
+  }
+};
+export const activateBeneficiary = async (req, res) => {
+  try {
+    const { beneficiaryId } = req.params;
+
+    const beneficiary = await ProgramBeneficiary.findOne({
+      beneficiaryId
+    });
+
+    if (!beneficiary) {
+      return res.status(404).json({
+        message: 'Beneficiary not found'
+      });
+    }
+
+    if (beneficiary.status === 'archived') {
+      return res.status(400).json({
+        message: 'Archived beneficiary must be restored first'
+      });
+    }
+
+    if (beneficiary.status === 'active') {
+      return res.status(400).json({
+        message: 'Beneficiary is already active'
+      });
+    }
+
+    beneficiary.status = 'active';
+    await beneficiary.save();
+
+    return res.status(200).json({
+      message: 'Beneficiary activated successfully',
+      beneficiary
+    });
+
+  } catch (error) {
+    console.error('Activate Beneficiary Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to activate beneficiary',
+      error: error.message
+    });
+  }
+};
+export const deactivateBeneficiary = async (req, res) => {
+  try {
+    const { beneficiaryId } = req.params;
+
+    const beneficiary = await ProgramBeneficiary.findOne({
+      beneficiaryId
+    });
+
+    if (!beneficiary) {
+      return res.status(404).json({
+        message: 'Beneficiary not found'
+      });
+    }
+
+    if (beneficiary.status === 'archived') {
+      return res.status(400).json({
+        message: 'Archived beneficiary cannot be deactivated'
+      });
+    }
+
+    if (beneficiary.status === 'inactive') {
+      return res.status(400).json({
+        message: 'Beneficiary is already inactive'
+      });
+    }
+
+    beneficiary.status = 'inactive';
+    await beneficiary.save();
+
+    return res.status(200).json({
+      message: 'Beneficiary deactivated successfully',
+      beneficiary
+    });
+
+  } catch (error) {
+    console.error('Deactivate Beneficiary Error:', error);
+
+    return res.status(500).json({
+      message: 'Failed to deactivate beneficiary',
       error: error.message
     });
   }

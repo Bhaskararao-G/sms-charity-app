@@ -11,7 +11,17 @@ import programActivityRoutes from "./routes/programActivityRoutes.js";
 import programDocumentRoutes from "./routes/programDocumentRoutes.js";
 import programBeneficiaryRoutes from "./routes/programBeneficiaryRoutes.js";
 import donationAllocationRoutes from "./routes/donationAllocationRoutes.js";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export const app = express();
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"))
+);
 
 app.disable("x-powered-by");
 
