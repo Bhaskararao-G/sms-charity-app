@@ -3,6 +3,10 @@
 Updated against backend source on **13 November 2026**. Examples use fictional
 values. This guide describes the current implementation.
 
+For required module features and proposed server filtering/pagination extensions,
+see the [module specifications](APP_SPECIFICATION.md). Those extensions are not
+implemented by this documentation change; the routes below describe current behavior.
+
 ## Connection and setup
 
 | Setting | Current behavior |

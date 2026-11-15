@@ -3,7 +3,15 @@
 React/Vite frontend and Node.js/Express backend with MongoDB-backed registration,
 login, and email password reset.
 
-## API documentation
+## Documentation
+
+See the **[Application specification](docs/APP_SPECIFICATION.md)** for scope,
+roles, screens, workflows, business rules, and acceptance criteria.
+
+Module specifications: [Members](docs/modules/MEMBERS.md),
+[Donations](docs/modules/DONATIONS.md), [Programs](docs/modules/PROGRAMS.md),
+and [Dashboard](docs/modules/DASHBOARD.md). Each defines required backend filters
+and pagination. Read the [shared contract](docs/modules/COMMON.md) first.
 
 See the **[Frontend API integration guide](docs/API.md)** for all implemented
 endpoints, request/response examples, status codes, and setup.
@@ -31,8 +39,9 @@ npm run dev
 ```
 
 Use the Vite URL printed in the terminal (normally `http://localhost:5173`).
-Configure a development API proxy as shown in the guide before calling `/api`
-from the browser. On PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
+The backend allows browser requests from `http://localhost:5173`; call the backend
+origin directly or configure a development proxy for relative `/api` URLs, as
+described in the guide. On PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
 
 ## Commands
 
@@ -54,6 +63,7 @@ configuration for separate origins.
 
 ```text
 docs/API.md                         Frontend API integration guide
+docs/APP_SPECIFICATION.md           Application behavior and implementation requirements
 backend/src/app.js                  Express routes, JSON parsing, errors
 backend/src/routes/authRoutes.js    Authentication route definitions
 backend/src/controllers/authController.js
