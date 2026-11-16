@@ -1,6 +1,5 @@
-
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { getMembers ,createMember} from "../../../services/memberService";
 import {
   FaPlus,
   FaEdit,
@@ -12,6 +11,7 @@ import {
 
 import "./Members.css";
 import STable from "../../../components/shared/Table/STable";
+import { getUsers } from "../../../services/userService";
 
 const initialMembers = [
   {
@@ -76,30 +76,116 @@ const emptyForm = {
   country: "",
 };
 
-const requiredFields = [
-  "fullName",
-  "email",
-  "phoneNumber",
-  "bloodGroup",
-];
+const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
 
 const Members = () => {
-  const [members, setMembers] = useState(initialMembers);
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState({
+  status: "",
+  role: "",
+  bloodGroup: "",
+  city: "",
+  district: "",
+  state: "",
+  education: "",
+  occupation: "",
+  dateFrom: "",
+  dateTo: "",
+  createdBy: "",
+});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
   const [validationErrors, setValidationErrors] = useState({});
+  const [totalMembers, setTotalMembers] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(5);
+  const [totalPages, setTotalPages] = useState(0);
+  const [users, setUsers] = useState([]);
+  const handleFilterChange = (name, value) => {
+  setFilters((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
 
-  // =====================================
-  // SEARCH MEMBERS
-  // =====================================
+  setCurrentPage(1);
+};
 
-  const filteredMembers = members.filter((member) =>
-    Object.values(member).some((value) =>
-      String(value).toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
+  useEffect(() => {
+    const fetchMembers = async () => {
+      
+      
+      try {
+        setLoading(true);
+        setError("");
+
+        // Send search term to backend
+        const response = await getMembers({
+          q: searchTerm.trim(),
+          ...filters,
+          page: currentPage,
+          limit: limit,
+        });
+
+        const formattedMembers = response.members.map((item) => ({
+          id: item._id,
+          memberId: item.memberId,
+          fullName: item.user?.fullName || "",
+          email: item.user?.email || "",
+          role: item.user?.role || "",
+          status: item.user?.status || "",
+          phoneNumber: item.phoneNumber || "",
+          bloodGroup: item.bloodGroup || "",
+          education: item.education || "",
+          occupation: item.occupation || "",
+          village: item.address?.village || "",
+          city: item.address?.city || "",
+          district: item.address?.district || "",
+          state: item.address?.state || "",
+          pinCode: item.address?.pincode || "",
+          createdBy: item.createdBy?.fullName || "",
+          createdAt: item.createdAt,
+        }));
+
+        setMembers(formattedMembers);
+        setTotalMembers(response.totalMembers);
+        setCurrentPage(response.currentPage);
+        setTotalPages(response.totalPages);
+      } catch (err) {
+        console.error("Fetch Members Error:", err);
+        setError(err.response?.data?.message || "Failed to fetch members.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMembers();
+  }, [searchTerm, filters, currentPage, limit]);
+
+useEffect(() => {
+  const fetchUsers = async () => {
+    try {
+      const response = await getUsers();
+      console.log("Users API Response:", response);
+      console.log("Users List:", response.users);
+
+
+      const adminUsers = (response.users || []).filter(
+        (user) => user.role === "admin"
+      );
+
+      setUsers(adminUsers);
+    } catch (err) {
+      console.error("Fetch Users Error:", err);
+    }
+  };
+
+  fetchUsers();
+}, []);
+
 
   // =====================================
   // FIELD VALIDATION
@@ -130,9 +216,7 @@ const Members = () => {
         }
 
         if (
-          !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
-            trimmedValue
-          )
+          !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedValue)
         ) {
           return "Please enter a valid email address.";
         }
@@ -181,7 +265,7 @@ const Members = () => {
     const duplicateEmail = members.some(
       (member) =>
         member.email.toLowerCase() === formData.email.trim().toLowerCase() &&
-        member.id !== editingId
+        member.id !== editingId,
     );
 
     if (!errors.email && duplicateEmail) {
@@ -273,32 +357,66 @@ const Members = () => {
   // SUBMIT FORM
   // =====================================
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!validateForm()) {
+  if (!validateForm()) {
+    return;
+  }
+
+  try {
+    if (editingId !== null) {
+      // Edit integration next step lo chestham
       return;
     }
 
-    if (editingId !== null) {
-      setMembers((prev) =>
-        prev.map((member) =>
-          member.id === editingId
-            ? { ...formData, id: editingId }
-            : member
-        )
-      );
-    } else {
-      const newMember = {
-        ...formData,
-        id: Date.now(),
-      };
+    const memberData = {
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim(),
+      phoneNumber: formData.phoneNumber.trim(),
+      bloodGroup: formData.bloodGroup,
+      education: formData.education,
+      occupation: formData.occupation,
+      address: {
+        houseNumber: formData.houseNumber,
+        street: formData.street,
+        city: formData.city,
+        state: formData.state,
+        pincode: formData.pinCode,
+        country: formData.country,
+      },
+    };
 
-      setMembers((prev) => [...prev, newMember]);
-    }
+    await createMember(memberData);
+
+    alert("Member created successfully!");
 
     closeModal();
-  };
+
+    setCurrentPage(1);
+    setSearchTerm("");
+    setFilters({
+      status: "",
+      role: "",
+      bloodGroup: "",
+      city: "",
+      district: "",
+      state: "",
+      education: "",
+      occupation: "",
+      dateFrom: "",
+      dateTo: "",
+      createdBy: "",
+    });
+  } catch (err) {
+    console.error("Create Member Error:", err);
+    alert(
+      err.response?.data?.message || "Failed to create member."
+    );
+  }
+};
+
 
   // =====================================
   // DELETE MEMBER
@@ -306,13 +424,11 @@ const Members = () => {
 
   const handleDelete = (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this member?"
+      "Are you sure you want to delete this member?",
     );
 
     if (confirmed) {
-      setMembers((prev) =>
-        prev.filter((member) => member.id !== id)
-      );
+      setMembers((prev) => prev.filter((member) => member.id !== id));
     }
   };
 
@@ -322,15 +438,23 @@ const Members = () => {
 
   const getInputClass = (field) =>
     `modal-input ${
-      validationErrors[field] ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""
+      validationErrors[field]
+        ? "border-red-500 focus:border-red-500 focus:ring-red-100"
+        : ""
     }`;
 
   const memberColumns = [
     {
-      key: "id",
-      label: "ID",
+      key: "serialNumber",
+      label: "S.No",
       cellClassName: "member-id",
-      render: (_member, index) => index + 1,
+      render: (_member, index) => (currentPage - 1) * limit + index + 1,
+    },
+    {
+      key: "memberId",
+      label: "Member ID",
+      cellClassName: "member-id",
+      render: (member) => member.memberId || "N/A",
     },
     {
       key: "fullName",
@@ -363,10 +487,12 @@ const Members = () => {
       label: "Address",
       render: (member) => (
         <div className="member-address">
-          <strong>{member.houseNumber}</strong>
-          <span>{member.street}</span>
-          <span>{member.city}, {member.state}</span>
-          <span>{member.pinCode}, {member.country}</span>
+          <span>{member.village}</span>
+          <span>
+            {member.city}, {member.district}
+          </span>
+          <span>{member.state}</span>
+          <span>{member.pinCode}</span>
         </div>
       ),
     },
@@ -400,24 +526,17 @@ const Members = () => {
 
   return (
     <div className="members-page">
-
       {/* PAGE HEADER */}
       <div className="members-header">
         <div>
-          <h2 className="members-title">
-            Members Management
-          </h2>
+          <h2 className="members-title">Members Management</h2>
 
           <p className="members-subtitle">
             Manage and organize your registered members.
           </p>
         </div>
 
-        <button
-          type="button"
-          className="add-member-btn"
-          onClick={openAddModal}
-        >
+        <button type="button" className="add-member-btn" onClick={openAddModal}>
           <FaPlus />
           Add New Member
         </button>
@@ -431,66 +550,140 @@ const Members = () => {
           </div>
 
           <div>
-            <h3 className="stat-number">
-              {members.length}
-            </h3>
+            <h3 className="stat-number">{totalMembers}</h3>
 
-            <p className="stat-label">
-              Total Members
-            </p>
+            <p className="stat-label">Total Members</p>
           </div>
         </div>
       </div>
 
       {/* MEMBERS TABLE */}
       <div className="members-card">
-
         <div className="member-toolbar">
-          <h3 className="member-section-title">
-            All Members
-          </h3>
+          <h3 className="member-section-title">All Members</h3>
 
-          <div className="member-search">
-            <FaSearch className="member-search-icon" />
+          <div className="member-toolbar-actions">
+  <div className="member-search">
+    <FaSearch className="member-search-icon" />
+    <input
+      type="text"
+      placeholder="Search members..."
+      className="member-search-input"
+      value={searchTerm}
+      onChange={(e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+      }}
+    />
+  </div>
 
-            <input
-              type="text"
-              placeholder="Search members..."
-              className="member-search-input"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+  <select
+    value={filters.status}
+    onChange={(e) => handleFilterChange("status", e.target.value)}
+  >
+    <option value="">All Status</option>
+    <option value="active">Active</option>
+    <option value="archived">Archived</option>
+  </select>
+
+  <select
+    value={filters.role}
+    onChange={(e) => handleFilterChange("role", e.target.value)}
+  >
+    <option value="">All Roles</option>
+    <option value="admin">Admin</option>
+    <option value="member">Member</option>
+  </select>
+
+  <select
+    value={filters.bloodGroup}
+    onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
+  >
+    <option value="">All Blood Groups</option>
+    {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((group) => (
+      <option key={group} value={group}>
+        {group}
+      </option>
+    ))}
+  </select>
+
+<select
+  value={filters.createdBy}
+  onChange={(e) => handleFilterChange("createdBy", e.target.value)}
+>
+  <option value="">All Creators</option>
+  {users.map((user) => (
+    <option key={user._id} value={user._id}>
+      {user.fullName}
+    </option>
+  ))}
+</select>
+
+  
+  <input
+  type="date"
+  value={filters.dateFrom}
+  onChange={(e) => handleFilterChange("dateFrom", e.target.value)}
+  title="Created From"
+/>
+
+<input
+  type="date"
+  value={filters.dateTo}
+  onChange={(e) => handleFilterChange("dateTo", e.target.value)}
+  title="Created To"
+/>
+  
+</div>
+
         </div>
+        {loading && <p>Loading members...</p>}
 
+        {error && <p className="text-danger">{error}</p>}
         <STable
           columns={memberColumns}
-          data={filteredMembers}
+          data={members}
           rowKey="id"
           className="members-table"
           emptyMessage="No members found."
           emptyClassName="members-empty"
           aria-label="Members"
         />
-        <div className="members-footer">
-          Showing {filteredMembers.length} of {members.length} members
-        </div>
+        <div className="pagination-controls">
+          <button
+            type="button"
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            disabled={currentPage === 1 || loading}
+          >
+            Previous
+          </button>
 
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            disabled={currentPage === totalPages || loading}
+          >
+            Next
+          </button>
+        </div>
+        <div className="members-footer">
+          Showing {members.length} of {totalMembers} members
+        </div>
       </div>
 
       {/* ADD / EDIT MODAL */}
       {isModalOpen && (
         <div className="member-modal-overlay mt-10">
-
           <div className="member-modal">
-
             {/* MODAL HEADER */}
             <div className="modal-custom-header">
               <div>
                 <h3 className="modal-title">
-                  {editingId !== null
-                    ? "Edit Member"
-                    : "Add New Member"}
+                  {editingId !== null ? "Edit Member" : "Add New Member"}
                 </h3>
 
                 <p className="modal-description">
@@ -511,9 +704,7 @@ const Members = () => {
 
             {/* MODAL FORM */}
             <form onSubmit={handleSubmit} noValidate>
-
               <div className="modal-body scrollbar-hide">
-
                 {/* FULL NAME */}
                 <div className="modal-field">
                   <label className="modal-label">
@@ -556,9 +747,7 @@ const Members = () => {
                   />
 
                   {validationErrors.email && (
-                    <p className="validation-error">
-                      {validationErrors.email}
-                    </p>
+                    <p className="validation-error">{validationErrors.email}</p>
                   )}
                 </div>
 
@@ -622,9 +811,7 @@ const Members = () => {
 
                 {/* EDUCATION */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    Education
-                  </label>
+                  <label className="modal-label">Education</label>
 
                   <input
                     type="text"
@@ -638,9 +825,7 @@ const Members = () => {
 
                 {/* OCCUPATION */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    Occupation
-                  </label>
+                  <label className="modal-label">Occupation</label>
 
                   <input
                     type="text"
@@ -654,16 +839,12 @@ const Members = () => {
 
                 {/* ADDRESS SECTION */}
                 <div className="modal-field modal-full-width">
-                  <h4 className="address-section-title">
-                    Address Details
-                  </h4>
+                  <h4 className="address-section-title">Address Details</h4>
                 </div>
 
                 {/* HOUSE NUMBER */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    House / Flat Number
-                  </label>
+                  <label className="modal-label">House / Flat Number</label>
 
                   <input
                     type="text"
@@ -677,9 +858,7 @@ const Members = () => {
 
                 {/* STREET */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    Street / Area
-                  </label>
+                  <label className="modal-label">Street / Area</label>
 
                   <input
                     type="text"
@@ -693,9 +872,7 @@ const Members = () => {
 
                 {/* CITY */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    City
-                  </label>
+                  <label className="modal-label">City</label>
 
                   <input
                     type="text"
@@ -709,9 +886,7 @@ const Members = () => {
 
                 {/* STATE */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    State
-                  </label>
+                  <label className="modal-label">State</label>
 
                   <input
                     type="text"
@@ -725,9 +900,7 @@ const Members = () => {
 
                 {/* PIN CODE */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    PIN Code
-                  </label>
+                  <label className="modal-label">PIN Code</label>
 
                   <input
                     type="text"
@@ -742,9 +915,7 @@ const Members = () => {
 
                 {/* COUNTRY */}
                 <div className="modal-field">
-                  <label className="modal-label">
-                    Country
-                  </label>
+                  <label className="modal-label">Country</label>
 
                   <input
                     type="text"
@@ -755,12 +926,10 @@ const Members = () => {
                     placeholder="Enter country"
                   />
                 </div>
-
               </div>
 
               {/* MODAL FOOTER */}
               <div className="modal-custom-footer">
-
                 <button
                   type="button"
                   className="cancel-btn"
@@ -769,25 +938,16 @@ const Members = () => {
                   Cancel
                 </button>
 
-                <button
-                  type="submit"
-                  className="save-member-btn"
-                >
-                  {editingId !== null
-                    ? "Update Member"
-                    : "Save Member"}
+                <button type="submit" className="save-member-btn">
+                  {editingId !== null ? "Update Member" : "Save Member"}
                 </button>
-
               </div>
-
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 };
 
 export default Members;
-
