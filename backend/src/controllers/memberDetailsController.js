@@ -1,9 +1,8 @@
-
-import bcrypt from 'bcryptjs';
-import User from '../models/User.js';
-import MemberDetails from '../models/MemberDetails.js';
-import { generateMemberId } from '../utils/generateMemberId.js';
-
+import bcrypt from "bcryptjs";
+import User from "../models/User.js";
+import MemberDetails from "../models/MemberDetails.js";
+import { generateMemberId } from "../utils/generateMemberId.js";
+import mongoose from "mongoose";
 
 // 1. Admin Creates Member
 export const createMember = async (req, res) => {
@@ -15,28 +14,28 @@ export const createMember = async (req, res) => {
       bloodGroup,
       education,
       address,
-      occupation
+      occupation,
     } = req.body;
 
     if (!fullName || !email) {
       return res.status(400).json({
-        message: 'Please provide fullName and email'
+        message: "Please provide fullName and email",
       });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
 
     const existingUser = await User.findOne({
-      email: normalizedEmail
+      email: normalizedEmail,
     });
 
     if (existingUser) {
       return res.status(409).json({
-        message: 'Email already registered'
+        message: "Email already registered",
       });
     }
 
-    const hashedPassword = await bcrypt.hash('12345678', 10);
+    const hashedPassword = await bcrypt.hash("12345678", 10);
     const memberId = await generateMemberId();
 
     // Create User document
@@ -44,8 +43,8 @@ export const createMember = async (req, res) => {
       fullName: fullName.trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      role: 'member',
-      status: 'active'
+      role: "member",
+      status: "active",
     });
 
     try {
@@ -58,98 +57,273 @@ export const createMember = async (req, res) => {
         education,
         address: address || {},
         occupation,
-        createdBy: req.user._id
+        createdBy: req.user._id,
       });
 
       return res.status(201).json({
-        message: 'Member created successfully',
+        message: "Member created successfully",
         user: {
           id: user._id,
           fullName: user.fullName,
           email: user.email,
           role: user.role,
-          status: user.status
+          status: user.status,
         },
         memberDetails,
-        defaultPassword: '12345678'
+        defaultPassword: "12345678",
       });
-
     } catch (error) {
       // Delete User if MemberDetails creation fails
       await User.findByIdAndDelete(user._id);
       throw error;
     }
-
   } catch (error) {
-    console.error('Create member error:', error);
+    console.error("Create member error:", error);
 
     if (error.code === 11000) {
       return res.status(409).json({
-        message: 'Email or Member ID already exists'
+        message: "Email or Member ID already exists",
       });
     }
 
     return res.status(500).json({
-      message: 'Failed to create member',
-      error: error.message
+      message: "Failed to create member",
+      error: error.message,
     });
   }
 };
 
-
-// 2. Get All Members
+// 2. Get All Members with Search, Filters and Pagination
 export const getAllMemberDetails = async (req, res) => {
   try {
-    const members = await MemberDetails.find()
-      .populate('user', 'fullName email role status')
-      .populate('createdBy', 'fullName email')
-      .sort({ createdAt: -1 });
+    const {
+      page = 1,
+      limit = 10,
+      q = "",
+      status,
+      role,
+      bloodGroup,
+      city,
+      district,
+      state,
+      education,
+      occupation,
+      dateFrom,
+      dateTo,
+      createdBy,
+      sortBy = "createdAt",
+      sort = "desc",
+    } = req.query;
 
-    return res.status(200).json({
-      message: 'Members fetched successfully',
-      totalMembers: members.length,
-      members
+    const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+    const limitNumber = Math.max(1, parseInt(limit, 10) || 10);
+
+    const allowedSortFields = ["createdAt", "memberId", "fullName", "email"];
+
+    const selectedSort = allowedSortFields.includes(sortBy)
+      ? sortBy
+      : "createdAt";
+
+    const sortOrder = sort.toLowerCase() === "asc" ? 1 : -1;
+
+    // Match MemberDetails fields
+    const memberMatch = {};
+
+    if (bloodGroup) memberMatch.bloodGroup = bloodGroup;
+    if (education) memberMatch.education = new RegExp(`^${education}$`, "i");
+    if (occupation) memberMatch.occupation = new RegExp(`^${occupation}$`, "i");
+
+    if (city) memberMatch["address.city"] = new RegExp(`^${city}$`, "i");
+    if (district)
+      memberMatch["address.district"] = new RegExp(`^${district}$`, "i");
+    if (state) memberMatch["address.state"] = new RegExp(`^${state}$`, "i");
+
+    if (createdBy) {
+      if (!mongoose.Types.ObjectId.isValid(createdBy)) {
+        return res.status(400).json({ message: "Invalid createdBy ID" });
+      }
+      memberMatch.createdBy = new mongoose.Types.ObjectId(createdBy);
+    }
+
+    if (dateFrom || dateTo) {
+      memberMatch.createdAt = {};
+
+      if (dateFrom) {
+        const from = new Date(dateFrom);
+        if (Number.isNaN(from.getTime())) {
+          return res.status(400).json({ message: "Invalid dateFrom" });
+        }
+        memberMatch.createdAt.$gte = from;
+      }
+
+      if (dateTo) {
+        const to = new Date(dateTo);
+        if (Number.isNaN(to.getTime())) {
+          return res.status(400).json({ message: "Invalid dateTo" });
+        }
+        to.setHours(23, 59, 59, 999);
+        memberMatch.createdAt.$lte = to;
+      }
+    }
+
+    const pipeline = [
+      { $match: memberMatch },
+      {
+        $lookup: {
+          from: User.collection.name,
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
+    ];
+
+    // Linked User filters
+    const userMatch = {};
+
+    if (status) userMatch["user.status"] = status;
+    if (role) userMatch["user.role"] = role;
+
+    if (q.trim()) {
+      const searchRegex = new RegExp(
+        q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      );
+
+      userMatch.$or = [
+        { memberId: searchRegex },
+        { phoneNumber: searchRegex },
+        { "user.fullName": searchRegex },
+        { "user.email": searchRegex },
+      ];
+    }
+    if (q.trim()) {
+      const searchRegex = new RegExp(
+        q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      );
+
+      userMatch.$or = [
+        // Member details
+        { memberId: searchRegex },
+        { phoneNumber: searchRegex },
+        { bloodGroup: searchRegex },
+        { education: searchRegex },
+        { occupation: searchRegex },
+
+        // User details
+        { "user.fullName": searchRegex },
+        { "user.email": searchRegex },
+
+        // Address details
+        { "address.village": searchRegex },
+        { "address.city": searchRegex },
+        { "address.district": searchRegex },
+        { "address.state": searchRegex },
+        { "address.pincode": searchRegex },
+      ];
+    }
+
+    if (Object.keys(userMatch).length) {
+      pipeline.push({ $match: userMatch });
+    }
+
+    // Sorting before pagination
+    const sortFieldMap = {
+      createdAt: "createdAt",
+      memberId: "memberId",
+      fullName: "user.fullName",
+      email: "user.email",
+    };
+
+    pipeline.push({
+      $sort: {
+        [sortFieldMap[selectedSort]]: sortOrder,
+        _id: -1,
+      },
     });
 
+    // Total count and paginated data
+    pipeline.push({
+      $facet: {
+        metadata: [{ $count: "totalMembers" }],
+        members: [
+          { $skip: (pageNumber - 1) * limitNumber },
+          { $limit: limitNumber },
+          {
+            $lookup: {
+              from: User.collection.name,
+              localField: "createdBy",
+              foreignField: "_id",
+              as: "createdBy",
+            },
+          },
+          {
+            $unwind: {
+              path: "$createdBy",
+              preserveNullAndEmptyArrays: true,
+            },
+          },
+          {
+            $project: {
+              "user.password": 0,
+              "createdBy.password": 0,
+            },
+          },
+        ],
+      },
+    });
+
+    const result = await MemberDetails.aggregate(pipeline);
+
+    const members = result[0]?.members || [];
+    const totalMembers = result[0]?.metadata[0]?.totalMembers || 0;
+
+    return res.status(200).json({
+      message: "Members fetched successfully",
+      totalMembers,
+      currentPage: pageNumber,
+      totalPages: Math.ceil(totalMembers / limitNumber),
+      limit: limitNumber,
+      members,
+    });
   } catch (error) {
-    console.error('Get members error:', error);
+    console.error("Get members error:", error);
 
     return res.status(500).json({
-      message: 'Failed to fetch members',
-      error: error.message
+      message: "Failed to fetch members",
+      error: error.message,
     });
   }
 };
-
 
 // 3. Get Member By ID
 export const getMemberDetailsById = async (req, res) => {
   try {
     const member = await MemberDetails.findById(req.params.id)
-      .populate('user', 'fullName email role status')
-      .populate('createdBy', 'fullName email');
+      .populate("user", "fullName email role status")
+      .populate("createdBy", "fullName email");
 
     if (!member) {
       return res.status(404).json({
-        message: 'Member not found'
+        message: "Member not found",
       });
     }
 
     return res.status(200).json({
-      message: 'Member details fetched successfully',
-      member
+      message: "Member details fetched successfully",
+      member,
     });
-
   } catch (error) {
-    console.error('Get member error:', error);
+    console.error("Get member error:", error);
 
     return res.status(500).json({
-      message: 'Failed to fetch member details',
-      error: error.message
+      message: "Failed to fetch member details",
+      error: error.message,
     });
   }
 };
-
 
 // 4. Update Member Details
 export const updateMemberDetails = async (req, res) => {
@@ -163,14 +337,14 @@ export const updateMemberDetails = async (req, res) => {
       bloodGroup,
       education,
       address,
-      occupation
+      occupation,
     } = req.body;
 
     const member = await MemberDetails.findById(id);
 
     if (!member) {
       return res.status(404).json({
-        message: 'Member not found'
+        message: "Member not found",
       });
     }
 
@@ -186,12 +360,12 @@ export const updateMemberDetails = async (req, res) => {
 
       const existingUser = await User.findOne({
         email: normalizedEmail,
-        _id: { $ne: member.user }
+        _id: { $ne: member.user },
       });
 
       if (existingUser) {
         return res.status(409).json({
-          message: 'Email already registered'
+          message: "Email already registered",
         });
       }
 
@@ -203,9 +377,9 @@ export const updateMemberDetails = async (req, res) => {
         member.user,
         { $set: userUpdates },
         {
-          returnDocument: 'after',
-          runValidators: true
-        }
+          returnDocument: "after",
+          runValidators: true,
+        },
       );
     }
 
@@ -230,18 +404,22 @@ export const updateMemberDetails = async (req, res) => {
 
     // Update address fields individually
     if (address !== undefined) {
-      if (typeof address !== 'object' || address === null || Array.isArray(address)) {
+      if (
+        typeof address !== "object" ||
+        address === null ||
+        Array.isArray(address)
+      ) {
         return res.status(400).json({
-          message: 'Address must be an object'
+          message: "Address must be an object",
         });
       }
 
       const allowedAddressFields = [
-        'village',
-        'city',
-        'district',
-        'state',
-        'pincode'
+        "village",
+        "city",
+        "district",
+        "state",
+        "pincode",
       ];
 
       for (const field of allowedAddressFields) {
@@ -256,34 +434,33 @@ export const updateMemberDetails = async (req, res) => {
         id,
         { $set: memberUpdates },
         {
-          returnDocument: 'after',
-          runValidators: true
-        }
+          returnDocument: "after",
+          runValidators: true,
+        },
       );
     }
 
     // Fetch updated member details
     const updatedMember = await MemberDetails.findById(id)
-      .populate('user', 'fullName email role status')
-      .populate('createdBy', 'fullName email');
+      .populate("user", "fullName email role status")
+      .populate("createdBy", "fullName email");
 
     return res.status(200).json({
-      message: 'Member details updated successfully',
-      member: updatedMember
+      message: "Member details updated successfully",
+      member: updatedMember,
     });
-
   } catch (error) {
-    console.error('Update member error:', error);
+    console.error("Update member error:", error);
 
     if (error.code === 11000) {
       return res.status(409).json({
-        message: 'Email already registered'
+        message: "Email already registered",
       });
     }
 
     return res.status(500).json({
-      message: 'Failed to update member details',
-      error: error.message
+      message: "Failed to update member details",
+      error: error.message,
     });
   }
 };
