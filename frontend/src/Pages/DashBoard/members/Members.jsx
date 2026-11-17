@@ -419,6 +419,11 @@ const Members = () => {
 
   const memberColumns = [
     {
+  key: "memberId",
+  label: "Member ID",
+  render: (member) => member.memberId || "N/A",
+},
+    {
       key: "fullName",
       label: "Member",
       render: (member) => (

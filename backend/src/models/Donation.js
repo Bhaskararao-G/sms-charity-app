@@ -9,9 +9,9 @@ const donationSchema = new mongoose.Schema(
       required: true
     },
 
-    member: {
+   user: {
   type: mongoose.Schema.Types.ObjectId,
-  ref: 'MemberDetails'
+  ref: 'User'
 },
 
     organization: {

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Donation from '../models/Donation.js';
 import DonationReceipt from '../models/DonationReceipt.js';
+import User from '../models/User.js';
 import MemberDetails from '../models/MemberDetails.js';
 import Organization from '../models/Organization.js';
 import { generateReceiptNumber } from '../utils/generateReceiptNumber.js';
@@ -16,12 +17,13 @@ export const createDonation = async (req, res) => {
     await session.withTransaction(async () => {
       const {
         donorType,
-        member,
+       user,
         organization,
         amount,
         paymentMethod,
         donationDate
       } = req.body;
+      
 
       if (!['individual', 'organization'].includes(donorType)) {
         throw Object.assign(new Error('Invalid donor type'), {
@@ -56,36 +58,34 @@ export const createDonation = async (req, res) => {
       }
 
       let donorData = {};
+      // Individual donor: user is User collection _id
+if (donorType === 'individual') {
+  if (!mongoose.Types.ObjectId.isValid(user || '')) {
+    throw Object.assign(
+      new Error('Please select a valid individual user'),
+      { statusCode: 400 }
+    );
+  }
 
-      // Individual donor: member is MemberDetails _id
-      if (donorType === 'individual') {
-        if (!mongoose.Types.ObjectId.isValid(member || '')) {
-          throw Object.assign(
-            new Error('Please select a valid individual member'),
-            { statusCode: 400 }
-          );
-        }
+  const existingUser = await User.findById(user).session(session);
 
-        const existingMember = await MemberDetails.findById(member)
-          .populate('user', 'fullName email role status')
-          .session(session);
+  if (!existingUser) {
+    throw Object.assign(
+      new Error('User not found'),
+      { statusCode: 404 }
+    );
+  }
 
-        if (!existingMember || !existingMember.user) {
-          throw Object.assign(
-            new Error('Member not found'),
-            { statusCode: 404 }
-          );
-        }
+  if (existingUser.role !== 'member' || existingUser.status !== 'active') {
+    throw Object.assign(
+      new Error('Please select an active member account'),
+      { statusCode: 400 }
+    );
+  }
 
-        if (existingMember.user.status !== 'active') {
-          throw Object.assign(
-            new Error('Member account is not active'),
-            { statusCode: 400 }
-          );
-        }
+  donorData.user = existingUser._id;
+}
 
-        donorData.member = existingMember._id;
-      }
 
       // Organization donor
       if (donorType === 'organization') {
@@ -262,13 +262,7 @@ export const updateDonation = async (req, res) => {
 export const getDonations = async (req, res) => {
   try {
     const donations = await Donation.find()
-      .populate({
-        path: 'member',
-        populate: {
-          path: 'user',
-          select: 'fullName email role status'
-        }
-      })
+      .populate('user', 'fullName email role status')
       .populate('organization', 'name')
       .sort({ createdAt: -1 });
 
@@ -305,6 +299,46 @@ export const getDonations = async (req, res) => {
     });
   }
 };
+// Get Single Donation
+export const getDonationById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: 'Invalid donation ID'
+      });
+    }
+
+    const donation = await Donation.findById(id)
+      .populate('user', 'fullName email role status')
+      .populate('organization', 'name');
+
+    if (!donation) {
+      return res.status(404).json({
+        message: 'Donation not found'
+      });
+    }
+
+    const receipt = await DonationReceipt.findOne({
+      donation: donation._id
+    });
+
+    return res.status(200).json({
+      message: 'Donation fetched successfully',
+      donation: {
+        ...donation.toObject(),
+        receiptNumber: receipt?.receiptNumber || null
+      }
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to fetch donation',
+      error: error.message
+    });
+  }
+};
 
 
 // Get Donation Receipt
@@ -318,12 +352,9 @@ export const getDonationReceipt = async (req, res) => {
       path: 'donation',
       populate: [
         {
-          path: 'member',
-          populate: {
-            path: 'user',
-            select: 'fullName email role status'
-          }
-        },
+  path: 'user',
+  select: 'fullName email role status'
+},
         {
           path: 'organization',
           select: 'name'
@@ -362,12 +393,9 @@ export const downloadDonationReceipt = async (req, res) => {
       path: 'donation',
       populate: [
         {
-          path: 'member',
-          populate: {
-            path: 'user',
-            select: 'fullName email role status'
-          }
-        },
+  path: 'user',
+  select: 'fullName email role status'
+},
         {
           path: 'organization',
           select: 'name'
@@ -382,8 +410,11 @@ export const downloadDonationReceipt = async (req, res) => {
     }
 
     const donation = receipt.donation;
-    const memberDetails = donation.member;
-    const memberUser = memberDetails?.user;
+    const memberUser = donation.user;
+
+const memberDetails = memberUser
+  ? await MemberDetails.findOne({ user: memberUser._id })
+  : null;
 
     const donorName =
       donation.donorType === 'individual'
