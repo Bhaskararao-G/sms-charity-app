@@ -51,8 +51,6 @@ const Members = () => {
     state: "",
     education: "",
     occupation: "",
-    dateFrom: "",
-    dateTo: "",
     createdBy: "",
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -355,8 +353,7 @@ const Members = () => {
         state: "",
         education: "",
         occupation: "",
-        dateFrom: "",
-        dateTo: "",
+
         createdBy: "",
       });
     } catch (err) {
@@ -422,18 +419,6 @@ const Members = () => {
 
   const memberColumns = [
     {
-      key: "serialNumber",
-      label: "S.No",
-      cellClassName: "member-id",
-      render: (_member, index) => (currentPage - 1) * limit + index + 1,
-    },
-    {
-      key: "memberId",
-      label: "Member ID",
-      cellClassName: "member-id",
-      render: (member) => member.memberId || "N/A",
-    },
-    {
       key: "fullName",
       label: "Member",
       render: (member) => (
@@ -478,11 +463,7 @@ const Members = () => {
       render: (member) => (
         <div className="member-address">
           <span>{member.village}</span>
-          <span>
-            {member.city}, {member.district}
-          </span>
-          <span>{member.state}</span>
-          <span>{member.pinCode}</span>
+          <span>{member.city}</span>
         </div>
       ),
     },
@@ -556,6 +537,7 @@ const Members = () => {
           <h3 className="member-section-title">All Members</h3>
 
           <div className="member-toolbar-actions">
+            {/* SEARCH */}
             <div className="member-search">
               <FaSearch className="member-search-icon" />
               <input
@@ -570,7 +552,9 @@ const Members = () => {
               />
             </div>
 
+            {/* STATUS FILTER */}
             <select
+              className="member-filter"
               value={filters.status}
               onChange={(e) => handleFilterChange("status", e.target.value)}
             >
@@ -579,7 +563,9 @@ const Members = () => {
               <option value="archived">Archived</option>
             </select>
 
+            {/* ROLE FILTER */}
             <select
+              className="member-filter"
               value={filters.role}
               onChange={(e) => handleFilterChange("role", e.target.value)}
             >
@@ -588,7 +574,9 @@ const Members = () => {
               <option value="member">Member</option>
             </select>
 
+            {/* BLOOD GROUP FILTER */}
             <select
+              className="member-filter"
               value={filters.bloodGroup}
               onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
             >
@@ -602,7 +590,9 @@ const Members = () => {
               )}
             </select>
 
+            {/* CREATOR FILTER */}
             <select
+              className="member-filter"
               value={filters.createdBy}
               onChange={(e) => handleFilterChange("createdBy", e.target.value)}
             >
@@ -613,22 +603,9 @@ const Members = () => {
                 </option>
               ))}
             </select>
-
-            <input
-              type="date"
-              value={filters.dateFrom}
-              onChange={(e) => handleFilterChange("dateFrom", e.target.value)}
-              title="Created From"
-            />
-
-            <input
-              type="date"
-              value={filters.dateTo}
-              onChange={(e) => handleFilterChange("dateTo", e.target.value)}
-              title="Created To"
-            />
           </div>
         </div>
+
         {loading && <p>Loading members...</p>}
 
         {error && <p className="text-danger">{error}</p>}
