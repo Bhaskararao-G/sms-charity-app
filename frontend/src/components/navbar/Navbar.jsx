@@ -31,7 +31,7 @@ const MyNavbar = ({ onMenuClick, sidebarOpen = false }) => {
           <span>SMS Charity</span>
         </Navbar.Brand>
 
-        <Nav className="ms-auto flex-row flex-shrink-0">
+        <Nav className="ms-auto flex-row shrink-0">
           <Nav.Link
             as={Link}
             to="/"

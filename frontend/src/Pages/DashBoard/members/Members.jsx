@@ -1,65 +1,25 @@
 import { useEffect, useState } from "react";
-import { getMembers ,createMember} from "../../../services/memberService";
+import {
+  getMembers,
+  createMember,
+  updateMember,
+} from "../../../services/memberService";
 import {
   FaPlus,
   FaEdit,
-  FaTrash,
+  FaArchive,
+  FaTrashRestore,
   FaSearch,
   FaTimes,
   FaUsers,
 } from "react-icons/fa";
-
 import "./Members.css";
 import STable from "../../../components/shared/Table/STable";
-import { getUsers } from "../../../services/userService";
-
-const initialMembers = [
-  {
-    id: 1,
-    fullName: "John Doe",
-    email: "john@gmail.com",
-    phoneNumber: "9876543210",
-    bloodGroup: "O+",
-    education: "B.Tech",
-    occupation: "Software Developer",
-    houseNumber: "12-3-45",
-    street: "Madhapur",
-    city: "Hyderabad",
-    state: "Telangana",
-    pinCode: "500081",
-    country: "India",
-  },
-  {
-    id: 2,
-    fullName: "Jane Smith",
-    email: "jane@gmail.com",
-    phoneNumber: "9876543211",
-    bloodGroup: "A+",
-    education: "MBA",
-    occupation: "Manager",
-    houseNumber: "45/A",
-    street: "Whitefield",
-    city: "Bangalore",
-    state: "Karnataka",
-    pinCode: "560066",
-    country: "India",
-  },
-  {
-    id: 3,
-    fullName: "David Kumar",
-    email: "david@gmail.com",
-    phoneNumber: "9876543212",
-    bloodGroup: "B+",
-    education: "MCA",
-    occupation: "Designer",
-    houseNumber: "8-2-120",
-    street: "T Nagar",
-    city: "Chennai",
-    state: "Tamil Nadu",
-    pinCode: "600017",
-    country: "India",
-  },
-];
+import {
+  getUsers,
+  archiveUser,
+  activateUser,
+} from "../../../services/userService";
 
 const emptyForm = {
   fullName: "",
@@ -68,12 +28,11 @@ const emptyForm = {
   bloodGroup: "",
   education: "",
   occupation: "",
-  houseNumber: "",
-  street: "",
+  village: "",
   city: "",
+  district: "",
   state: "",
   pinCode: "",
-  country: "",
 };
 
 const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
@@ -84,18 +43,18 @@ const Members = () => {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({
-  status: "",
-  role: "",
-  bloodGroup: "",
-  city: "",
-  district: "",
-  state: "",
-  education: "",
-  occupation: "",
-  dateFrom: "",
-  dateTo: "",
-  createdBy: "",
-});
+    status: "",
+    role: "",
+    bloodGroup: "",
+    city: "",
+    district: "",
+    state: "",
+    education: "",
+    occupation: "",
+    dateFrom: "",
+    dateTo: "",
+    createdBy: "",
+  });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
@@ -106,18 +65,16 @@ const Members = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [users, setUsers] = useState([]);
   const handleFilterChange = (name, value) => {
-  setFilters((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
-  setCurrentPage(1);
-};
+    setCurrentPage(1);
+  };
 
   useEffect(() => {
     const fetchMembers = async () => {
-      
-      
       try {
         setLoading(true);
         setError("");
@@ -132,6 +89,7 @@ const Members = () => {
 
         const formattedMembers = response.members.map((item) => ({
           id: item._id,
+          userId: item.user?._id,
           memberId: item.memberId,
           fullName: item.user?.fullName || "",
           email: item.user?.email || "",
@@ -165,27 +123,23 @@ const Members = () => {
     fetchMembers();
   }, [searchTerm, filters, currentPage, limit]);
 
-useEffect(() => {
-  const fetchUsers = async () => {
-    try {
-      const response = await getUsers();
-      console.log("Users API Response:", response);
-      console.log("Users List:", response.users);
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await getUsers();
 
+        const adminUsers = (response.users || []).filter(
+          (user) => user.role === "admin",
+        );
 
-      const adminUsers = (response.users || []).filter(
-        (user) => user.role === "admin"
-      );
+        setUsers(adminUsers);
+      } catch (err) {
+        console.error("Fetch Users Error:", err);
+      }
+    };
 
-      setUsers(adminUsers);
-    } catch (err) {
-      console.error("Fetch Users Error:", err);
-    }
-  };
-
-  fetchUsers();
-}, []);
-
+    fetchUsers();
+  }, []);
 
   // =====================================
   // FIELD VALIDATION
@@ -357,78 +311,101 @@ useEffect(() => {
   // SUBMIT FORM
   // =====================================
 
-  
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (!validateForm()) {
-    return;
-  }
-
-  try {
-    if (editingId !== null) {
-      // Edit integration next step lo chestham
+    if (!validateForm()) {
       return;
     }
 
-    const memberData = {
-      fullName: formData.fullName.trim(),
-      email: formData.email.trim(),
-      phoneNumber: formData.phoneNumber.trim(),
-      bloodGroup: formData.bloodGroup,
-      education: formData.education,
-      occupation: formData.occupation,
-      address: {
-        houseNumber: formData.houseNumber,
-        street: formData.street,
-        city: formData.city,
-        state: formData.state,
-        pincode: formData.pinCode,
-        country: formData.country,
-      },
-    };
+    try {
+      const memberData = {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phoneNumber: formData.phoneNumber.trim(),
+        bloodGroup: formData.bloodGroup,
+        education: formData.education,
+        occupation: formData.occupation,
+        address: {
+          village: formData.village || "",
+          city: formData.city || "",
+          district: formData.district || "",
+          state: formData.state || "",
+          pincode: formData.pinCode || "",
+        },
+      };
 
-    await createMember(memberData);
+      if (editingId !== null) {
+        await updateMember(editingId, memberData);
+        alert("Member updated successfully!");
+      } else {
+        await createMember(memberData);
+        alert("Member created successfully!");
+      }
 
-    alert("Member created successfully!");
-
-    closeModal();
-
-    setCurrentPage(1);
-    setSearchTerm("");
-    setFilters({
-      status: "",
-      role: "",
-      bloodGroup: "",
-      city: "",
-      district: "",
-      state: "",
-      education: "",
-      occupation: "",
-      dateFrom: "",
-      dateTo: "",
-      createdBy: "",
-    });
-  } catch (err) {
-    console.error("Create Member Error:", err);
-    alert(
-      err.response?.data?.message || "Failed to create member."
-    );
-  }
-};
-
+      closeModal();
+      setCurrentPage(1);
+      setSearchTerm("");
+      setFilters({
+        status: "",
+        role: "",
+        bloodGroup: "",
+        city: "",
+        district: "",
+        state: "",
+        education: "",
+        occupation: "",
+        dateFrom: "",
+        dateTo: "",
+        createdBy: "",
+      });
+    } catch (err) {
+      console.error("Save Member Error:", err);
+      alert(err.response?.data?.message || "Failed to save member.");
+    }
+  };
 
   // =====================================
-  // DELETE MEMBER
+  // ARCHIVE / RESTORE MEMBER
   // =====================================
+  const handleArchiveToggle = async (member) => {
+    const isArchived = member.status === "archived";
 
-  const handleDelete = (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this member?",
+      isArchived
+        ? "Are you sure you want to retrieve this member?"
+        : "Are you sure you want to archive this member?",
     );
 
-    if (confirmed) {
-      setMembers((prev) => prev.filter((member) => member.id !== id));
+    if (!confirmed) return;
+
+    try {
+      if (isArchived) {
+        await activateUser(member.userId);
+      } else {
+        await archiveUser(member.userId);
+      }
+
+      setMembers((prev) =>
+        prev.map((item) =>
+          item.id === member.id
+            ? {
+                ...item,
+                status: isArchived ? "active" : "archived",
+              }
+            : item,
+        ),
+      );
+
+      alert(
+        isArchived
+          ? "Member retrieved successfully"
+          : "Member archived successfully",
+      );
+    } catch (error) {
+      console.error("Archive/Retrieve Error:", error);
+
+      alert(error.response?.data?.message || "Failed to update member status");
     }
   };
 
@@ -483,6 +460,19 @@ const handleSubmit = async (e) => {
       render: (member) => member.occupation || "N/A",
     },
     {
+      key: "status",
+      label: "Status",
+      render: (member) => (
+        <span
+          className={`status-badge ${
+            member.status === "active" ? "status-active" : "status-inactive"
+          }`}
+        >
+          {member.status || "N/A"}
+        </span>
+      ),
+    },
+    {
       key: "address",
       label: "Address",
       render: (member) => (
@@ -512,12 +502,15 @@ const handleSubmit = async (e) => {
           </button>
           <button
             type="button"
-            className="delete-btn"
-            onClick={() => handleDelete(member.id)}
-            title="Delete member"
-            aria-label={`Delete ${member.fullName}`}
+            className={
+              member.status === "archived" ? "retrieve-btn" : "archive-btn"
+            }
+            onClick={() => handleArchiveToggle(member)}
+            title={
+              member.status === "archived" ? "Restore Member" : "Archive Member"
+            }
           >
-            <FaTrash />
+            {member.status === "archived" ? <FaTrashRestore /> : <FaArchive />}
           </button>
         </div>
       ),
@@ -563,79 +556,78 @@ const handleSubmit = async (e) => {
           <h3 className="member-section-title">All Members</h3>
 
           <div className="member-toolbar-actions">
-  <div className="member-search">
-    <FaSearch className="member-search-icon" />
-    <input
-      type="text"
-      placeholder="Search members..."
-      className="member-search-input"
-      value={searchTerm}
-      onChange={(e) => {
-        setSearchTerm(e.target.value);
-        setCurrentPage(1);
-      }}
-    />
-  </div>
+            <div className="member-search">
+              <FaSearch className="member-search-icon" />
+              <input
+                type="text"
+                placeholder="Search members..."
+                className="member-search-input"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+            </div>
 
-  <select
-    value={filters.status}
-    onChange={(e) => handleFilterChange("status", e.target.value)}
-  >
-    <option value="">All Status</option>
-    <option value="active">Active</option>
-    <option value="archived">Archived</option>
-  </select>
+            <select
+              value={filters.status}
+              onChange={(e) => handleFilterChange("status", e.target.value)}
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+            </select>
 
-  <select
-    value={filters.role}
-    onChange={(e) => handleFilterChange("role", e.target.value)}
-  >
-    <option value="">All Roles</option>
-    <option value="admin">Admin</option>
-    <option value="member">Member</option>
-  </select>
+            <select
+              value={filters.role}
+              onChange={(e) => handleFilterChange("role", e.target.value)}
+            >
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="member">Member</option>
+            </select>
 
-  <select
-    value={filters.bloodGroup}
-    onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
-  >
-    <option value="">All Blood Groups</option>
-    {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((group) => (
-      <option key={group} value={group}>
-        {group}
-      </option>
-    ))}
-  </select>
+            <select
+              value={filters.bloodGroup}
+              onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
+            >
+              <option value="">All Blood Groups</option>
+              {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
+                (group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                ),
+              )}
+            </select>
 
-<select
-  value={filters.createdBy}
-  onChange={(e) => handleFilterChange("createdBy", e.target.value)}
->
-  <option value="">All Creators</option>
-  {users.map((user) => (
-    <option key={user._id} value={user._id}>
-      {user.fullName}
-    </option>
-  ))}
-</select>
+            <select
+              value={filters.createdBy}
+              onChange={(e) => handleFilterChange("createdBy", e.target.value)}
+            >
+              <option value="">All Creators</option>
+              {users.map((user) => (
+                <option key={user._id} value={user._id}>
+                  {user.fullName}
+                </option>
+              ))}
+            </select>
 
-  
-  <input
-  type="date"
-  value={filters.dateFrom}
-  onChange={(e) => handleFilterChange("dateFrom", e.target.value)}
-  title="Created From"
-/>
+            <input
+              type="date"
+              value={filters.dateFrom}
+              onChange={(e) => handleFilterChange("dateFrom", e.target.value)}
+              title="Created From"
+            />
 
-<input
-  type="date"
-  value={filters.dateTo}
-  onChange={(e) => handleFilterChange("dateTo", e.target.value)}
-  title="Created To"
-/>
-  
-</div>
-
+            <input
+              type="date"
+              value={filters.dateTo}
+              onChange={(e) => handleFilterChange("dateTo", e.target.value)}
+              title="Created To"
+            />
+          </div>
         </div>
         {loading && <p>Loading members...</p>}
 
@@ -842,31 +834,16 @@ const handleSubmit = async (e) => {
                   <h4 className="address-section-title">Address Details</h4>
                 </div>
 
-                {/* HOUSE NUMBER */}
+                {/* VILLAGE */}
                 <div className="modal-field">
-                  <label className="modal-label">House / Flat Number</label>
-
+                  <label className="modal-label">Village</label>
                   <input
                     type="text"
-                    name="houseNumber"
-                    value={formData.houseNumber}
+                    name="village"
+                    value={formData.village}
                     onChange={handleInputChange}
                     className="modal-input"
-                    placeholder="Enter house / flat number"
-                  />
-                </div>
-
-                {/* STREET */}
-                <div className="modal-field">
-                  <label className="modal-label">Street / Area</label>
-
-                  <input
-                    type="text"
-                    name="street"
-                    value={formData.street}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter street / area"
+                    placeholder="Enter village"
                   />
                 </div>
 
@@ -881,6 +858,18 @@ const handleSubmit = async (e) => {
                     onChange={handleInputChange}
                     className="modal-input"
                     placeholder="Enter city"
+                  />
+                </div>
+                {/* DISTRICT */}
+                <div className="modal-field">
+                  <label className="modal-label">District</label>
+                  <input
+                    type="text"
+                    name="district"
+                    value={formData.district}
+                    onChange={handleInputChange}
+                    className="modal-input"
+                    placeholder="Enter district"
                   />
                 </div>
 
@@ -910,20 +899,6 @@ const handleSubmit = async (e) => {
                     className="modal-input"
                     placeholder="Enter PIN code"
                     maxLength={6}
-                  />
-                </div>
-
-                {/* COUNTRY */}
-                <div className="modal-field">
-                  <label className="modal-label">Country</label>
-
-                  <input
-                    type="text"
-                    name="country"
-                    value={formData.country}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter country"
                   />
                 </div>
               </div>

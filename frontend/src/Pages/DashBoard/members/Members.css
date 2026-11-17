@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-
 /* ========================================
    MEMBERS PAGE
 ======================================== */
@@ -32,7 +31,6 @@
 /* ========================================
    STATISTICS CARDS
 ======================================== */
-
 
 .member-stat-card {
   @apply flex w-full items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm sm:max-w-xs;
@@ -98,38 +96,31 @@
    MEMBERS TABLE
 ======================================== */
 
+/* ========================================
+   MEMBERS TABLE - COMPACT
+======================================== */
+
 .member-table-wrapper {
   @apply w-full overflow-x-auto;
 }
 
 .members-table {
-  @apply w-full min-w-[1300.5px] text-left;
-}
-
-.members-table thead {
-  @apply bg-gray-400;
+  @apply w-full min-w-[1000px] text-left;
+  table-layout: fixed;
 }
 
 .members-table th {
-  @apply whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider;
-}
-
-.members-table tbody {
-  @apply divide-y divide-gray-100;
-}
-
-.members-table tbody tr {
-  @apply transition-colors border-b border-b-gray-200 duration-200 hover:bg-blue-50/40;
+  @apply whitespace-nowrap px-2 py-3 text-[10px] font-bold uppercase tracking-wide;
 }
 
 .members-table td {
-  @apply px-5 py-4 text-sm text-gray-600;
+  @apply px-2 py-2 text-xs text-gray-600;
+  overflow-wrap: anywhere;
 }
 
-.member-id {
-  @apply font-medium text-gray-400;
+.members-table tbody tr {
+  @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
 }
-
 /* ========================================
    MEMBER PROFILE
 ======================================== */
@@ -149,7 +140,49 @@
 .blood-group-badge {
   @apply inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600;
 }
+/* Compact S.No and Member ID columns */
+.members-table th:first-child,
+.members-table td:first-child {
+  width: 45px;
+  min-width: 45px;
+  max-width: 45px;
+  text-align: center;
+}
 
+.members-table th:nth-child(2),
+.members-table td:nth-child(2) {
+  width: 90px;
+  min-width: 90px;
+  max-width: 90px;
+}
+/* Blood Group - compact */
+.members-table th:nth-child(6),
+.members-table td:nth-child(6) {
+  width: 85px;
+  min-width: 85px;
+}
+
+/* Status - compact */
+.members-table th:nth-child(8),
+.members-table td:nth-child(8) {
+  width: 90px;
+  min-width: 90px;
+}
+
+/* Address - more space */
+.members-table th:nth-child(9),
+.members-table td:nth-child(9) {
+  width: 220px;
+  min-width: 220px;
+}
+/* Phone Number - compact */
+.members-table th:nth-child(5),
+.members-table td:nth-child(5) {
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+  white-space: nowrap;
+}
 /* ========================================
    ADDRESS
 ======================================== */
@@ -194,8 +227,16 @@
   @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
 }
 
-.delete-btn {
-  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white;
+.archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-orange-50 text-orange-600 transition-all duration-200
+  hover:bg-orange-600 hover:text-white;
+}
+
+.retrieve-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-green-50 text-green-600 transition-all duration-200
+  hover:bg-green-600 hover:text-white;
 }
 
 /* ========================================
@@ -211,7 +252,7 @@
 ======================================== */
 
 .member-modal-overlay {
-  @apply fixed inset-0 z-[998] flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
+  @apply fixed inset-0 z-998 flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
 }
 
 /* ========================================
@@ -352,7 +393,6 @@
   }
 }
 
-
 /* Validation Error */
 
 .validation-error {
@@ -376,7 +416,6 @@
 .members-empty {
   @apply py-10 text-center text-sm font-medium text-gray-400;
 }
-
 
 .pagination-controls {
   display: flex;
