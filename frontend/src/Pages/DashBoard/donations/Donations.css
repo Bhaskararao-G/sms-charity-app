@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+/* PAGE */
+.donations-page {
+  @apply space-y-6;
+}
+
+/* HEADER */
+.donations-header {
+  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-center;
+}
+
+.donations-title {
+  @apply text-2xl font-bold tracking-tight text-gray-900;
+}
+
+.donations-subtitle {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+.add-donation-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-blue-100 transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg active:scale-95;
+}
+
+/* STATISTICS */
+.donations-stats {
+  @apply grid grid-cols-1 gap-4 sm:grid-cols-3;
+}
+
+.donation-stat-card {
+  @apply flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm;
+}
+
+.donation-stat-icon {
+  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl;
+}
+
+.total-donations-icon {
+  @apply bg-blue-50 text-blue-600;
+}
+
+.total-amount-icon {
+  @apply bg-emerald-50 text-emerald-600;
+}
+
+.donation-stat-number {
+  @apply text-xl font-bold tracking-tight text-gray-900;
+}
+
+.donation-stat-label {
+  @apply mt-1 text-sm font-medium text-gray-500;
+}
+
+/* TABLE CARD */
+.donations-card {
+  @apply overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm;
+}
+
+/* TOOLBAR */
+.donation-toolbar {
+  @apply flex flex-col gap-4 border-b border-gray-100 p-4 xl:flex-row xl:items-center xl:justify-between;
+}
+
+.donation-section-title {
+  @apply whitespace-nowrap text-lg font-bold text-gray-800;
+}
+
+.donation-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.donation-search {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.donation-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+}
+
+.donation-search-input {
+  @apply w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-50;
+}
+
+.donation-filter {
+  @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+  flex: 1 1 130px;
+  min-width: 120px;
+  cursor: pointer;
+}
+
+/* TABLE */
+.donations-table {
+  @apply w-full min-w-[950px] text-left;
+}
+
+.donations-table th {
+  @apply whitespace-nowrap px-3 py-3 text-[10px] font-bold uppercase tracking-wide;
+}
+
+.donations-table td {
+  @apply px-3 py-3 text-xs text-gray-600;
+}
+
+.donations-table tbody tr {
+  @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
+}
+
+.donation-receipt {
+  @apply font-semibold text-blue-700;
+}
+
+.donor-profile {
+  @apply flex items-center gap-3;
+}
+
+.donor-avatar {
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700;
+}
+
+.donor-name {
+  @apply block font-semibold text-gray-800;
+}
+
+.donor-profile small {
+  @apply mt-1 block capitalize text-gray-400;
+}
+
+.donation-amount {
+  @apply whitespace-nowrap font-bold text-emerald-700;
+}
+
+.payment-badge {
+  @apply inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700;
+}
+
+/* STATUS */
+.status-badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold;
+}
+
+.status-active {
+  @apply bg-emerald-50 text-emerald-700;
+}
+
+.status-inactive {
+  @apply bg-red-50 text-red-600;
+}
+
+/* ACTION BUTTONS */
+.action-buttons {
+  @apply flex items-center justify-center gap-2;
+}
+
+.edit-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
+}
+
+.archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-600 transition-all duration-200 hover:bg-orange-600 hover:text-white;
+}
+
+.retrieve-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-600 transition-all duration-200 hover:bg-green-600 hover:text-white;
+}
+
+/* MESSAGES */
+.donation-message {
+  @apply px-5 py-3 text-sm text-gray-500;
+}
+
+.donation-error {
+  @apply px-5 py-3 text-sm font-medium text-red-600;
+}
+
+.donations-empty {
+  @apply py-10 text-center text-sm font-medium text-gray-400;
+}
+
+.donations-footer {
+  @apply border-t border-gray-100 bg-gray-50 px-5 py-2.5 text-sm text-gray-500;
+}
+
+/* PAGINATION */
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.pagination-controls button {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.pagination-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MODAL */
+.donation-modal-overlay {
+  @apply fixed inset-0 z-[998] flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
+}
+
+.donation-modal {
+  @apply my-auto max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl;
+}
+
+.donation-modal-header {
+  @apply sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-5;
+}
+
+.donation-modal-title {
+  @apply text-xl font-bold tracking-tight text-gray-900;
+}
+
+.donation-modal-description {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+.donation-modal-close {
+  @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-all hover:bg-red-50 hover:text-red-600;
+}
+
+.donation-modal-body {
+  @apply grid max-h-[65vh] grid-cols-1 gap-5 overflow-y-auto px-6 py-5 sm:grid-cols-2;
+}
+
+.donation-field {
+  @apply min-w-0;
+}
+
+.donation-label {
+  @apply mb-2 block text-sm font-semibold text-gray-700;
+}
+
+.required-star {
+  @apply ml-1 text-red-500;
+}
+
+.donation-textarea {
+  @apply resize-none;
+}
+
+.donation-full-width {
+  @apply sm:col-span-2;
+}
+
+.donation-hint {
+  @apply mt-1.5 text-xs text-gray-400;
+}
+
+/* VALIDATION */
+.validation-error {
+  @apply mt-1.5 text-xs font-medium text-red-600;
+}
+
+.input-invalid,
+.modal-input[aria-invalid="true"] {
+  @apply border-red-500 bg-red-50/30 focus:border-red-500 focus:ring-2 focus:ring-red-100;
+}
+
+/* MODAL FOOTER */
+.donation-modal-footer {
+  @apply sticky bottom-0 z-10 flex flex-col-reverse justify-end gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row;
+}
+
+.donation-cancel-btn {
+  @apply rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-100;
+}
+
+.donation-save-btn {
+  @apply rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-blue-700 hover:shadow-md active:scale-95;
+}
+
+.donation-save-btn:disabled,
+.donation-cancel-btn:disabled {
+  @apply cursor-not-allowed opacity-60;
+}
+.download-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-emerald-50 text-emerald-600 transition-all duration-200
+  hover:bg-emerald-600 hover:text-white;
+}
+
+.download-btn:disabled {
+  @apply cursor-not-allowed opacity-40;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .donations-page {
+    @apply space-y-5;
+  }
+
+  .donations-header {
+    @apply items-stretch;
+  }
+
+  .donations-title {
+    @apply text-xl;
+  }
+
+  .add-donation-btn {
+    @apply w-full;
+  }
+
+  .donation-toolbar {
+    @apply p-4;
+  }
+
+  .donation-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .donation-search {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .donation-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .donation-modal-overlay {
+    @apply items-start p-2;
+  }
+
+  .donation-modal {
+    @apply my-2 max-h-[95vh] rounded-xl;
+  }
+
+  .donation-modal-header {
+    @apply px-4 py-4;
+  }
+
+  .donation-modal-body {
+    @apply max-h-none grid-cols-1 gap-4 p-4;
+  }
+
+  .donation-full-width {
+    @apply col-span-1;
+  }
+
+  .donation-modal-footer {
+    @apply px-4 py-4;
+  }
+}

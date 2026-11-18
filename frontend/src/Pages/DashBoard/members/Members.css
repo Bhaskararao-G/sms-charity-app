@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-
 /* ========================================
    MEMBERS PAGE
 ======================================== */
@@ -32,7 +31,6 @@
 /* ========================================
    STATISTICS CARDS
 ======================================== */
-
 
 .member-stat-card {
   @apply flex w-full items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm sm:max-w-xs;
@@ -74,28 +72,58 @@
    TOOLBAR
 ======================================== */
 
+/* ========================================
+   TOOLBAR - HORIZONTAL FILTERS
+======================================== */
+
 .member-toolbar {
-  @apply flex flex-col justify-between gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center;
+  @apply flex flex-col gap-4 border-b border-gray-100 p-4 xl:flex-row xl:items-center xl:justify-between;
 }
 
 .member-section-title {
-  @apply text-lg font-bold text-gray-800;
+  @apply text-lg font-bold text-gray-800 whitespace-nowrap;
+}
+
+.member-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 .member-search {
-  @apply relative w-full sm:w-80;
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 180px;
 }
 
 .member-search-icon {
-  @apply absolute left-3 top-1/2 -translate-y-1/2 text-gray-400;
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
 }
 
 .member-search-input {
-  @apply w-full rounded-sm border border-gray-200 bg-gray-50 py-1.5 pl-10 pr-4 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50;
+  @apply w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-50;
 }
+
+.member-filter {
+  @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+  flex: 1 1 130px;
+  min-width: 120px;
+  cursor: pointer;
+}
+
 
 /* ========================================
    MEMBERS TABLE
+======================================== */
+
+/* ========================================
+   MEMBERS TABLE - COMPACT
 ======================================== */
 
 .member-table-wrapper {
@@ -103,33 +131,22 @@
 }
 
 .members-table {
-  @apply w-full min-w-[1300.5px] text-left;
-}
-
-.members-table thead {
-  @apply bg-gray-400;
+  @apply w-full min-w-[1000px] text-left;
+  table-layout: fixed;
 }
 
 .members-table th {
-  @apply whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider;
-}
-
-.members-table tbody {
-  @apply divide-y divide-gray-100;
-}
-
-.members-table tbody tr {
-  @apply transition-colors border-b border-b-gray-200 duration-200 hover:bg-blue-50/40;
+  @apply whitespace-nowrap px-2 py-3 text-[10px] font-bold uppercase tracking-wide;
 }
 
 .members-table td {
-  @apply px-5 py-4 text-sm text-gray-600;
+  @apply px-2 py-2 text-xs text-gray-600;
+  overflow-wrap: anywhere;
 }
 
-.member-id {
-  @apply font-medium text-gray-400;
+.members-table tbody tr {
+  @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
 }
-
 /* ========================================
    MEMBER PROFILE
 ======================================== */
@@ -150,6 +167,22 @@
   @apply inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600;
 }
 
+
+
+/* Address - more space */
+.members-table th:nth-child(9),
+.members-table td:nth-child(9) {
+  width: 220px;
+  min-width: 220px;
+}
+/* Phone Number - compact */
+.members-table th:nth-child(5),
+.members-table td:nth-child(5) {
+  width: 110px;
+  min-width: 110px;
+  max-width: 110px;
+  white-space: nowrap;
+}
 /* ========================================
    ADDRESS
 ======================================== */
@@ -194,8 +227,16 @@
   @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
 }
 
-.delete-btn {
-  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white;
+.archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-orange-50 text-orange-600 transition-all duration-200
+  hover:bg-orange-600 hover:text-white;
+}
+
+.retrieve-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-green-50 text-green-600 transition-all duration-200
+  hover:bg-green-600 hover:text-white;
 }
 
 /* ========================================
@@ -211,7 +252,7 @@
 ======================================== */
 
 .member-modal-overlay {
-  @apply fixed inset-0 z-[998] flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
+  @apply fixed inset-0 z-998 flex items-center justify-center overflow-y-auto bg-gray-950/60 p-3 backdrop-blur-sm;
 }
 
 /* ========================================
@@ -351,7 +392,25 @@
     @apply px-4 py-4;
   }
 }
+@media (max-width: 640px) {
+  .member-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 
+  .member-search {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .member-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+
+}
 
 /* Validation Error */
 
@@ -376,7 +435,6 @@
 .members-empty {
   @apply py-10 text-center text-sm font-medium text-gray-400;
 }
-
 
 .pagination-controls {
   display: flex;
