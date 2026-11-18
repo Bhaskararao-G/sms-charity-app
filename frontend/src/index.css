@@ -24,20 +24,3 @@ body {
   width: 0 !important;
   height: 0 !important;
 }
-
-@keyframes verticalScroll {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-50%);
-  }
-}
-
-.ticker {
-  animation: verticalScroll 20s linear infinite;
-}
-
-.ticker-container:hover .ticker {
-  animation-play-state: paused;
-}

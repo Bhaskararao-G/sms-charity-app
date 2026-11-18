@@ -1,102 +1,55 @@
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import data from "../../data/charityData.json";
 
-function Counter({ end, prefix = "", suffix = "" }) {
-  const [count, setCount] = useState(0);
+const metrics = [
+  { label: "Lives Helped", value: data.impact.livesHelped, suffix: "+" },
+  { label: "Children Educated", value: data.impact.childrenEducated },
+  { label: "Programs", value: data.impact.projects },
+  { label: "Volunteers", value: data.impact.volunteers },
+];
+
+const numberFormat = new Intl.NumberFormat("en-IN");
+
+function Counter({ value, suffix = "", animate }) {
+  const [count, setCount] = useState(value);
 
   useEffect(() => {
-    let start = 0;
-    const duration = 2000;
-    const increment = end / (duration / 16);
+    if (!animate) return;
 
-    const counter = setInterval(() => {
-      start += increment;
-      if (start >= end) {
-        setCount(end);
-        clearInterval(counter);
-      } else {
-        setCount(Math.floor(start));
-      }
-    }, 16);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function update(now) {
+      const progress = Math.min((now - start) / 900, 1);
+      setCount(Math.round(progress * value));
 
-    return () => clearInterval(counter);
-  }, [end]);
+      if (progress < 1) frame = requestAnimationFrame(update);
+    });
 
-  return (
-    <span>
-      {prefix}
-      {count}
-      {suffix}
-    </span>
-  );
+    return () => cancelAnimationFrame(frame);
+  }, [animate, value]);
+
+  return <>{numberFormat.format(animate ? count : value)}{suffix}</>;
 }
 
 export default function Impact() {
+  const metricsRef = useRef(null);
+  const isInView = useInView(metricsRef, { once: true, amount: 0.3 });
+  const reducedMotion = useReducedMotion();
+
   return (
-    <section id="impact" className="py-20 bg-gray-100 text-center">
-      <motion.h2
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="text-3xl font-bold mb-10"
-      >
-        Our Impact
-      </motion.h2>
-
-      <div className="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto">
-        {/* Lives Helped */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="text-2xl font-bold text-green-600">
-            <Counter end={data.impact.livesHelped} suffix="+" />
-          </h3>
-          <p>Lives Helped</p>
-        </motion.div>
-
-        {/* Donations */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="text-2xl font-bold text-green-600">
-            <Counter end={data.impact.childrenEducated} />
-          </h3>
-          <p>Children Educated</p>
-        </motion.div>
-
-        {/* Projects */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="text-2xl font-bold text-green-600">
-            <Counter end={data.impact.projects} />
-          </h3>
-          <p>Programs</p>
-        </motion.div>
-
-        {/* Volunteers */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          viewport={{ once: true }}
-        >
-          <h3 className="text-2xl font-bold text-green-600">
-            <Counter end={data.impact.volunteers} />
-          </h3>
-          <p>Volunteers</p>
-        </motion.div>
+    <section id="impact" className="home-section home-impact" aria-labelledby="impact-title">
+      <div className="home-wrap">
+        <h2 id="impact-title">Our Impact</h2>
+        <dl ref={metricsRef} className="home-impact__grid">
+          {metrics.map(({ label, value, suffix }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <Counter value={value} suffix={suffix} animate={isInView && !reducedMotion} />
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

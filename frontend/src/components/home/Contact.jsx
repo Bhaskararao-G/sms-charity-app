@@ -1,79 +1,50 @@
-import { motion } from "framer-motion";
 import { QRCodeCanvas } from "qrcode.react";
 
+const upiId = "smsfoundation@icici";
+
 export default function Contact() {
-  const upiId = "smsfoundation@icici";
-
   return (
-    <section id="contact" className="py-20 bg-gray-100 px-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Title */}
-        <motion.h2
-          initial={{ opacity: 0, y: -30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-3xl font-bold text-center mb-12"
-        >
-          Contact Us & Donation
-        </motion.h2>
+    <section id="contact" className="home-section home-contact" aria-labelledby="contact-title">
+      <div className="home-wrap">
+        <h2 id="contact-title">Contact Us &amp; Donation</h2>
 
-        <div className="grid md:grid-cols-2 gap-10 items-center">
-          {/* Form */}
-          <motion.form
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="space-y-4"
-          >
-            <input
-              className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="Name"
-            />
-            <input
-              className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="Email"
-            />
-            <textarea
-              className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="Message"
-            ></textarea>
+        <div className="home-contact__grid">
+          <form className="home-contact__form">
+            <label>
+              <span>Name</span>
+              <input type="text" autoComplete="name" />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" autoComplete="email" />
+            </label>
+            <label>
+              <span>Message</span>
+              <textarea rows={4} />
+            </label>
+            <button type="submit" className="home-button">Send Message</button>
+          </form>
 
-            <button
-              className="bg-green-600 text-white px-6 py-3 rounded 
-              hover:bg-green-700 transition duration-300 cursor-pointer"
-            >
-              Send Message
-            </button>
-          </motion.form>
-
-          {/* QR Code (No Card) */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center"
-          >
-            <h3 className="text-xl font-semibold mb-4">Why Donate?</h3>
-            <p className="my-4 text-gray-600 max-w-md mx-auto">
+          <div className="home-donation">
+            <h3>Why Donate?</h3>
+            <p>
               Your donation helps us provide food, education support, medical
               aid, and emergency relief to people in need.
             </p>
-
-            <div className="flex justify-center">
+            <div className="home-donation__qr">
               <QRCodeCanvas
                 value={`upi://pay?pa=${upiId}&pn=Charity&cu=INR`}
-                size={120}
+                size={132}
+                title="Scan to donate with UPI"
               />
             </div>
-
-            <p className="mt-4 font-medium text-gray-700">
-              UPI ID: <span className="text-green-600">{upiId}</span>
-            </p>
-            <p className="mt-2 text-gray-700">
-              Beneficiary Name:{" "}
-              <span className="font-semibold">SPECIAL MESSAGE TO SOCIETY</span>
-            </p>
-          </motion.div>
+            <dl>
+              <dt>UPI ID</dt>
+              <dd>{upiId}</dd>
+              <dt>Beneficiary Name</dt>
+              <dd>SPECIAL MESSAGE TO SOCIETY</dd>
+            </dl>
+          </div>
         </div>
       </div>
     </section>

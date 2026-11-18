@@ -9,14 +9,16 @@ import Impact from "../../components/home/Impact.jsx";
 import Navbar from "../../components/home/Navbar.jsx";
 import Programs from "../../components/home/Programs.jsx";
 import Testimonials from "../../components/home/Testimonials.jsx";
+import "./Home.css";
 
 export default function Home() {
   return (
     <>
       <Navbar />
-      <main>
-        <Hero />
-        <HeroContent />
+      <main className="charity-home">
+        <Hero>
+          <HeroContent />
+        </Hero>
         <Impact />
         <About />
         <Programs />

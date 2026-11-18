@@ -14,19 +14,19 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="fixed w-full bg-white shadow-md z-50">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <img src="/sms-logo.png" alt="Charity Logo" className="h-10 w-auto" />
-          <span className="text-2xl font-bold text-green-600">
+    <nav className="home-nav fixed top-0 w-full bg-white z-50" aria-label="Main navigation">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-3">
+        <a href="#home" className="home-nav__brand flex items-center gap-2" onClick={() => setIsOpen(false)}>
+          <img src="/sms-logo.png" alt="" className="h-10 w-auto shrink-0" />
+          <span>
             SPECIAL MESSAGE TO SOCIETY
           </span>
-        </div>
+        </a>
         {/* Desktop Menu */}
-        <ul className="hidden md:flex space-x-6">
+        <ul className="home-nav__links hidden lg:flex gap-5">
           {menuItems.map((item, index) => (
             <li key={index}>
-              <a href={item.link} className="hover:text-green-600">
+              <a href={item.link}>
                 {item.name}
               </a>
             </li>
@@ -34,21 +34,26 @@ export default function Navbar() {
         </ul>
 
         {/* Mobile Button */}
-        <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
-          ☰
+        <button
+          type="button"
+          className="home-nav__toggle lg:hidden"
+          aria-label={isOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={isOpen}
+          aria-controls="home-mobile-nav"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <span aria-hidden="true">☰</span>
         </button>
       </div>
 
       {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white px-6 pb-4">
-          {menuItems.map((item, index) => (
-            <a key={index} href={item.link} className="block py-2 border-b">
-              {item.name}
-            </a>
-          ))}
-        </div>
-      )}
+      <div id="home-mobile-nav" hidden={!isOpen} className="lg:hidden bg-white px-6 pb-4">
+        {menuItems.map((item, index) => (
+          <a key={index} href={item.link} className="block py-2 border-b" onClick={() => setIsOpen(false)}>
+            {item.name}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }

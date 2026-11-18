@@ -1,99 +1,85 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { FaChevronLeft, FaChevronRight, FaPause, FaPlay, FaQuoteLeft } from "react-icons/fa";
 import data from "../../data/charityData.json";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
+const testimonials = data.testimonials;
 
 export default function Testimonials() {
-  const testimonials = data.testimonials;
   const [index, setIndex] = useState(0);
+  const [autoplay, setAutoplay] = useState(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const isPlaying = autoplay ?? !reducedMotion;
 
-  // Auto Slide
   useEffect(() => {
+    if (!isPlaying || hovered || focused) return;
+
     const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % testimonials.length);
+      setIndex((previous) => (previous + 1) % testimonials.length);
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [testimonials.length]);
+  }, [focused, hovered, isPlaying]);
 
-  const nextSlide = () => {
-    setIndex((prev) => (prev + 1) % testimonials.length);
-  };
-
-  const prevSlide = () => {
-    setIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
-  };
+  function selectSlide(nextIndex) {
+    setIndex((nextIndex + testimonials.length) % testimonials.length);
+    setAutoplay(false);
+  }
 
   return (
-    <section id="testimonials" className="py-20 px-6 bg-white">
-      <div className="max-w-5xl mx-auto text-center relative">
-        <h2 className="text-3xl md:text-4xl font-bold mb-12">Testimonials</h2>
+    <section id="testimonials" className="home-section" aria-labelledby="testimonials-title">
+      <div className="home-wrap">
+        <h2 id="testimonials-title">Testimonials</h2>
 
-        {/* Slider */}
-        {/* Slider */}
-        <div className="relative overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -100 }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-col md:flex-row items-center justify-center gap-8"
-            >
-              {/* Image */}
-              <img
-                src={testimonials[index].image}
-                alt={testimonials[index].name}
-                className="w-32 h-32 md:w-44 md:h-44 rounded-full object-cover shadow-xl"
-              />
-
-              {/* Content */}
-              <div className="text-left max-w-xl">
-                <p className="text-gray-600 font-bold mb-4 text-lg">
-                  "{testimonials[index].message}"
-                </p>
-                <h4 className="font-bold text-green-600">
-                  - {testimonials[index].name}
-                </h4>
+        <div
+          className="home-testimonials"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+          }}
+        >
+          <div className="home-testimonials__slides" aria-live={isPlaying ? "off" : "polite"}>
+            {testimonials.map(({ name, message, image }, slideIndex) => (
+              <div key={name} className="home-testimonial" aria-hidden={slideIndex !== index}>
+                <img src={image} alt="" loading="lazy" width="112" height="112" />
+                <figure>
+                  <FaQuoteLeft className="home-testimonial__quote" aria-hidden="true" />
+                  <blockquote lang="te">{message}</blockquote>
+                  <figcaption>{name}</figcaption>
+                </figure>
               </div>
-            </motion.div>
-          </AnimatePresence>
+            ))}
+          </div>
 
-          {/* Left Arrow */}
-          <button
-            onClick={prevSlide}
-            className="absolute left-4 top-1/2 -translate-y-1/2 
-           bg-green-600 text-white p-3 rounded-full 
-           shadow-lg hover:bg-green-700 
-           hover:scale-110 transition-all duration-300 z-10"
-          >
-            <FaChevronLeft />
-          </button>
-
-          {/* Right Arrow */}
-          <button
-            onClick={nextSlide}
-            className="absolute right-4 top-1/2 -translate-y-1/2 
-           bg-green-600 text-white p-3 rounded-full 
-           shadow-lg hover:bg-green-700 
-           hover:scale-110 transition-all duration-300 z-10"
-          >
-            <FaChevronRight />
-          </button>
-        </div>
-
-        {/* Dots */}
-        <div className="flex justify-center mt-8 space-x-3">
-          {testimonials.map((_, i) => (
+          <div className="home-testimonials__controls">
+            <button type="button" aria-label="Previous testimonial" onClick={() => selectSlide(index - 1)}>
+              <FaChevronLeft aria-hidden="true" />
+            </button>
+            {testimonials.map(({ name }, slideIndex) => (
+              <button
+                key={name}
+                type="button"
+                className="home-testimonials__dot"
+                aria-label={`Show testimonial from ${name}`}
+                aria-current={slideIndex === index ? "true" : undefined}
+                onClick={() => selectSlide(slideIndex)}
+              />
+            ))}
+            <button type="button" aria-label="Next testimonial" onClick={() => selectSlide(index + 1)}>
+              <FaChevronRight aria-hidden="true" />
+            </button>
             <button
-              key={i}
-              onClick={() => setIndex(i)}
-              className={`w-3 h-3 rounded-full transition ${
-                index === i ? "bg-green-600 scale-125" : "bg-gray-300"
-              }`}
-            />
-          ))}
+              type="button"
+              aria-label={isPlaying ? "Pause testimonials" : "Play testimonials"}
+              onClick={() => setAutoplay(!isPlaying)}
+            >
+              {isPlaying ? <FaPause aria-hidden="true" /> : <FaPlay aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </div>
     </section>

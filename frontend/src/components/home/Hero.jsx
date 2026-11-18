@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const images = [
   "https://images.unsplash.com/photo-1509099836639-18ba1795216d",
@@ -7,33 +7,36 @@ const images = [
   "https://images.unsplash.com/photo-1521791136064-7986c2920216",
 ];
 
-export default function Hero() {
+export default function Hero({ children }) {
   const [index, setIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
+
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [reducedMotion]);
 
   return (
-    <section id="home" className="relative h-screen overflow-hidden">
-      <AnimatePresence>
+    <section id="home" className="home-hero" aria-labelledby="home-title">
+      <AnimatePresence initial={false}>
         <motion.div
           key={index}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: 1.2, ease: "easeInOut" }}
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${images[index]})` }}
+          className="home-hero__image"
+          aria-hidden="true"
+          style={{ backgroundImage: `url(${images[index]}?auto=format&fit=crop&w=1920&q=85)` }}
         />
       </AnimatePresence>
 
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/50"></div>
+      {children}
     </section>
   );
 }
