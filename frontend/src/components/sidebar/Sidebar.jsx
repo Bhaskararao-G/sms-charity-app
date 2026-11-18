@@ -15,7 +15,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
     { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
     { name: "Donations", icon: <FaBox /> ,path:"/dashboard/donations"},
-    { name: "Events", icon: <FaShoppingCart /> },
+    { name: "Programs", icon: <FaShoppingCart /> },
     { name: "Reports", icon: <FaChartBar /> },
     { name: "Settings", icon: <FaCog /> },
   ];
