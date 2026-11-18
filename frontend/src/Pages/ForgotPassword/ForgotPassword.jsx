@@ -1,12 +1,11 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Form } from "react-bootstrap";
+import { Card, Form } from "react-bootstrap";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { useNotifications } from "../../components/shared/Toast/useNotifications";
 
 import {
-  FaCheckCircle,
   FaTimesCircle,
   FaArrowLeft,
 } from "react-icons/fa";
@@ -14,10 +13,11 @@ import {
 import SButton from "../../components/shared/Button/Button";
 
 
-import "./ForgotPassword.css";
+import "./forgotpassword.css";
 import apiServer from "../../services/authService";
 
 const ForgotPassword = () => {
+  const notify = useNotifications();
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -67,9 +67,9 @@ const ForgotPassword = () => {
 
       console.log("Forgot Password Response:", response.data);
 
-      toast.success(
+      notify(
         response.data?.message ||
-        "Password reset instructions have been sent to your email."
+        "Password reset instructions have been sent to your email.", "success"
       );
 
       setEmail("");
@@ -82,9 +82,9 @@ const ForgotPassword = () => {
         error.response?.data || error.message
       );
 
-      toast.error(
+      notify(
         error.response?.data?.message ||
-        "Unable to process your request. Please try again."
+        "Unable to process your request. Please try again.", "danger"
       );
     } finally {
       setLoading(false);
@@ -93,7 +93,7 @@ const ForgotPassword = () => {
 
   return (
     <div className="forgot-page">
-      <div className="forgot-card">
+      <Card className="forgot-card border-0">
         <div className="forgot-card-content">
 
           {/* Header */}
@@ -113,7 +113,7 @@ const ForgotPassword = () => {
           <Form onSubmit={handleSubmit} noValidate>
 
             {/* Email */}
-            <Form.Group className="forgot-form-group">
+            <Form.Group className="forgot-form-group" controlId="forgot-email">
 
               <Form.Label className="forgot-label">
                 Email Address
@@ -147,22 +147,17 @@ const ForgotPassword = () => {
                   <FaTimesCircle className="forgot-error-icon" />
                 )}
 
-                {/* Success Icon */}
-                {/* {showSuccess && (
-                  <FaCheckCircle className="forgot-success-icon" />
-                )} */}
-
               </div>
 
               {/* Email Error Message */}
               {showError && (
-                <p
+                <Form.Control.Feedback type="invalid"
                   id="email-error"
                   className="forgot-error-message"
                 >
                   <FaTimesCircle className="forgot-error-message-icon" />
                   {error}
-                </p>
+                </Form.Control.Feedback>
               )}
 
             </Form.Group>
@@ -189,7 +184,7 @@ const ForgotPassword = () => {
           </div>
 
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

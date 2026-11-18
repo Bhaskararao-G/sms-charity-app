@@ -1,0 +1,12 @@
+.shared-table > thead {
+  --bs-table-bg: #f3f4f6;
+}
+
+.shared-table > thead > tr > th {
+  padding-block: 0.75rem;
+  color: #374151;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}

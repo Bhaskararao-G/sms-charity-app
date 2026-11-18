@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react";
+import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import SButton from "../../../components/shared/Button/Button";
+import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
+import TablePagination from "../../../components/shared/Pagination/TablePagination";
+import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 import {
   getMembers,
   createMember,
@@ -10,7 +15,6 @@ import {
   FaArchive,
   FaTrashRestore,
   FaSearch,
-  FaTimes,
   FaUsers,
 } from "react-icons/fa";
 import "./Members.css";
@@ -38,6 +42,8 @@ const emptyForm = {
 const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
 
 const Members = () => {
+  const notify = useNotifications();
+  const [pendingStatusChange, setPendingStatusChange] = useState(null);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,7 +65,7 @@ const Members = () => {
   const [validationErrors, setValidationErrors] = useState({});
   const [totalMembers, setTotalMembers] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit, setLimit] = useState(5);
+  const [limit] = useState(5);
   const [totalPages, setTotalPages] = useState(0);
   const [users, setUsers] = useState([]);
   const handleFilterChange = (name, value) => {
@@ -335,10 +341,10 @@ const Members = () => {
 
       if (editingId !== null) {
         await updateMember(editingId, memberData);
-        alert("Member updated successfully!");
+        notify("Member updated successfully!", "success");
       } else {
         await createMember(memberData);
-        alert("Member created successfully!");
+        notify("Member created successfully!", "success");
       }
 
       closeModal();
@@ -358,7 +364,7 @@ const Members = () => {
       });
     } catch (err) {
       console.error("Save Member Error:", err);
-      alert(err.response?.data?.message || "Failed to save member.");
+      notify(err.response?.data?.message || "Failed to save member.", "danger");
     }
   };
 
@@ -367,14 +373,6 @@ const Members = () => {
   // =====================================
   const handleArchiveToggle = async (member) => {
     const isArchived = member.status === "archived";
-
-    const confirmed = window.confirm(
-      isArchived
-        ? "Are you sure you want to retrieve this member?"
-        : "Are you sure you want to archive this member?",
-    );
-
-    if (!confirmed) return;
 
     try {
       if (isArchived) {
@@ -394,28 +392,18 @@ const Members = () => {
         ),
       );
 
-      alert(
+      notify(
         isArchived
           ? "Member retrieved successfully"
           : "Member archived successfully",
+        "success",
       );
     } catch (error) {
       console.error("Archive/Retrieve Error:", error);
 
-      alert(error.response?.data?.message || "Failed to update member status");
+      notify(error.response?.data?.message || "Failed to update member status", "danger");
     }
   };
-
-  // =====================================
-  // INPUT CLASS
-  // =====================================
-
-  const getInputClass = (field) =>
-    `modal-input ${
-      validationErrors[field]
-        ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-        : ""
-    }`;
 
   const memberColumns = [
     {
@@ -441,7 +429,7 @@ const Members = () => {
       key: "bloodGroup",
       label: "Blood Group",
       render: (member) => (
-        <span className="blood-group-badge">{member.bloodGroup || "N/A"}</span>
+        <Badge bg="" className="blood-group-badge">{member.bloodGroup || "N/A"}</Badge>
       ),
     },
     {
@@ -453,13 +441,13 @@ const Members = () => {
       key: "status",
       label: "Status",
       render: (member) => (
-        <span
+        <Badge bg=""
           className={`status-badge ${
             member.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
           {member.status || "N/A"}
-        </span>
+        </Badge>
       ),
     },
     {
@@ -477,27 +465,27 @@ const Members = () => {
       label: "Actions",
       render: (member) => (
         <div className="action-buttons">
-          <button
-            type="button"
+          <SButton
+            variant="plain"
             className="edit-btn"
             onClick={() => openEditModal(member)}
             title="Edit member"
             aria-label={`Edit ${member.fullName}`}
           >
             <FaEdit />
-          </button>
-          <button
-            type="button"
+          </SButton>
+          <SButton
+            variant="plain"
             className={
               member.status === "archived" ? "retrieve-btn" : "archive-btn"
             }
-            onClick={() => handleArchiveToggle(member)}
+            onClick={() => setPendingStatusChange(member)}
             title={
               member.status === "archived" ? "Restore Member" : "Archive Member"
             }
           >
             {member.status === "archived" ? <FaTrashRestore /> : <FaArchive />}
-          </button>
+          </SButton>
         </div>
       ),
     },
@@ -515,15 +503,15 @@ const Members = () => {
           </p>
         </div>
 
-        <button type="button" className="add-member-btn" onClick={openAddModal}>
-          <FaPlus />
+        <SButton variant="primary-action" onClick={openAddModal}>
+          <FaPlus aria-hidden="true" />
           Add New Member
-        </button>
+        </SButton>
       </div>
 
       {/* STATISTICS */}
       <div className="members-stats">
-        <div className="member-stat-card">
+        <Card className="member-stat-card">
           <div className="stat-icon total-icon">
             <FaUsers />
           </div>
@@ -533,11 +521,11 @@ const Members = () => {
 
             <p className="stat-label">Total Members</p>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* MEMBERS TABLE */}
-      <div className="members-card">
+      <Card className="members-card">
         <div className="member-toolbar">
           <h3 className="member-section-title">All Members</h3>
 
@@ -545,8 +533,9 @@ const Members = () => {
             {/* SEARCH */}
             <div className="member-search">
               <FaSearch className="member-search-icon" />
-              <input
+              <Form.Control
                 type="text"
+                aria-label="Search members"
                 placeholder="Search members..."
                 className="member-search-input"
                 value={searchTerm}
@@ -558,7 +547,8 @@ const Members = () => {
             </div>
 
             {/* STATUS FILTER */}
-            <select
+            <Form.Select
+              aria-label="Filter by status"
               className="member-filter"
               value={filters.status}
               onChange={(e) => handleFilterChange("status", e.target.value)}
@@ -566,10 +556,11 @@ const Members = () => {
               <option value="">All Status</option>
               <option value="active">Active</option>
               <option value="archived">Archived</option>
-            </select>
+            </Form.Select>
 
             {/* ROLE FILTER */}
-            <select
+            <Form.Select
+              aria-label="Filter by role"
               className="member-filter"
               value={filters.role}
               onChange={(e) => handleFilterChange("role", e.target.value)}
@@ -577,10 +568,11 @@ const Members = () => {
               <option value="">All Roles</option>
               <option value="admin">Admin</option>
               <option value="member">Member</option>
-            </select>
+            </Form.Select>
 
             {/* BLOOD GROUP FILTER */}
-            <select
+            <Form.Select
+              aria-label="Filter by blood group"
               className="member-filter"
               value={filters.bloodGroup}
               onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
@@ -593,10 +585,11 @@ const Members = () => {
                   </option>
                 ),
               )}
-            </select>
+            </Form.Select>
 
             {/* CREATOR FILTER */}
-            <select
+            <Form.Select
+              aria-label="Filter by creator"
               className="member-filter"
               value={filters.createdBy}
               onChange={(e) => handleFilterChange("createdBy", e.target.value)}
@@ -607,13 +600,17 @@ const Members = () => {
                   {user.fullName}
                 </option>
               ))}
-            </select>
+            </Form.Select>
           </div>
         </div>
 
-        {loading && <p>Loading members...</p>}
+        {loading && (
+          <p className="px-3 pt-3 d-flex align-items-center gap-2" role="status">
+            <Spinner as="span" size="sm" aria-hidden="true" /> Loading members...
+          </p>
+        )}
 
-        {error && <p className="text-danger">{error}</p>}
+        {error && <Alert variant="danger" className="mx-3 mt-3">{error}</Alert>}
         <STable
           columns={memberColumns}
           data={members}
@@ -623,286 +620,262 @@ const Members = () => {
           emptyClassName="members-empty"
           aria-label="Members"
         />
-        <div className="pagination-controls">
-          <button
-            type="button"
-            onClick={() => setCurrentPage((prev) => prev - 1)}
-            disabled={currentPage === 1 || loading}
-          >
-            Previous
-          </button>
+        <TablePagination
+          page={currentPage}
+          totalPages={totalPages}
+          loading={loading}
+          onPageChange={setCurrentPage}
+          label="Members pagination"
+          itemsShown={members.length}
+          totalItems={totalMembers}
+          itemLabel="members"
+        />
+      </Card>
 
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setCurrentPage((prev) => prev + 1)}
-            disabled={currentPage === totalPages || loading}
-          >
-            Next
-          </button>
-        </div>
-        <div className="members-footer">
-          Showing {members.length} of {totalMembers} members
-        </div>
-      </div>
-
-      {/* ADD / EDIT MODAL */}
-      {isModalOpen && (
-        <div className="member-modal-overlay mt-10">
-          <div className="member-modal">
-            {/* MODAL HEADER */}
-            <div className="modal-custom-header">
-              <div>
-                <h3 className="modal-title">
-                  {editingId !== null ? "Edit Member" : "Add New Member"}
-                </h3>
-
-                <p className="modal-description">
-                  Enter the details to{" "}
-                  {editingId !== null ? "update" : "create"} a member.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={closeModal}
-                aria-label="Close modal"
-              >
-                <FaTimes />
-              </button>
-            </div>
-
-            {/* MODAL FORM */}
-            <form onSubmit={handleSubmit} noValidate>
-              <div className="modal-body scrollbar-hide">
-                {/* FULL NAME */}
-                <div className="modal-field">
-                  <label className="modal-label">
-                    Full Name <span className="required-star">*</span>
-                  </label>
-
-                  <input
-                    type="text"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    className={getInputClass("fullName")}
-                    placeholder="Enter full name"
-                    aria-invalid={!!validationErrors.fullName}
-                  />
-
-                  {validationErrors.fullName && (
-                    <p className="validation-error">
-                      {validationErrors.fullName}
-                    </p>
-                  )}
-                </div>
-
-                {/* EMAIL */}
-                <div className="modal-field">
-                  <label className="modal-label">
-                    Email Address <span className="required-star">*</span>
-                  </label>
-
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    className={getInputClass("email")}
-                    placeholder="Enter email address"
-                    aria-invalid={!!validationErrors.email}
-                  />
-
-                  {validationErrors.email && (
-                    <p className="validation-error">{validationErrors.email}</p>
-                  )}
-                </div>
-
-                {/* PHONE */}
-                <div className="modal-field">
-                  <label className="modal-label">
-                    Phone Number <span className="required-star">*</span>
-                  </label>
-
-                  <input
-                    type="tel"
-                    name="phoneNumber"
-                    value={formData.phoneNumber}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    className={getInputClass("phoneNumber")}
-                    placeholder="Enter 10-digit phone number"
-                    maxLength={10}
-                    inputMode="numeric"
-                    aria-invalid={!!validationErrors.phoneNumber}
-                  />
-
-                  {validationErrors.phoneNumber && (
-                    <p className="validation-error">
-                      {validationErrors.phoneNumber}
-                    </p>
-                  )}
-                </div>
-
-                {/* BLOOD GROUP */}
-                <div className="modal-field">
-                  <label className="modal-label">
-                    Blood Group <span className="required-star">*</span>
-                  </label>
-
-                  <select
-                    name="bloodGroup"
-                    value={formData.bloodGroup}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    className={getInputClass("bloodGroup")}
-                    aria-invalid={!!validationErrors.bloodGroup}
-                  >
-                    <option value="">Select blood group</option>
-                    <option value="A+">A+</option>
-                    <option value="A-">A-</option>
-                    <option value="B+">B+</option>
-                    <option value="B-">B-</option>
-                    <option value="AB+">AB+</option>
-                    <option value="AB-">AB-</option>
-                    <option value="O+">O+</option>
-                    <option value="O-">O-</option>
-                  </select>
-
-                  {validationErrors.bloodGroup && (
-                    <p className="validation-error">
-                      {validationErrors.bloodGroup}
-                    </p>
-                  )}
-                </div>
-
-                {/* EDUCATION */}
-                <div className="modal-field">
-                  <label className="modal-label">Education</label>
-
-                  <input
-                    type="text"
-                    name="education"
-                    value={formData.education}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter education"
-                  />
-                </div>
-
-                {/* OCCUPATION */}
-                <div className="modal-field">
-                  <label className="modal-label">Occupation</label>
-
-                  <input
-                    type="text"
-                    name="occupation"
-                    value={formData.occupation}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter occupation"
-                  />
-                </div>
-
-                {/* ADDRESS SECTION */}
-                <div className="modal-field modal-full-width">
-                  <h4 className="address-section-title">Address Details</h4>
-                </div>
-
-                {/* VILLAGE */}
-                <div className="modal-field">
-                  <label className="modal-label">Village</label>
-                  <input
-                    type="text"
-                    name="village"
-                    value={formData.village}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter village"
-                  />
-                </div>
-
-                {/* CITY */}
-                <div className="modal-field">
-                  <label className="modal-label">City</label>
-
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter city"
-                  />
-                </div>
-                {/* DISTRICT */}
-                <div className="modal-field">
-                  <label className="modal-label">District</label>
-                  <input
-                    type="text"
-                    name="district"
-                    value={formData.district}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter district"
-                  />
-                </div>
-
-                {/* STATE */}
-                <div className="modal-field">
-                  <label className="modal-label">State</label>
-
-                  <input
-                    type="text"
-                    name="state"
-                    value={formData.state}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter state"
-                  />
-                </div>
-
-                {/* PIN CODE */}
-                <div className="modal-field">
-                  <label className="modal-label">PIN Code</label>
-
-                  <input
-                    type="text"
-                    name="pinCode"
-                    value={formData.pinCode}
-                    onChange={handleInputChange}
-                    className="modal-input"
-                    placeholder="Enter PIN code"
-                    maxLength={6}
-                  />
-                </div>
-              </div>
-
-              {/* MODAL FOOTER */}
-              <div className="modal-custom-footer">
-                <button
-                  type="button"
-                  className="cancel-btn"
-                  onClick={closeModal}
-                >
-                  Cancel
-                </button>
-
-                <button type="submit" className="save-member-btn">
-                  {editingId !== null ? "Update Member" : "Save Member"}
-                </button>
-              </div>
-            </form>
+      <Modal
+        show={isModalOpen}
+        onHide={closeModal}
+        centered
+        scrollable
+        size="lg"
+        aria-labelledby="member-form-title"
+        aria-describedby="member-form-description"
+      >
+        <Modal.Header closeButton>
+          <div>
+            <Modal.Title as="h2" id="member-form-title">
+              {editingId !== null ? "Edit Member" : "Add New Member"}
+            </Modal.Title>
+            <p id="member-form-description" className="mb-0 small text-muted">
+              Enter the details to{" "}
+              {editingId !== null ? "update" : "create"} a member.
+            </p>
           </div>
-        </div>
-      )}
+        </Modal.Header>
+        <Modal.Body as={Form} id="member-form" className="dashboard-form" onSubmit={handleSubmit} noValidate>
+          {/* FULL NAME */}
+          <Form.Group className="modal-field" controlId="member-fullName">
+            <Form.Label className="modal-label">
+              Full Name <span className="required-star">*</span>
+            </Form.Label>
+
+            <Form.Control
+              type="text"
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              placeholder="Enter full name"
+              isInvalid={!!validationErrors.fullName}
+              aria-invalid={!!validationErrors.fullName}
+              aria-describedby={validationErrors.fullName ? "member-fullName-error" : undefined}
+            />
+
+            {validationErrors.fullName && (
+              <Form.Control.Feedback type="invalid" id="member-fullName-error">
+                {validationErrors.fullName}
+              </Form.Control.Feedback>
+            )}
+          </Form.Group>
+
+          {/* EMAIL */}
+          <Form.Group className="modal-field" controlId="member-email">
+            <Form.Label className="modal-label">
+              Email Address <span className="required-star">*</span>
+            </Form.Label>
+
+            <Form.Control
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              placeholder="Enter email address"
+              isInvalid={!!validationErrors.email}
+              aria-invalid={!!validationErrors.email}
+              aria-describedby={validationErrors.email ? "member-email-error" : undefined}
+            />
+
+            {validationErrors.email && (
+              <Form.Control.Feedback type="invalid" id="member-email-error">{validationErrors.email}</Form.Control.Feedback>
+            )}
+          </Form.Group>
+
+          {/* PHONE */}
+          <Form.Group className="modal-field" controlId="member-phoneNumber">
+            <Form.Label className="modal-label">
+              Phone Number <span className="required-star">*</span>
+            </Form.Label>
+
+            <Form.Control
+              type="tel"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              placeholder="Enter 10-digit phone number"
+              maxLength={10}
+              inputMode="numeric"
+              isInvalid={!!validationErrors.phoneNumber}
+              aria-invalid={!!validationErrors.phoneNumber}
+              aria-describedby={validationErrors.phoneNumber ? "member-phoneNumber-error" : undefined}
+            />
+
+            {validationErrors.phoneNumber && (
+              <Form.Control.Feedback type="invalid" id="member-phoneNumber-error">
+                {validationErrors.phoneNumber}
+              </Form.Control.Feedback>
+            )}
+          </Form.Group>
+
+          {/* BLOOD GROUP */}
+          <Form.Group className="modal-field" controlId="member-bloodGroup">
+            <Form.Label className="modal-label">
+              Blood Group <span className="required-star">*</span>
+            </Form.Label>
+
+            <Form.Select
+              name="bloodGroup"
+              value={formData.bloodGroup}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              isInvalid={!!validationErrors.bloodGroup}
+              aria-invalid={!!validationErrors.bloodGroup}
+              aria-describedby={validationErrors.bloodGroup ? "member-bloodGroup-error" : undefined}
+            >
+              <option value="">Select blood group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </Form.Select>
+
+            {validationErrors.bloodGroup && (
+              <Form.Control.Feedback type="invalid" id="member-bloodGroup-error">
+                {validationErrors.bloodGroup}
+              </Form.Control.Feedback>
+            )}
+          </Form.Group>
+
+          {/* EDUCATION */}
+          <Form.Group className="modal-field" controlId="member-education">
+            <Form.Label className="modal-label">Education</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="education"
+              value={formData.education}
+              onChange={handleInputChange}
+              placeholder="Enter education"
+            />
+          </Form.Group>
+
+          {/* OCCUPATION */}
+          <Form.Group className="modal-field" controlId="member-occupation">
+            <Form.Label className="modal-label">Occupation</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="occupation"
+              value={formData.occupation}
+              onChange={handleInputChange}
+              placeholder="Enter occupation"
+            />
+          </Form.Group>
+
+          {/* ADDRESS SECTION */}
+          <div className="dashboard-form-full-width">
+            <h4 className="address-section-title">Address Details</h4>
+          </div>
+
+          {/* VILLAGE */}
+          <Form.Group className="modal-field" controlId="member-village">
+            <Form.Label className="modal-label">Village</Form.Label>
+            <Form.Control
+              type="text"
+              name="village"
+              value={formData.village}
+              onChange={handleInputChange}
+              placeholder="Enter village"
+            />
+          </Form.Group>
+
+          {/* CITY */}
+          <Form.Group className="modal-field" controlId="member-city">
+            <Form.Label className="modal-label">City</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="city"
+              value={formData.city}
+              onChange={handleInputChange}
+              placeholder="Enter city"
+            />
+          </Form.Group>
+          {/* DISTRICT */}
+          <Form.Group className="modal-field" controlId="member-district">
+            <Form.Label className="modal-label">District</Form.Label>
+            <Form.Control
+              type="text"
+              name="district"
+              value={formData.district}
+              onChange={handleInputChange}
+              placeholder="Enter district"
+            />
+          </Form.Group>
+
+          {/* STATE */}
+          <Form.Group className="modal-field" controlId="member-state">
+            <Form.Label className="modal-label">State</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="state"
+              value={formData.state}
+              onChange={handleInputChange}
+              placeholder="Enter state"
+            />
+          </Form.Group>
+
+          {/* PIN CODE */}
+          <Form.Group className="modal-field" controlId="member-pinCode">
+            <Form.Label className="modal-label">PIN Code</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="pinCode"
+              value={formData.pinCode}
+              onChange={handleInputChange}
+              placeholder="Enter PIN code"
+              maxLength={6}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+          <SButton variant="outline-secondary" label="Cancel" onClick={closeModal} />
+          <SButton
+            type="submit"
+            form="member-form"
+            label={editingId !== null ? "Update Member" : "Save Member"}
+          />
+        </Modal.Footer>
+      </Modal>
+      <ConfirmationModal
+        title={(pendingStatusChange?.status === "archived" ? "Restore" : "Archive") + " member"}
+        message={pendingStatusChange?.status === "archived"
+          ? "Are you sure you want to restore this member?"
+          : "Are you sure you want to archive this member?"}
+        action={pendingStatusChange && (pendingStatusChange?.status === "archived" ? "Restore" : "Archive")}
+        onCancel={() => setPendingStatusChange(null)}
+        onConfirm={() => {
+          setPendingStatusChange(null);
+          void handleArchiveToggle(pendingStatusChange);
+        }}
+      />
     </div>
   );
 };

@@ -1,21 +1,25 @@
-import React from "react";
 import { Button as BootstrapButton, Spinner } from "react-bootstrap";
-
+import "./Button.css";
 
 const SButton = ({
   label = "Submit",
   onClick,
   type = "button",
+  href,
   variant = "primary",
   size,
   disabled = false,
   loading = false,
   fullWidth = false,
   className = "",
+  children = label,
+  ...buttonProps
 }) => {
   return (
     <BootstrapButton
-      type={type}
+      {...buttonProps}
+      href={href}
+      type={href ? undefined : type}
       variant={variant}
       size={size}
       onClick={onClick}
@@ -40,7 +44,7 @@ const SButton = ({
           Please wait...
         </>
       ) : (
-        label
+        children
       )}
     </BootstrapButton>
   );

@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Form from "react-bootstrap/Form";
+import { Alert, Card, Form } from "react-bootstrap";
 import axios from "axios";
-import { toast } from "react-toastify";
+import { useNotifications } from "../../components/shared/Toast/useNotifications";
 
 import {
   FaEyeSlash,
@@ -13,10 +13,11 @@ import {
 
 import SButton from "../../components/shared/Button/Button";
 
-import "./Signup.css";
+import "./signup.css";
 import apiServer from "../../services/authService";
 
 const Signup = () => {
+  const notify = useNotifications();
   const navigate = useNavigate();
 
   // Password visibility
@@ -171,7 +172,7 @@ const Signup = () => {
 
         setMessage(response.data.message || "Registration successful!");
 
-        toast.success(response.data.message || "Account created successfully!");
+        notify(response.data.message || "Account created successfully!", "success");
 
         // Clear form
         setName("");
@@ -192,7 +193,7 @@ const Signup = () => {
         setShowError(true);
         setMessage(response.data.message || "Registration failed");
 
-        toast.error(response.data.message || "Registration failed");
+        notify(response.data.message || "Registration failed", "danger");
       }
     } catch (error) {
       console.error("Signup Error:", error);
@@ -207,7 +208,7 @@ const Signup = () => {
       setMessage(errorMessage);
 
       // Show backend error
-      toast.error(errorMessage);
+      notify(errorMessage, "danger");
 
       // Highlight relevant fields if backend provides an error
       if (error.response?.status === 409) {
@@ -220,7 +221,7 @@ const Signup = () => {
 
   return (
     <div className="signup-container">
-      <div className="signup-card">
+      <Card className="signup-card border-0">
         {/* Header */}
         <div className="signup-header">
           <h3 className="signup-title">Create Account</h3>
@@ -228,16 +229,16 @@ const Signup = () => {
 
         {/* Success Message */}
         {showSuccess && (
-          <div className="signup-success-message">
+          <Alert variant="success" className="signup-success-message">
             <FaCircleCheck className="shrink-0 text-lg" />
             <span>{message}</span>
-          </div>
+          </Alert>
         )}
 
         {/* Signup Form */}
-        <form onSubmit={handleSignup} noValidate className="signup-form">
+        <Form onSubmit={handleSignup} noValidate className="signup-form">
           {/* Full Name */}
-          <div className="signup-group">
+          <Form.Group className="signup-group" controlId="signup-full-name">
             <Form.Label className="signup-label">
               Full Name <span className="signup-required">*</span>
             </Form.Label>
@@ -267,15 +268,15 @@ const Signup = () => {
             </div>
 
             {showError && nameError && (
-              <p className="signup-error-message">
+              <Form.Control.Feedback type="invalid" className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
-          </div>
+          </Form.Group>
 
           {/* Email */}
-          <div className="signup-group">
+          <Form.Group className="signup-group" controlId="signup-email">
             <Form.Label className="signup-label">
               Email Address <span className="signup-required">*</span>
             </Form.Label>
@@ -307,15 +308,15 @@ const Signup = () => {
             </div>
 
             {showError && emailError && (
-              <p className="signup-error-message">
+              <Form.Control.Feedback type="invalid" className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
-          </div>
+          </Form.Group>
 
           {/* Password */}
-          <div className="signup-group">
+          <Form.Group className="signup-group" controlId="signup-password">
             <Form.Label className="signup-label">
               Password <span className="signup-required">*</span>
             </Form.Label>
@@ -342,8 +343,9 @@ const Signup = () => {
               {passwordError ? (
                 <FaCircleExclamation className="signup-icon signup-icon-error" />
               ) : (
-                <button
+                <SButton
                   type="button"
+                  variant="plain"
                   onClick={() => setShowPassword(!showPassword)}
                   className="signup-password-toggle"
                   aria-label={showPassword ? "Hide password" : "Show password"}
@@ -353,20 +355,20 @@ const Signup = () => {
                   ) : (
                     <FaEyeSlash size={18} />
                   )}
-                </button>
+                </SButton>
               )}
             </div>
 
             {showError && passwordError && (
-              <p className="signup-error-message">
+              <Form.Control.Feedback type="invalid" className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
-          </div>
+          </Form.Group>
 
           {/* Confirm Password */}
-          <div className="signup-group">
+          <Form.Group className="signup-group" controlId="signup-confirm-password">
             <Form.Label className="signup-label">
               Confirm Password <span className="signup-required">*</span>
             </Form.Label>
@@ -395,8 +397,9 @@ const Signup = () => {
               {confirmPasswordError ? (
                 <FaCircleExclamation className="signup-icon signup-icon-error" />
               ) : (
-                <button
+                <SButton
                   type="button"
+                  variant="plain"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="signup-password-toggle"
                   aria-label={
@@ -410,17 +413,17 @@ const Signup = () => {
                   ) : (
                     <FaEyeSlash size={18} />
                   )}
-                </button>
+                </SButton>
               )}
             </div>
 
             {showError && confirmPasswordError && (
-              <p className="signup-error-message">
+              <Form.Control.Feedback type="invalid" className="signup-error-message">
                 <FaCircleExclamation />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
-          </div>
+          </Form.Group>
 
           {/* Signup Button */}
           <SButton
@@ -428,7 +431,7 @@ const Signup = () => {
             label={loading ? "Creating Account..." : "SignUp"}
             disabled={loading}
           />
-        </form>
+        </Form>
 
         {/* Login Link */}
         <div className="signup-login-section">
@@ -439,7 +442,7 @@ const Signup = () => {
             </Link>
           </p>
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

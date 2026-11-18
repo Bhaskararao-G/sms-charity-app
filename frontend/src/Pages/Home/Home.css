@@ -36,20 +36,22 @@
   color: #246449;
 }
 
-.home-nav__brand {
+.home-nav .home-nav__brand {
   font-size: clamp(0.875rem, 2vw, 1.125rem);
   font-weight: 700;
   line-height: 1.2;
+  margin: 0;
+  min-width: 0;
+  white-space: normal;
 }
 
-.home-nav__links {
+.home-nav .home-nav__links {
   margin: 0;
   padding: 0;
-  list-style: none;
   font-size: 0.9375rem;
 }
 
-.home-nav__toggle {
+.home-nav .home-nav__toggle {
   flex: 0 0 auto;
   inline-size: 2.75rem;
   block-size: 2.75rem;
@@ -157,6 +159,10 @@
 }
 
 .home-button {
+  --bs-btn-hover-bg: var(--home-forest);
+  --bs-btn-active-bg: var(--home-forest);
+  --bs-btn-hover-color: white;
+  --bs-btn-active-color: white;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -178,6 +184,10 @@
 }
 
 .home-button--donate {
+  --bs-btn-hover-bg: #fae3a5;
+  --bs-btn-active-bg: #fae3a5;
+  --bs-btn-hover-color: #233522;
+  --bs-btn-active-color: #233522;
   border-radius: 100vmax;
   background: var(--home-gold);
   color: #233522;
@@ -315,17 +325,18 @@
   background: var(--home-tint);
 }
 
-.home-testimonials__slides {
+.home-testimonials__slides .carousel-inner {
   display: grid;
 }
 
-.home-testimonial {
+.home-testimonials__slides .home-testimonial {
   grid-area: 1 / 1;
   display: grid;
   align-content: center;
   align-items: center;
   gap: clamp(1rem, 4vw, 2.75rem);
   margin: 0;
+  float: none;
 }
 
 .home-testimonial[aria-hidden="true"] {
@@ -386,6 +397,8 @@
 }
 
 .home-testimonials__controls button:hover {
+  background: white;
+  color: var(--home-forest);
   border-color: var(--home-green);
 }
 
@@ -496,8 +509,8 @@
 }
 
 .home-contact__form label {
-  display: grid;
-  gap: 0.4rem;
+  display: block;
+  margin-bottom: 0.4rem;
   font-weight: 700;
 }
 
@@ -524,6 +537,7 @@
 .home-donation {
   border: 1px solid #6a8b76;
   background: #1b4c38;
+  color: white;
 }
 
 .home-donation p {

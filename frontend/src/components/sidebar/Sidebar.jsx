@@ -1,89 +1,49 @@
-
+import { Nav, Offcanvas } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
-import {
-  FaHome,
-  FaUsers,
-  FaBox,
-  FaShoppingCart,
-  FaChartBar,
-  FaCog,
-  FaTimes,
-} from "react-icons/fa";
+import { FaHome, FaUsers, FaBox, FaShoppingCart, FaChartBar, FaCog } from "react-icons/fa";
 
-const Sidebar = ({ isOpen, onClose }) => {
-  const menuItems = [
-    { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
-    { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
-    { name: "Donations", icon: <FaBox /> ,path:"/dashboard/donations"},
-    { name: "Programs", icon: <FaShoppingCart /> },
-    { name: "Reports", icon: <FaChartBar /> },
-    { name: "Settings", icon: <FaCog /> },
-  ];
+const menuItems = [
+  { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
+  { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
+  { name: "Donations", icon: <FaBox />, path: "/dashboard/donations" },
+  { name: "Programs", icon: <FaShoppingCart /> },
+  { name: "Reports", icon: <FaChartBar /> },
+  { name: "Settings", icon: <FaCog /> },
+];
 
-  return (
-    <>
-      {/* Mobile overlay */}
-      {isOpen && (
-        <button
-          type="button"
-          className="dashboard-sidebar-overlay"
-          onClick={onClose}
-          aria-label="Close sidebar"
-          tabIndex={-1}
-        />
-      )}
+const Sidebar = ({ isOpen, onClose }) => (
+  <Offcanvas
+    id="dashboard-sidebar"
+    aria-labelledby="dashboard-sidebar-title"
+    className="dashboard-sidebar text-bg-dark"
+    data-bs-theme="dark"
+    responsive="md"
+    show={isOpen}
+    onHide={onClose}
+  >
+    <Offcanvas.Header closeButton className="dashboard-sidebar-header">
+      <Offcanvas.Title as="h2" id="dashboard-sidebar-title">Admin</Offcanvas.Title>
+    </Offcanvas.Header>
 
-      <aside
-        id="dashboard-sidebar"
-        aria-label="Dashboard sidebar"
-        className={`dashboard-sidebar ${isOpen ? "is-open" : ""}`}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
-      >
-        <div className="dashboard-sidebar-header">
-          <h2>Admin</h2>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="dashboard-sidebar-close"
-            aria-label="Close sidebar"
+    <Offcanvas.Body>
+      <Nav as="nav" className="dashboard-sidebar-menu" aria-label="Dashboard navigation">
+        {menuItems.map(({ name, icon, path, end }) => (
+          <Nav.Link
+            key={name}
+            as={path ? NavLink : "span"}
+            to={path}
+            end={end}
+            disabled={!path}
+            onClick={path ? onClose : undefined}
+            className="dashboard-sidebar-item"
           >
-            <FaTimes />
-          </button>
-        </div>
-
-        <nav aria-label="Dashboard navigation">
-        <ul className="dashboard-sidebar-menu">
-          {menuItems.map((item) => (
-            <li key={item.name}>
-              {item.path ? (
-                <NavLink
-                  to={item.path}
-                  end={item.end}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `dashboard-sidebar-item ${isActive ? "is-active" : ""}`
-                  }
-                >
-                  <span className="dashboard-sidebar-icon">{item.icon}</span>
-                  <span>{item.name}</span>
-                </NavLink>
-              ) : (
-                <span className="dashboard-sidebar-item">
-                  <span className="dashboard-sidebar-icon">{item.icon}</span>
-                  <span>{item.name}</span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        </nav>
-      </aside>
-    </>
-  );
-};
+            <span className="dashboard-sidebar-icon" aria-hidden="true">{icon}</span>
+            <span>{name}</span>
+          </Nav.Link>
+        ))}
+      </Nav>
+    </Offcanvas.Body>
+  </Offcanvas>
+);
 
 export default Sidebar;
-

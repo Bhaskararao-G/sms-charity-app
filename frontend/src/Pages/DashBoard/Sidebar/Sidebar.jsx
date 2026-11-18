@@ -1,4 +1,5 @@
-import React from "react";
+import { Nav, Offcanvas } from "react-bootstrap";
+import SButton from "../../../components/shared/Button/Button";
 import { NavLink, useNavigate } from "react-router-dom";
 
 import {
@@ -8,10 +9,9 @@ import {
   FaShoppingCart,
   FaChartBar,
   FaSignOutAlt,
-  FaTimes,
 } from "react-icons/fa";
 
-import"./Sidebar.css"
+import "./Sidebar.css";
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
@@ -57,55 +57,40 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   };
 
   return (
-    <>
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div
-          className="sidebar-overlay"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+    <Offcanvas
+      show={sidebarOpen}
+      onHide={() => setSidebarOpen(false)}
+      responsive="lg"
+      className="sidebar"
+      data-bs-theme="dark"
+      aria-labelledby="legacy-sidebar-title"
+    >
+      <Offcanvas.Header closeButton className="sidebar-header">
+        <Offcanvas.Title as="h2" id="legacy-sidebar-title" className="sidebar-title">Charity Admin</Offcanvas.Title>
+      </Offcanvas.Header>
 
-      {/* Sidebar */}
-      <aside
-        className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
-      >
-        {/* Sidebar Header */}
-        <div className="sidebar-header">
-          <h2 className="sidebar-title">Charity Admin</h2>
-
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="sidebar-close"
-            aria-label="Close sidebar"
-          >
-            <FaTimes />
-          </button>
-        </div>
-
+      <Offcanvas.Body>
         {/* Navigation Menu */}
-        <nav className="sidebar-nav">
+        <Nav as="nav" className="sidebar-nav flex-column" aria-label="Dashboard navigation">
           {menuItems.map((item) => (
-            <NavLink
+            <Nav.Link
+              as={NavLink}
               key={item.path}
               to={item.path}
               end={item.path === "/dashboard"}
               onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? "sidebar-link-active" : ""}`
-              }
+              className="sidebar-link"
             >
               <span className="sidebar-icon">{item.icon}</span>
 
               <span className="sidebar-link-text">{item.name}</span>
-            </NavLink>
+            </Nav.Link>
           ))}
-        </nav>
+        </Nav>
 
         {/* Logout Section */}
         <div className="sidebar-footer">
-          <button
+          <SButton variant="plain"
             type="button"
             onClick={handleLogout}
             className="sidebar-logout"
@@ -113,10 +98,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
             <FaSignOutAlt className="sidebar-icon" />
 
             <span>Logout</span>
-          </button>
+          </SButton>
         </div>
-      </aside>
-    </>
+      </Offcanvas.Body>
+    </Offcanvas>
   );
 };
 

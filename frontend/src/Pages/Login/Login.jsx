@@ -1,7 +1,7 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Form from "react-bootstrap/Form";
+import { Alert, Card, Form } from "react-bootstrap";
 
 import {
   FaEyeSlash,
@@ -170,7 +170,7 @@ const Login = () => {
 
   return (
     <div className="login-page">
-      <div className="login-container">
+      <Card className="login-container border-0">
 
         {/* Login Header */}
         <div className="login-header">
@@ -179,21 +179,21 @@ const Login = () => {
 
         {/* Success Message */}
         {showSuccess && (
-          <div className="login-success-message">
+          <Alert variant="success" className="login-success-message">
             <FaCircleCheck className="login-error-icon" />
             <span>{message}</span>
-          </div>
+          </Alert>
         )}
 
         {/* Login Form */}
-        <form
+        <Form
           onSubmit={handleLogin}
           noValidate
           className="login-form"
         >
 
           {/* Email */}
-          <div className="login-field">
+          <Form.Group className="login-field" controlId="login-email">
 
             <Form.Label className="login-label">
               Email Address
@@ -235,16 +235,16 @@ const Login = () => {
             </div>
 
             {showError && emailError && (
-              <p className="login-error-message">
+              <Form.Control.Feedback type="invalid" className="login-error-message">
                 <FaCircleExclamation className="login-error-icon" />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
 
-          </div>
+          </Form.Group>
 
           {/* Password */}
-          <div className="login-field">
+          <Form.Group className="login-field" controlId="login-password">
 
             <Form.Label className="login-label">
               Password
@@ -280,8 +280,9 @@ const Login = () => {
                   className="login-status-icon login-icon-error"
                 />
               ) : (
-                <button
+                <SButton
                   type="button"
+                  variant="plain"
                   onClick={() => setShowPassword(!showPassword)}
                   className="login-password-toggle"
                   aria-label={
@@ -294,19 +295,19 @@ const Login = () => {
                   ) : (
                     <FaEyeSlash size={18} />
                   )}
-                </button>
+                </SButton>
               )}
 
             </div>
 
             {showError && passwordError && (
-              <p className="login-error-message">
+              <Form.Control.Feedback type="invalid" className="login-error-message">
                 <FaCircleExclamation className="login-error-icon" />
                 {message}
-              </p>
+              </Form.Control.Feedback>
             )}
 
-          </div>
+          </Form.Group>
 
           {/* Forgot Password */}
           <div className="login-forgot-wrapper">
@@ -325,7 +326,7 @@ const Login = () => {
             disabled={isLoading}
           />
 
-        </form>
+        </Form>
 
         {/* Signup Link */}
         <div className="login-signup-wrapper">
@@ -340,7 +341,7 @@ const Login = () => {
           </p>
         </div>
 
-      </div>
+      </Card>
     </div>
   );
 };

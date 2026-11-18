@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import data from "../../data/charityData.json";
 import { FaHeart } from "react-icons/fa";
+import SButton from "../shared/Button/Button";
+import data from "../../data/charityData.json";
 
 export default function HeroContent() {
   const quotes = data.hero.quotes;
@@ -22,10 +23,10 @@ export default function HeroContent() {
     <div className="home-wrap home-hero__content">
       <h1 id="home-title">Special Message<br className="home-hero__break" /> to Society</h1>
       <p>{quotes[index]}</p>
-      <a href="#contact" className="home-button home-button--donate">
+      <SButton href="#contact" role="link" variant="home" className="home-button home-button--donate">
         <FaHeart aria-hidden="true" />
         Donate Now
-      </a>
+      </SButton>
     </div>
   );
 }

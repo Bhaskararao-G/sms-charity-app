@@ -1,3 +1,4 @@
+import Card from "react-bootstrap/Card";
 import { FaCompass, FaHandHoldingHeart, FaHeart } from "react-icons/fa";
 import data from "../../data/charityData.json";
 
@@ -13,23 +14,23 @@ export default function About() {
         </div>
 
         <div className="home-about-grid">
-          <article className="home-about-card">
+          <Card as="article" className="home-about-card">
             <FaCompass className="home-about-card__icon" aria-hidden="true" />
             <h3>Vision</h3>
             <p>{vision}</p>
-          </article>
-          <article className="home-about-card">
+          </Card>
+          <Card as="article" className="home-about-card">
             <FaHandHoldingHeart className="home-about-card__icon" aria-hidden="true" />
             <h3>Mission</h3>
             <p>{mission}</p>
-          </article>
-          <article className="home-about-card">
+          </Card>
+          <Card as="article" className="home-about-card">
             <FaHeart className="home-about-card__icon" aria-hidden="true" />
             <h3>Core Values</h3>
             <ul>
               {values.map((value) => <li key={value}>{value}</li>)}
             </ul>
-          </article>
+          </Card>
         </div>
       </div>
     </section>

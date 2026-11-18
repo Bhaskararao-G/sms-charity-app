@@ -1,4 +1,6 @@
 import { QRCodeCanvas } from "qrcode.react";
+import { Card, Form } from "react-bootstrap";
+import SButton from "../shared/Button/Button";
 
 const upiId = "smsfoundation@icici";
 
@@ -9,23 +11,23 @@ export default function Contact() {
         <h2 id="contact-title">Contact Us &amp; Donation</h2>
 
         <div className="home-contact__grid">
-          <form className="home-contact__form">
-            <label>
-              <span>Name</span>
-              <input type="text" autoComplete="name" />
-            </label>
-            <label>
-              <span>Email</span>
-              <input type="email" autoComplete="email" />
-            </label>
-            <label>
-              <span>Message</span>
-              <textarea rows={4} />
-            </label>
-            <button type="submit" className="home-button">Send Message</button>
-          </form>
+          <Form className="home-contact__form">
+            <Form.Group controlId="contact-name">
+              <Form.Label>Name</Form.Label>
+              <Form.Control type="text" autoComplete="name" />
+            </Form.Group>
+            <Form.Group controlId="contact-email">
+              <Form.Label>Email</Form.Label>
+              <Form.Control type="email" autoComplete="email" />
+            </Form.Group>
+            <Form.Group controlId="contact-message">
+              <Form.Label>Message</Form.Label>
+              <Form.Control as="textarea" rows={4} />
+            </Form.Group>
+            <SButton type="submit" variant="home" className="home-button" label="Send Message" />
+          </Form>
 
-          <div className="home-donation">
+          <Card className="home-donation">
             <h3>Why Donate?</h3>
             <p>
               Your donation helps us provide food, education support, medical
@@ -44,7 +46,7 @@ export default function Contact() {
               <dt>Beneficiary Name</dt>
               <dd>SPECIAL MESSAGE TO SOCIETY</dd>
             </dl>
-          </div>
+          </Card>
         </div>
       </div>
     </section>

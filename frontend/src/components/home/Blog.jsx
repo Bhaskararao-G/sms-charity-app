@@ -1,3 +1,4 @@
+import { Badge, Card } from "react-bootstrap";
 import data from "../../data/charityData.json";
 
 export default function Blog() {
@@ -8,13 +9,13 @@ export default function Blog() {
         <ul className="home-updates">
           {data.blog.map(({ title, type, date }) => (
             <li key={title}>
-              <article className="home-update">
+              <Card as="article" className="home-update">
                 <div className="home-update__meta">
-                  <span className="home-update__type">{type}</span>
+                  <Badge bg="" className="home-update__type">{type}</Badge>
                   <span>{date}</span>
                 </div>
                 <h3 lang="te">{title}</h3>
-              </article>
+              </Card>
             </li>
           ))}
         </ul>

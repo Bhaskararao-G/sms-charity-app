@@ -1,3 +1,4 @@
+import Card from "react-bootstrap/Card";
 export default function Programs() {
   const programs = [
     {
@@ -44,7 +45,7 @@ export default function Programs() {
         <h2 id="programs-title">Our Programs</h2>
         <div className="home-program-grid">
           {programs.map((program) => (
-            <article key={program.title} className="home-program-card">
+            <Card as="article" key={program.title} className="home-program-card">
               <img
                 src={`${program.image}?auto=format&fit=crop&w=720&q=80`}
                 alt=""
@@ -52,7 +53,7 @@ export default function Programs() {
                 decoding="async"
               />
               <h3>{program.title}</h3>
-            </article>
+            </Card>
           ))}
         </div>
       </div>

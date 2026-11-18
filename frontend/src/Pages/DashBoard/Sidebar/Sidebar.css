@@ -1,19 +1,13 @@
 @reference "tailwindcss";
-/* Sidebar Main Container */
 .sidebar {
-  @apply fixed left-0 top-0 z-50
-  flex h-screen w-64 flex-col
-  bg-slate-900 text-white
-  transition-transform duration-300;
+  --bs-offcanvas-width: 16rem;
+  --bs-offcanvas-bg: #0f172a;
 }
 
-/* Sidebar Open and Close */
-.sidebar-open {
-  @apply translate-x-0;
-}
-
-.sidebar-closed {
-  @apply -translate-x-full;
+.sidebar .offcanvas-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
 }
 
 /* Sidebar Header */
@@ -27,19 +21,13 @@
   @apply text-xl font-bold tracking-wide text-white;
 }
 
-/* Close Button */
-.sidebar-close {
-  @apply hidden text-xl text-white
-  transition-colors hover:text-red-400;
-}
-
 /* Navigation */
 .sidebar-nav {
   @apply flex-1 space-y-2 overflow-y-auto px-3 py-6;
 }
 
 /* Navigation Links */
-.sidebar-link {
+.sidebar-nav .sidebar-link {
   @apply flex items-center gap-4
   rounded-lg px-3 py-3
   text-slate-300
@@ -48,7 +36,7 @@
 }
 
 /* Active Navigation Link */
-.sidebar-link-active {
+.sidebar-nav .sidebar-link.active {
   @apply bg-blue-600 text-white shadow-md;
 }
 
@@ -76,21 +64,19 @@
   hover:bg-red-600 hover:text-white;
 }
 
-/* Mobile Overlay */
-.sidebar-overlay {
-  @apply fixed inset-0 z-40 bg-black/50 lg:hidden;
-}
-
-/* Responsive Design */
-@media (max-width: 1023px) {
-  .sidebar-close {
-    @apply block;
-  }
-}
-
-/* Desktop Sidebar */
-@media (min-width: 1024px) {
+@media (min-width: 992px) {
   .sidebar {
-    @apply translate-x-0;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 16rem;
+    background-color: #0f172a !important;
+  }
+
+  .sidebar .sidebar-header {
+    display: flex;
+  }
+
+  .sidebar .btn-close {
+    display: none;
   }
 }

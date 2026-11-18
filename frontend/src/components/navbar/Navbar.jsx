@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SButton from "../shared/Button/Button";
 import { Navbar, Nav, Container } from "react-bootstrap";
 import { FaHandHoldingHeart, FaBars } from "react-icons/fa";
 
@@ -11,16 +12,17 @@ const MyNavbar = ({ onMenuClick, sidebarOpen = false }) => {
       className="dashboard-navbar shadow-sm"
     >
       <Container fluid className="px-3 px-md-4 gap-2 flex-nowrap">
-        <button
+        <SButton
           type="button"
           onClick={onMenuClick}
-          className="dashboard-menu-toggle btn btn-outline-light"
+          variant="outline-light"
+          className="dashboard-menu-toggle"
           aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
           aria-expanded={sidebarOpen}
           aria-controls="dashboard-sidebar"
         >
           <FaBars />
-        </button>
+        </SButton>
         {/* Brand */}
         <Navbar.Brand
           as={Link}

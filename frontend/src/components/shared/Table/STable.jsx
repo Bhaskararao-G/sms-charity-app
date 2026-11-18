@@ -1,4 +1,5 @@
 import Table from "react-bootstrap/Table";
+import "./STable.css";
 
 // Columns use { key, label, render(row, index), cellClassName }.
 const STable = ({
@@ -14,7 +15,7 @@ const STable = ({
   <Table
     {...tableProps}
     responsive={responsive}
-    className={`mb-0 align-middle ${className}`.trim()}
+    className={`shared-table mb-0 align-middle ${className}`.trim()}
   >
     <thead>
       <tr>
