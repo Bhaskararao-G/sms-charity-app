@@ -1,0 +1,95 @@
+{
+  "hero": {
+    "quotes": [
+      "Small acts of kindness create big changes.",
+      "Together we can make the world better.",
+      "Your support can change someone's life.",
+      "Giving is not about money, it's about heart."
+    ]
+  },
+
+  "impact": {
+    "livesHelped": 5000,
+    "childrenEducated": 400,
+    "projects": 35,
+    "volunteers": 486
+  },
+
+  "about": {
+    "history": "Founded in 2026 to support communities in need.",
+    "vision": "A world without poverty.",
+    "mission": "To provide food, education, and healthcare support.",
+    "values": ["Transparency", "Compassion", "Integrity"]
+  },
+
+  "testimonials": [
+    {
+      "name": "Ravi Kumar",
+      "message": "ఈ సంస్థ చేస్తున్న సేవలు నిజంగా అభినందనీయం. పేద కుటుంబాలకు ఆహారం అందించడం చాలా గొప్ప విషయం. వారి సహాయం వల్ల అనేక మంది జీవితాలు మారాయి.",
+      "image": "https://randomuser.me/api/portraits/men/32.jpg"
+    },
+    {
+      "name": "Anita Sharma",
+      "message": "ఈ సంస్థ ద్వారా మా గ్రామంలో అనేక మంది విద్యార్థులకు అధ్యయన సహాయం అందింది. వారి సేవలు సమాజానికి ఎంతో ఉపయోగకరంగా ఉన్నాయి.",
+      "image": "https://randomuser.me/api/portraits/women/44.jpg"
+    },
+    {
+      "name": "Suresh Patel",
+      "message": "ఆపద సమయంలో ఈ సంస్థ అందించిన సహాయం మాకు ఎంతో ఉపశమనం ఇచ్చింది. వారి మానవత్వం మరియు సేవాభావం ప్రశంసనీయం.",
+      "image": "https://randomuser.me/api/portraits/men/65.jpg"
+    }
+  ],
+
+  "blog": [
+    {
+      "title": "గ్రామీణ కుటుంబాలకు 1,000 ఆహార కిట్లు విజయవంతంగా పంపిణీ చేయబడ్డాయి",
+      "type": "Food Distribution",
+      "date": "January 15, 2026"
+    },
+    {
+      "title": "విద్య లేని పిల్లల కోసం కొత్త విద్యా సహాయ కార్యక్రమం ప్రారంభించబడింది",
+      "type": "Education",
+      "date": "January 28, 2026"
+    },
+    {
+      "title": "దూర గ్రామంలో ఉచిత వైద్య శిబిరం నిర్వహించబడింది",
+      "type": "Medical Aid",
+      "date": "February 5, 2026"
+    },
+    {
+      "title": "రక్తదానం శిబిరం విజయవంతంగా నిర్వహించబడింది",
+      "type": "Blood Donation",
+      "date": "February 18, 2026"
+    },
+    {
+      "title": "వరద విపత్తు తరువాత అత్యవసర సహాయం అందించబడింది",
+      "type": "Disaster Relief",
+      "date": "March 2, 2026"
+    },
+    {
+      "title": "500+ వాలంటీర్లతో వృక్షారోపణ కార్యక్రమం విజయవంతంగా పూర్తయింది",
+      "type": "Environmental Project",
+      "date": "March 10, 2026"
+    },
+    {
+      "title": "పిల్లల సంరక్షణ మరియు పోషణ అవగాహన కార్యక్రమం నిర్వహించబడింది",
+      "type": "Child Care",
+      "date": "March 18, 2026"
+    },
+    {
+      "title": "ఉచిత తాగునీరు సరఫరా కార్యక్రమం ప్రారంభించబడింది",
+      "type": "Free Drinking Water",
+      "date": "March 22, 2026"
+    },
+    {
+      "title": "మూడు కొత్త గ్రామాలకు స్వచ్ఛమైన తాగునీరు అందించబడింది",
+      "type": "Free Drinking Water",
+      "date": "April 1, 2026"
+    },
+    {
+      "title": "నెలవారీ వాలంటీర్ అభినందన మరియు గౌరవ కార్యక్రమం",
+      "type": "Volunteer Program",
+      "date": "April 8, 2026"
+    }
+  ]
+}

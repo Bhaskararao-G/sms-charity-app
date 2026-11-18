@@ -9,6 +9,7 @@ import Login from "../Pages/Login/Login.jsx";
 import Signup from "../Pages/Signup/Signup.jsx";
 import ForgotPassword from "../Pages/ForgotPassword/ForgotPassword.jsx";
 import Dashboard from "../Pages/DashBoard/DashBoard.jsx";
+import Home from "../Pages/Home/Home.jsx";
 
 // Protected Route
 const ProtectedRoute = () => {
@@ -42,10 +43,14 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
+        index: true,
+        element: <Home />,
+      },
+      {
         element: <PublicRoute />,
         children: [
           {
-            index: true,
+            path: "login",
             element: <Login />,
           },
           {
