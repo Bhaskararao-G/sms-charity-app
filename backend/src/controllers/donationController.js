@@ -409,7 +409,38 @@ export const getDonations = async (req, res) => {
 
       filter.$and = [...(filter.$and || []), { $or: searchConditions }];
     }
+// Active donation summary (independent of table filters)
+const summary = await Donation.aggregate([
+  {
+    $match: { status: "active" },
+  },
+  {
+    $group: {
+      _id: "$donorType",
+      count: { $sum: 1 },
+      amount: { $sum: "$amount" },
+    },
+  },
+]);
 
+const individualSummary = summary.find(
+  (item) => item._id === "individual"
+) || { count: 0, amount: 0 };
+
+const organizationSummary = summary.find(
+  (item) => item._id === "organization"
+) || { count: 0, amount: 0 };
+
+const donationSummary = {
+  totalCount:
+    individualSummary.count + organizationSummary.count,
+  totalAmount:
+    individualSummary.amount + organizationSummary.amount,
+  individualCount: individualSummary.count,
+  individualAmount: individualSummary.amount,
+  organizationCount: organizationSummary.count,
+  organizationAmount: organizationSummary.amount,
+};
     const skip = (currentPage - 1) * pageLimit;
 
     const [donations, totalDonations] = await Promise.all([
@@ -442,6 +473,7 @@ export const getDonations = async (req, res) => {
 
     return res.status(200).json({
       totalDonations,
+      summary: donationSummary,
       currentPage,
       totalPages: Math.ceil(totalDonations / pageLimit),
       limit: pageLimit,
@@ -534,7 +566,10 @@ export const getDonationReceipt = async (req, res) => {
   }
 };
 
-// Download Donation Receipt PDF
+
+
+// Download Professional Donation Receipt PDF
+
 export const downloadDonationReceipt = async (req, res) => {
   try {
     const { receiptNumber } = req.params;
@@ -544,14 +579,8 @@ export const downloadDonationReceipt = async (req, res) => {
     }).populate({
       path: "donation",
       populate: [
-        {
-          path: "user",
-          select: "fullName email role status",
-        },
-        {
-          path: "organization",
-          select: "name",
-        },
+        { path: "user", select: "fullName email role status" },
+        { path: "organization", select: "name" },
       ],
     });
 
@@ -573,59 +602,247 @@ export const downloadDonationReceipt = async (req, res) => {
         ? memberUser?.fullName
         : donation.organization?.name;
 
-    const doc = new PDFDocument({ margin: 50 });
+    const formatAmount = (amount) =>
+      `Rs. ${Number(amount).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+
+    const formatDate = (date) =>
+      new Date(date).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      });
+
+    const paymentLabels = {
+      cash: "Cash",
+      upi: "UPI",
+      bank_transfer: "Bank Transfer",
+      cheque: "Cheque",
+    };
+
+     const doc = new PDFDocument({
+      size: "A4",
+      margins: { top: 25, bottom: 25, left: 40, right: 40 },
+    });
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename=${receiptNumber}.pdf`,
+      `attachment; filename="${receiptNumber}.pdf"`
     );
 
     doc.pipe(res);
 
-    doc.fontSize(22).text("SMS CHARITY", { align: "center" });
+    const pageWidth = doc.page.width;
+    const left = 40;
+    const right = pageWidth - 40;
+    const contentWidth = right - left;
 
-    doc.moveDown();
+    // HEADER
+    doc.roundedRect(left, 25, contentWidth, 65, 8).fill("#1d4ed8");
+    doc
+      .fillColor("#ffffff")
+      .font("Helvetica-Bold")
+      .fontSize(21)
+      .text("SMS CHARITY", left, 39, {
+        width: contentWidth,
+        align: "center",
+      });
 
-    doc.fontSize(18).text("DONATION RECEIPT", { align: "center" });
+    doc
+      .font("Helvetica")
+      .fontSize(9)
+      .text("Making a Difference Together", left, 66, {
+        width: contentWidth,
+        align: "center",
+      });
 
-    doc.moveDown(2);
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(16)
+      .fillColor("#1e3a8a")
+      .text("DONATION RECEIPT", left, 115, {
+        width: contentWidth,
+        align: "center",
+      });
 
-    doc.fontSize(12);
+    // RECEIPT INFORMATION
+    let y = 150;
 
-    doc.text(`Receipt Number: ${receipt.receiptNumber}`);
-    doc.text(`Receipt Date: ${receipt.receiptDate.toDateString()}`);
+    doc.roundedRect(left, y, contentWidth, 55, 7).fill("#eff6ff");
 
-    doc.moveDown();
+    doc.fillColor("#374151").font("Helvetica-Bold").fontSize(9);
+    doc.text("RECEIPT NUMBER", left + 15, y + 11);
+    doc.text("RECEIPT DATE", left + 300, y + 11);
 
-    doc.text(`Donor Type: ${donation.donorType}`);
-    doc.text(`Donor Name: ${donorName || "N/A"}`);
+    doc
+      .font("Helvetica")
+      .fontSize(10)
+      .fillColor("#111827")
+      .text(receipt.receiptNumber, left + 15, y + 30);
+
+    doc.text(formatDate(receipt.receiptDate || new Date()), left + 300, y + 30);
+
+    // DONOR DETAILS
+    y += 75;
+
+    const drawSection = (title) => {
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(11)
+        .fillColor("#1e3a8a")
+        .text(title, left, y);
+
+      y += 20;
+
+      doc
+        .moveTo(left, y)
+        .lineTo(right, y)
+        .strokeColor("#d1d5db")
+        .lineWidth(1)
+        .stroke();
+
+      y += 12;
+    };
+
+    const drawRow = (label, value) => {
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(9)
+        .fillColor("#4b5563")
+        .text(label, left + 8, y, { width: 125 });
+
+      doc
+        .font("Helvetica")
+        .fontSize(10)
+        .fillColor("#111827")
+        .text(String(value || "N/A"), left + 145, y, {
+          width: contentWidth - 155,
+        });
+
+      y += 20;
+    };
+
+    drawSection("DONOR DETAILS");
+
+    drawRow(
+      "Donor Type",
+      donation.donorType === "individual" ? "Individual" : "Organization"
+    );
+
+    drawRow("Donor Name", donorName);
 
     if (donation.donorType === "individual" && memberDetails) {
-      doc.text(`Member ID: ${memberDetails.memberId || "N/A"}`);
-      doc.text(`Email: ${memberUser?.email || "N/A"}`);
-      doc.text(`Phone: ${memberDetails.phoneNumber || "N/A"}`);
+      drawRow("Member ID", memberDetails.memberId);
+      drawRow("Email", memberUser?.email);
+      drawRow("Phone", memberDetails.phoneNumber);
     }
 
-    doc.text(`Amount: Rs. ${donation.amount}`);
-    doc.text(`Payment Method: ${donation.paymentMethod}`);
-    doc.text(`Purpose: ${donation.purpose}`);
-    doc.text(`Donation Date: ${donation.donationDate.toDateString()}`);
+    // DONATION DETAILS
+    y += 5;
+    drawSection("DONATION DETAILS");
 
-    doc.moveDown(3);
+    drawRow("Amount", formatAmount(donation.amount));
+    drawRow(
+      "Payment Method",
+      paymentLabels[donation.paymentMethod] || donation.paymentMethod
+    );
+    drawRow("Purpose", donation.purpose);
+    drawRow("Donation Date", formatDate(donation.donationDate));
 
-    doc.fontSize(12).text("Thank you for your generous contribution!", {
-      align: "center",
-    });
+    // TOTAL AMOUNT
+    y += 5;
+
+    doc.roundedRect(left, y, contentWidth, 52, 7).fill("#ecfdf5");
+
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(9)
+      .fillColor("#047857")
+      .text("TOTAL DONATION AMOUNT", left + 15, y + 9);
+
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(17)
+      .fillColor("#047857")
+      .text(formatAmount(donation.amount), left + 15, y + 25);
+
+    // THANK YOU
+    y += 70;
+
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(12)
+      .fillColor("#1e3a8a")
+      .text("Thank You!", left, y, {
+        width: contentWidth,
+        align: "center",
+      });
+
+    doc
+      .font("Helvetica")
+      .fontSize(9)
+      .fillColor("#4b5563")
+      .text(
+        "Thank you for your generous contribution! Your support helps us make a positive difference.",
+        left + 15,
+        y + 20,
+        {
+          width: contentWidth - 30,
+          align: "center",
+        }
+      );
+
+    // AUTHORIZED SIGNATURE
+    y += 65;
+
+    doc
+      .moveTo(right - 150, y)
+      .lineTo(right, y)
+      .strokeColor("#6b7280")
+      .stroke();
+
+    doc
+      .font("Helvetica")
+      .fontSize(9)
+      .fillColor("#374151")
+      .text("Authorized Signature", right - 150, y + 6, {
+        width: 150,
+        align: "center",
+      });
+
+    // FOOTER
+    doc
+      .fontSize(8)
+      .fillColor("#6b7280")
+      .text(
+        "This is a computer-generated donation receipt.",
+        left,
+        doc.page.height - 35,
+        {
+          width: contentWidth,
+          align: "center",
+        }
+      );
 
     doc.end();
   } catch (error) {
-    return res.status(500).json({
-      message: "Failed to download receipt",
-      error: error.message,
-    });
+    console.error("Download Donation Receipt Error:", error);
+
+    if (!res.headersSent) {
+      return res.status(500).json({
+        message: "Failed to download receipt",
+        error: error.message,
+      });
+    }
+
+    res.end();
   }
 };
+
+
 // Archive Donation
 export const archiveDonation = async (req, res) => {
   try {
