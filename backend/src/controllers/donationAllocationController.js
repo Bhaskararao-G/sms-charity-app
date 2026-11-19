@@ -3,6 +3,7 @@ import Donation from '../models/Donation.js';
 import Program from '../models/Program.js';
 import generateAllocationId from '../utils/generateAllocationId.js';
 
+
 export const createAllocation = async (req, res) => {
   try {
     const {
@@ -14,30 +15,39 @@ export const createAllocation = async (req, res) => {
       allocationDate
     } = req.body;
 
-    if (!donationId || !programId || !allocatedAmount) {
+    if (!donationId || !programId || allocatedAmount === undefined) {
       return res.status(400).json({
         message: 'Donation ID, Program ID and allocated amount are required'
       });
     }
 
-    if (!Number.isFinite(Number(allocatedAmount)) || Number(allocatedAmount) <= 0) {
+    const amount = Number(allocatedAmount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
       return res.status(400).json({
         message: 'Allocated amount must be greater than zero'
       });
     }
 
+    let parsedDate;
+
+    if (allocationDate !== undefined) {
+      parsedDate = new Date(allocationDate);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          message: 'Invalid allocation date'
+        });
+      }
+    }
+
     const donation = await Donation.findById(donationId);
 
-    if (!donation) {
-      return res.status(404).json({
-        message: 'Donation not found'
+    if (!donation || donation.status !== 'active') {
+      return res.status(400).json({
+        message: 'Donation not found or inactive'
       });
     }
-    if (donation.status !== 'active') {
-  return res.status(400).json({
-    message: 'Cannot allocate an archived donation'
-  });
-}
 
     const program = await Program.findOne({ programId });
 
@@ -47,7 +57,7 @@ export const createAllocation = async (req, res) => {
       });
     }
 
-    const existingAllocations = await DonationAllocation.aggregate([
+    const existing = await DonationAllocation.aggregate([
       {
         $match: {
           donation: donation._id,
@@ -57,32 +67,46 @@ export const createAllocation = async (req, res) => {
       {
         $group: {
           _id: null,
-          totalAllocated: { $sum: '$allocatedAmount' }
+          total: { $sum: '$allocatedAmount' }
         }
       }
     ]);
 
-    const alreadyAllocated = existingAllocations[0]?.totalAllocated || 0;
-    const remainingAmount = donation.amount - alreadyAllocated;
+    const donationTotal = existing[0]?.total || 0;
+    const remainingDonation = donation.amount - donationTotal;
 
-    if (Number(allocatedAmount) > remainingAmount) {
+    if (amount > remainingDonation) {
       return res.status(400).json({
         message: 'Allocation exceeds available donation balance',
         donationAmount: donation.amount,
-        alreadyAllocated,
-        remainingAmount
+        alreadyAllocated: donationTotal,
+        remainingAmount: remainingDonation
       });
     }
 
-    const newProgramTotal =
-      program.allocatedAmount + Number(allocatedAmount);
+    const programTotal = await DonationAllocation.aggregate([
+      {
+        $match: {
+          program: program._id,
+          status: 'active'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$allocatedAmount' }
+        }
+      }
+    ]);
 
-    if (newProgramTotal > program.budget) {
+    const alreadyAllocated = programTotal[0]?.total || 0;
+
+    if (alreadyAllocated + amount > program.budget) {
       return res.status(400).json({
         message: 'Allocation exceeds program budget',
         programBudget: program.budget,
-        alreadyAllocated: program.allocatedAmount,
-        remainingBudget: program.budget - program.allocatedAmount
+        alreadyAllocated,
+        remainingBudget: program.budget - alreadyAllocated
       });
     }
 
@@ -92,14 +116,16 @@ export const createAllocation = async (req, res) => {
       allocationId,
       donation: donation._id,
       program: program._id,
-      allocatedAmount: Number(allocatedAmount),
+      allocatedAmount: amount,
       purpose,
       notes,
-      allocationDate,
+      ...(parsedDate && { allocationDate: parsedDate }),
       allocatedBy: req.user._id
     });
 
-    program.allocatedAmount = newProgramTotal;
+    const updatedTotal = alreadyAllocated + amount;
+
+    program.allocatedAmount = updatedTotal;
     await program.save();
 
     const populatedAllocation = await DonationAllocation.findById(
@@ -117,15 +143,35 @@ export const createAllocation = async (req, res) => {
   } catch (error) {
     console.error('Create allocation error:', error);
 
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'Allocation ID already exists'
+      });
+    }
+
     return res.status(500).json({
       message: 'Failed to create donation allocation',
       error: error.message
     });
   }
 };
+
 export const getProgramAllocations = async (req, res) => {
   try {
     const { programId } = req.params;
+
+    const {
+      search = '',
+      status = 'all',
+      minAmount,
+      maxAmount,
+      dateFrom,
+      dateTo,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      page = 1,
+      limit = 10
+    } = req.query;
 
     const program = await Program.findOne({ programId });
 
@@ -135,21 +181,150 @@ export const getProgramAllocations = async (req, res) => {
       });
     }
 
-    const allocations = await DonationAllocation.find({
+    // Validate pagination
+    const currentPage = Number(page);
+    const pageLimit = Number(limit);
+
+    if (
+      !Number.isInteger(currentPage) ||
+      currentPage < 1 ||
+      !Number.isInteger(pageLimit) ||
+      pageLimit < 1 ||
+      pageLimit > 100
+    ) {
+      return res.status(400).json({
+        message: 'Page must be positive and limit must be between 1 and 100'
+      });
+    }
+
+    // Validate status
+    if (!['all', 'active', 'archived'].includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid status filter'
+      });
+    }
+
+    // Validate amount filters
+    const min = minAmount === undefined ? undefined : Number(minAmount);
+    const max = maxAmount === undefined ? undefined : Number(maxAmount);
+
+    if (
+      (min !== undefined && (!Number.isFinite(min) || min < 0)) ||
+      (max !== undefined && (!Number.isFinite(max) || max < 0)) ||
+      (min !== undefined && max !== undefined && min > max)
+    ) {
+      return res.status(400).json({
+        message: 'Invalid amount range'
+      });
+    }
+
+    // Validate date filters
+    const from = dateFrom ? new Date(dateFrom) : undefined;
+    const to = dateTo ? new Date(dateTo) : undefined;
+
+    if (
+      (from && Number.isNaN(from.getTime())) ||
+      (to && Number.isNaN(to.getTime())) ||
+      (from && to && from > to)
+    ) {
+      return res.status(400).json({
+        message: 'Invalid date range'
+      });
+    }
+
+    // Validate sorting
+    const allowedSortFields = [
+      'allocationDate',
+      'allocatedAmount',
+      'createdAt'
+    ];
+
+    if (!allowedSortFields.includes(sortBy)) {
+      return res.status(400).json({
+        message: 'Invalid sort field'
+      });
+    }
+
+    if (!['asc', 'desc'].includes(sortOrder)) {
+      return res.status(400).json({
+        message: 'Invalid sort order'
+      });
+    }
+
+    const filter = {
       program: program._id
-    })
+    };
+
+    if (status !== 'all') {
+      filter.status = status;
+    }
+
+    if (min !== undefined || max !== undefined) {
+      filter.allocatedAmount = {};
+
+      if (min !== undefined) filter.allocatedAmount.$gte = min;
+      if (max !== undefined) filter.allocatedAmount.$lte = max;
+    }
+
+    if (from || to) {
+      filter.allocationDate = {};
+
+      if (from) filter.allocationDate.$gte = from;
+
+      if (to) {
+        to.setHours(23, 59, 59, 999);
+        filter.allocationDate.$lte = to;
+      }
+    }
+
+    if (search.trim()) {
+      const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escapedSearch, 'i');
+
+      filter.$or = [
+        { allocationId: regex },
+        { purpose: regex },
+        { notes: regex }
+      ];
+    }
+
+    const totalAllocations =
+      await DonationAllocation.countDocuments(filter);
+
+    const allocations = await DonationAllocation.find(filter)
       .populate('donation', 'amount paymentMethod purpose donationDate')
       .populate('program', 'programId programName budget allocatedAmount')
       .populate('allocatedBy', 'fullName email')
-      .sort({ createdAt: -1 });
+      .sort({
+        [sortBy]: sortOrder === 'asc' ? 1 : -1,
+        _id: 1
+      })
+      .skip((currentPage - 1) * pageLimit)
+      .limit(pageLimit);
+
+    const activeTotal = await DonationAllocation.aggregate([
+      {
+        $match: {
+          program: program._id,
+          status: 'active'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$allocatedAmount' }
+        }
+      }
+    ]);
 
     return res.status(200).json({
       programId: program.programId,
       programName: program.programName,
-      totalAllocations: allocations.length,
-      totalAllocatedAmount: allocations
-        .filter(item => item.status === 'active')
-        .reduce((total, item) => total + item.allocatedAmount, 0),
+      totalAllocations,
+      totalAllocatedAmount: activeTotal[0]?.total || 0,
+      currentPage,
+      totalPages: Math.ceil(totalAllocations / pageLimit),
+      limit: pageLimit,
       allocations
     });
 
@@ -162,6 +337,7 @@ export const getProgramAllocations = async (req, res) => {
     });
   }
 };
+
 export const getAllocationById = async (req, res) => {
   try {
     const { allocationId } = req.params;
@@ -193,6 +369,7 @@ export const getAllocationById = async (req, res) => {
     });
   }
 };
+
 export const updateAllocation = async (req, res) => {
   try {
     const { allocationId } = req.params;
@@ -220,6 +397,18 @@ export const updateAllocation = async (req, res) => {
       });
     }
 
+    let parsedDate;
+
+    if (allocationDate !== undefined) {
+      parsedDate = new Date(allocationDate);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          message: 'Invalid allocation date'
+        });
+      }
+    }
+
     const donation = await Donation.findById(allocation.donation);
     const program = await Program.findById(allocation.program);
 
@@ -228,13 +417,14 @@ export const updateAllocation = async (req, res) => {
         message: 'Related donation or program not found'
       });
     }
-    if (donation.status !== 'active') {
-  return res.status(400).json({
-    message: 'Cannot update allocation because donation is archived'
-  });
-}
 
-    const otherDonationAllocations = await DonationAllocation.aggregate([
+    if (donation.status !== 'active' || program.status === 'archived') {
+      return res.status(400).json({
+        message: 'Related donation or program is inactive'
+      });
+    }
+
+    const otherDonation = await DonationAllocation.aggregate([
       {
         $match: {
           donation: donation._id,
@@ -245,13 +435,12 @@ export const updateAllocation = async (req, res) => {
       {
         $group: {
           _id: null,
-          totalAllocated: { $sum: '$allocatedAmount' }
+          total: { $sum: '$allocatedAmount' }
         }
       }
     ]);
 
-    const otherDonationTotal =
-      otherDonationAllocations[0]?.totalAllocated || 0;
+    const otherDonationTotal = otherDonation[0]?.total || 0;
 
     if (otherDonationTotal + newAmount > donation.amount) {
       return res.status(400).json({
@@ -262,7 +451,7 @@ export const updateAllocation = async (req, res) => {
       });
     }
 
-    const otherProgramAllocations = await DonationAllocation.aggregate([
+    const otherProgram = await DonationAllocation.aggregate([
       {
         $match: {
           program: program._id,
@@ -273,13 +462,12 @@ export const updateAllocation = async (req, res) => {
       {
         $group: {
           _id: null,
-          totalAllocated: { $sum: '$allocatedAmount' }
+          total: { $sum: '$allocatedAmount' }
         }
       }
     ]);
 
-    const otherProgramTotal =
-      otherProgramAllocations[0]?.totalAllocated || 0;
+    const otherProgramTotal = otherProgram[0]?.total || 0;
 
     if (otherProgramTotal + newAmount > program.budget) {
       return res.status(400).json({
@@ -294,18 +482,7 @@ export const updateAllocation = async (req, res) => {
 
     if (purpose !== undefined) allocation.purpose = purpose;
     if (notes !== undefined) allocation.notes = notes;
-
-    if (allocationDate !== undefined) {
-      const parsedDate = new Date(allocationDate);
-
-      if (Number.isNaN(parsedDate.getTime())) {
-        return res.status(400).json({
-          message: 'Invalid allocation date'
-        });
-      }
-
-      allocation.allocationDate = parsedDate;
-    }
+    if (parsedDate) allocation.allocationDate = parsedDate;
 
     await allocation.save();
 
@@ -333,6 +510,8 @@ export const updateAllocation = async (req, res) => {
     });
   }
 };
+
+
 export const archiveAllocation = async (req, res) => {
   try {
     const { allocationId } = req.params;
@@ -359,12 +538,22 @@ export const archiveAllocation = async (req, res) => {
     allocation.status = 'archived';
     await allocation.save();
 
-    // Reduce the program's active allocated amount
-    program.allocatedAmount = Math.max(
-      0,
-      program.allocatedAmount - allocation.allocatedAmount
-    );
+    const activeTotal = await DonationAllocation.aggregate([
+      {
+        $match: {
+          program: program._id,
+          status: 'active'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$allocatedAmount' }
+        }
+      }
+    ]);
 
+    program.allocatedAmount = activeTotal[0]?.total || 0;
     await program.save();
 
     return res.status(200).json({
@@ -383,6 +572,8 @@ export const archiveAllocation = async (req, res) => {
     });
   }
 };
+
+
 export const restoreAllocation = async (req, res) => {
   try {
     const { allocationId } = req.params;
@@ -402,18 +593,18 @@ export const restoreAllocation = async (req, res) => {
     const program = await Program.findById(allocation.program);
 
     if (!donation || !program || program.status === 'archived') {
-  return res.status(400).json({
-    message: 'Related donation or program is unavailable'
-  });
-}
+      return res.status(400).json({
+        message: 'Related donation or program is unavailable'
+      });
+    }
 
-if (donation.status !== 'active') {
-  return res.status(400).json({
-    message: 'Cannot restore allocation because donation is archived'
-  });
-}
+    if (donation.status !== 'active') {
+      return res.status(400).json({
+        message: 'Cannot restore allocation because donation is inactive'
+      });
+    }
 
-    const activeAllocations = await DonationAllocation.aggregate([
+    const donationAllocations = await DonationAllocation.aggregate([
       {
         $match: {
           donation: donation._id,
@@ -423,12 +614,12 @@ if (donation.status !== 'active') {
       {
         $group: {
           _id: null,
-          totalAllocated: { $sum: '$allocatedAmount' }
+          total: { $sum: '$allocatedAmount' }
         }
       }
     ]);
 
-    const donationTotal = activeAllocations[0]?.totalAllocated || 0;
+    const donationTotal = donationAllocations[0]?.total || 0;
 
     if (donationTotal + allocation.allocatedAmount > donation.amount) {
       return res.status(400).json({
@@ -437,20 +628,34 @@ if (donation.status !== 'active') {
       });
     }
 
-    if (
-      program.allocatedAmount + allocation.allocatedAmount >
-      program.budget
-    ) {
+    const programAllocations = await DonationAllocation.aggregate([
+      {
+        $match: {
+          program: program._id,
+          status: 'active'
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$allocatedAmount' }
+        }
+      }
+    ]);
+
+    const programTotal = programAllocations[0]?.total || 0;
+
+    if (programTotal + allocation.allocatedAmount > program.budget) {
       return res.status(400).json({
         message: 'Cannot restore: program budget is insufficient',
-        remainingBudget: program.budget - program.allocatedAmount
+        remainingBudget: program.budget - programTotal
       });
     }
 
     allocation.status = 'active';
     await allocation.save();
 
-    program.allocatedAmount += allocation.allocatedAmount;
+    program.allocatedAmount = programTotal + allocation.allocatedAmount;
     await program.save();
 
     return res.status(200).json({
