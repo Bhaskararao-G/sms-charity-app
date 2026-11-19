@@ -1,12 +1,24 @@
 import ProgramDocument from '../models/ProgramDocument.js';
 import Program from '../models/Program.js';
 import ProgramActivity from '../models/ProgramActivity.js';
+import mongoose from 'mongoose';
+import { unlink } from 'node:fs/promises';
+const removeUploadedFile = async (filePath) => {
+  if (!filePath) return;
+
+  try {
+    await unlink(filePath);
+  } catch (error) {
+    console.error('Uploaded file cleanup error:', error.message);
+  }
+};
 
 export const uploadProgramDocument = async (req, res) => {
   try {
     const { programId, activityId, title, description } = req.body;
 
-    if (!programId || !title) {
+    if (!programId || !title?.trim()) {
+      await removeUploadedFile(req.file?.path);
       return res.status(400).json({
         message: 'Program ID and title are required'
       });
@@ -21,6 +33,7 @@ export const uploadProgramDocument = async (req, res) => {
     const program = await Program.findOne({ programId });
 
     if (!program || program.status === 'archived') {
+      await removeUploadedFile(req.file.path);
       return res.status(404).json({
         message: 'Program not found or archived'
       });
@@ -29,12 +42,20 @@ export const uploadProgramDocument = async (req, res) => {
     let activity = null;
 
     if (activityId) {
+      if (!mongoose.isValidObjectId(activityId)) {
+        await removeUploadedFile(req.file.path);
+        return res.status(400).json({
+          message: 'Invalid activity ID'
+        });
+      }
+
       activity = await ProgramActivity.findOne({
         _id: activityId,
         program: program._id
       });
 
       if (!activity) {
+        await removeUploadedFile(req.file.path);
         return res.status(400).json({
           message: 'Activity does not belong to this program'
         });
@@ -42,7 +63,6 @@ export const uploadProgramDocument = async (req, res) => {
     }
 
     const mimeType = req.file.mimetype;
-
     let fileType = 'document';
 
     if (mimeType.startsWith('image/')) {
@@ -53,9 +73,9 @@ export const uploadProgramDocument = async (req, res) => {
 
     const document = await ProgramDocument.create({
       program: program._id,
-      activity: activity ? activity._id : null,
-      title,
-      description,
+      activity: activity?._id || null,
+      title: title.trim(),
+      description: description?.trim() || '',
       fileName: req.file.originalname,
       fileUrl: `/uploads/program-documents/${req.file.filename}`,
       fileType,
@@ -64,9 +84,7 @@ export const uploadProgramDocument = async (req, res) => {
       uploadedBy: req.user._id
     });
 
-    const populatedDocument = await ProgramDocument.findById(
-      document._id
-    )
+    const populatedDocument = await ProgramDocument.findById(document._id)
       .populate('program', 'programId programName')
       .populate('activity', 'activityName')
       .populate('uploadedBy', 'fullName email');
@@ -75,8 +93,8 @@ export const uploadProgramDocument = async (req, res) => {
       message: 'Program document uploaded successfully',
       document: populatedDocument
     });
-
   } catch (error) {
+    await removeUploadedFile(req.file?.path);
     console.error('Upload document error:', error);
 
     return res.status(500).json({
@@ -122,41 +140,6 @@ export const getProgramDocuments = async (req, res) => {
     });
   }
 };
-export const archiveProgramDocument = async (req, res) => {
-  try {
-    const { documentId } = req.params;
-
-    const document = await ProgramDocument.findById(documentId);
-
-    if (!document) {
-      return res.status(404).json({
-        message: 'Program document not found'
-      });
-    }
-
-    if (document.status === 'archived') {
-      return res.status(400).json({
-        message: 'Document is already archived'
-      });
-    }
-
-    document.status = 'archived';
-    await document.save();
-
-    return res.status(200).json({
-      message: 'Program document archived successfully',
-      document
-    });
-
-  } catch (error) {
-    console.error('Archive document error:', error);
-
-    return res.status(500).json({
-      message: 'Failed to archive program document',
-      error: error.message
-    });
-  }
-};
 export const getProgramDocumentById = async (req, res) => {
   try {
     const { documentId } = req.params;
@@ -181,10 +164,16 @@ export const getProgramDocumentById = async (req, res) => {
     });
   }
 };
+
+
 export const updateProgramDocument = async (req, res) => {
   try {
     const { documentId } = req.params;
     const { title, description, activityId } = req.body;
+
+    if (!mongoose.isValidObjectId(documentId)) {
+      return res.status(400).json({ message: 'Invalid document ID' });
+    }
 
     const document = await ProgramDocument.findById(documentId);
 
@@ -200,13 +189,29 @@ export const updateProgramDocument = async (req, res) => {
       });
     }
 
-    if (title !== undefined) document.title = title;
-    if (description !== undefined) document.description = description;
+    if (title !== undefined) {
+      if (typeof title !== 'string' || !title.trim()) {
+        return res.status(400).json({
+          message: 'Title cannot be empty'
+        });
+      }
+      document.title = title.trim();
+    }
+
+    if (description !== undefined) {
+      document.description = description.trim();
+    }
 
     if (activityId !== undefined) {
       if (activityId === null || activityId === '') {
         document.activity = null;
       } else {
+        if (!mongoose.isValidObjectId(activityId)) {
+          return res.status(400).json({
+            message: 'Invalid activity ID'
+          });
+        }
+
         const activity = await ProgramActivity.findOne({
           _id: activityId,
           program: document.program
@@ -233,17 +238,66 @@ export const updateProgramDocument = async (req, res) => {
       message: 'Program document updated successfully',
       document: updatedDocument
     });
-
   } catch (error) {
+    console.error('Update document error:', error);
     return res.status(500).json({
       message: 'Failed to update program document',
       error: error.message
     });
   }
 };
+
+
+export const archiveProgramDocument = async (req, res) => {
+  try {
+    const { documentId } = req.params;
+
+    if (!mongoose.isValidObjectId(documentId)) {
+      return res.status(400).json({ message: 'Invalid document ID' });
+    }
+
+    const document = await ProgramDocument.findById(documentId);
+
+    if (!document) {
+      return res.status(404).json({
+        message: 'Program document not found'
+      });
+    }
+
+    if (document.status === 'archived') {
+      return res.status(400).json({
+        message: 'Document is already archived'
+      });
+    }
+
+    document.status = 'archived';
+    await document.save();
+
+    const updatedDocument = await ProgramDocument.findById(document._id)
+      .populate('program', 'programId programName')
+      .populate('activity', 'activityName')
+      .populate('uploadedBy', 'fullName email');
+
+    return res.status(200).json({
+      message: 'Program document archived successfully',
+      document: updatedDocument
+    });
+  } catch (error) {
+    console.error('Archive document error:', error);
+    return res.status(500).json({
+      message: 'Failed to archive program document',
+      error: error.message
+    });
+  }
+};
+
 export const restoreProgramDocument = async (req, res) => {
   try {
     const { documentId } = req.params;
+
+    if (!mongoose.isValidObjectId(documentId)) {
+      return res.status(400).json({ message: 'Invalid document ID' });
+    }
 
     const document = await ProgramDocument.findById(documentId);
 
@@ -262,12 +316,17 @@ export const restoreProgramDocument = async (req, res) => {
     document.status = 'active';
     await document.save();
 
+    const updatedDocument = await ProgramDocument.findById(document._id)
+      .populate('program', 'programId programName')
+      .populate('activity', 'activityName')
+      .populate('uploadedBy', 'fullName email');
+
     return res.status(200).json({
       message: 'Program document restored successfully',
-      document
+      document: updatedDocument
     });
-
   } catch (error) {
+    console.error('Restore document error:', error);
     return res.status(500).json({
       message: 'Failed to restore program document',
       error: error.message

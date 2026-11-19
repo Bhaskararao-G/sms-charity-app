@@ -1,65 +1,66 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const donationAllocationSchema = new mongoose.Schema(
   {
     donation: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Donation',
-      required: true
+      ref: "Donation",
+      required: true,
     },
 
     program: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Program',
-      required: true
+      ref: "Program",
+      required: true,
     },
     allocationId: {
-  type: String,
-  unique: true,
-  required: true
-},
+      type: String,
+      unique: true,
+      required: true,
+      trim: true,
+    },
 
     allocatedAmount: {
       type: Number,
       required: true,
-      min: 1
+      min: 1,
     },
 
     allocationDate: {
       type: Date,
-      default: Date.now
+      default: Date.now,
     },
 
     purpose: {
       type: String,
       trim: true,
-      default: ''
+      default: "",
     },
 
     notes: {
       type: String,
       trim: true,
-      default: ''
+      default: "",
     },
 
     status: {
       type: String,
-      enum: ['active', 'archived'],
-      default: 'active'
+      enum: ["active", "archived"],
+      default: "active",
     },
 
     allocatedBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    }
+      ref: "User",
+      required: true,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const DonationAllocation = mongoose.model(
-  'DonationAllocation',
-  donationAllocationSchema
+  "DonationAllocation",
+  donationAllocationSchema,
 );
 
 export default DonationAllocation;

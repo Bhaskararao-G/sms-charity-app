@@ -11,7 +11,7 @@ const programBeneficiarySchema = new mongoose.Schema(
     beneficiaryId: {
       type: String,
       unique: true,
-      required: true
+      required: true,trim: true
     },
 
     fullName: {

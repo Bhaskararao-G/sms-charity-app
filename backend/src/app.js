@@ -11,18 +11,16 @@ import programActivityRoutes from "./routes/programActivityRoutes.js";
 import programDocumentRoutes from "./routes/programDocumentRoutes.js";
 import programBeneficiaryRoutes from "./routes/programBeneficiaryRoutes.js";
 import donationAllocationRoutes from "./routes/donationAllocationRoutes.js";
-import dashboardRoutes from './routes/dashboardRoutes.js';
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import multer from "multer";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const app = express();
-app.use(
-  "/uploads",
-  express.static(path.join(__dirname, "uploads"))
-);
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.disable("x-powered-by");
 
@@ -59,9 +57,8 @@ app.use("/api/program-activities", programActivityRoutes);
 app.use("/api/program-documents", programDocumentRoutes);
 app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
 app.use("/api/donation-allocations", donationAllocationRoutes);
-app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
-app.use('/api/donation-allocations', donationAllocationRoutes);
-app.use('/api/dashboard', dashboardRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
 // API 404 handler
 app.use("/api", (_req, res) =>
   res.status(404).json({
@@ -77,12 +74,40 @@ app.use((_req, res) =>
 );
 
 // Error handler
+
 app.use((error, _req, res, _next) => {
-  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  console.error('API Error:', error.message);
 
-  if (status === 500) console.error(error);
+  // Multer file upload errors
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({
+        message: 'File size exceeds the 50 MB limit'
+      });
+    }
 
-  res.status(status).json({
-    error: status === 500 ? "Internal server error" : "Invalid request",
+    return res.status(400).json({
+      message: error.message
+    });
+  }
+
+  // Unsupported file type
+  if (error.message === 'Unsupported file type or extension') {
+    return res.status(400).json({
+      message: error.message
+    });
+  }
+
+  const status =
+    error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
+
+  return res.status(status).json({
+    message:
+      status === 500
+        ? 'Internal server error'
+        : 'Invalid request'
   });
 });
+

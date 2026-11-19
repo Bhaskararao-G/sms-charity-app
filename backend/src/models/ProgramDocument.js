@@ -28,7 +28,7 @@ const programDocumentSchema = new mongoose.Schema(
 
     fileName: {
       type: String,
-      required: true
+      required: true,trim: true
     },
 
     fileUrl: {
