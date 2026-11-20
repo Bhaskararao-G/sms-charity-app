@@ -54,9 +54,13 @@ export const getPublicPrograms = async (req, res) => {
 
 export const getPublicGallery = async (req, res) => {
   try {
-    const gallery = await ProgramDocument.find({
+    const result = await ProgramDocument.find({
       fileUrl: { $exists: true, $ne: "" },
-    }).sort({ createdAt: -1 });
+    }).select("fileUrl").sort({ createdAt: -1 });
+
+    const gallery = result.map((item) => {
+      return item.fileUrl;
+    });
 
     return res.status(200).json({
       success: true,
