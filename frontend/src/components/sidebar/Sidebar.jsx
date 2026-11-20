@@ -6,7 +6,7 @@ const menuItems = [
   { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
   { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
   { name: "Donations", icon: <FaBox />, path: "/dashboard/donations" },
-  { name: "Programs", icon: <FaShoppingCart /> },
+ { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
   { name: "Reports", icon: <FaChartBar /> },
   { name: "Settings", icon: <FaCog /> },
 ];
