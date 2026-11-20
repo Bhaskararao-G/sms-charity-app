@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { BASE_URL } from "./api";
 
@@ -21,7 +20,6 @@ export const getMembers = async (params = {}) => {
 
 export const createMember = async (memberData) => {
   const response = await axios.post(API_URL, memberData, getAuthConfig());
-
   return response.data;
 };
 export const updateMember = async (id, memberData) => {

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const programDocumentSchema = new mongoose.Schema(
-  {
+{
     program: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Program',
@@ -35,6 +35,7 @@ const programDocumentSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    
 
     fileType: {
       type: String,

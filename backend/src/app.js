@@ -15,6 +15,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import multer from "multer";
+import publicRoutes from "./routes/publicRoutes.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,8 +58,13 @@ app.use("/api/program-activities", programActivityRoutes);
 app.use("/api/program-documents", programDocumentRoutes);
 app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
 app.use("/api/donation-allocations", donationAllocationRoutes);
+app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
+app.use('/api/donation-allocations', donationAllocationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
-app.use("/api/dashboard", dashboardRoutes);
+// Public routes
+app.use("/api/public",publicRoutes)
+
 // API 404 handler
 app.use("/api", (_req, res) =>
   res.status(404).json({

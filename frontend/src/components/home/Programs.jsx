@@ -1,6 +1,14 @@
 import Card from "react-bootstrap/Card";
+import React, { useEffect, useState } from "react";
+import publicService from "../../services/publicServices";
+
 export default function Programs() {
-  const programs = [
+  const [programs, setPrograms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Default programs (fallback)
+  const defaultPrograms = [
     {
       title: "Food Distribution",
       image: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092",
@@ -39,23 +47,97 @@ export default function Programs() {
     },
   ];
 
+  // GET ALL PUBLIC PROGRAMS
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchPrograms = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await publicService.getPrograms();
+
+        // Handle Axios response or direct API response
+        const result = response?.data ?? response;
+
+        // Extract programs array
+        const programsData = Array.isArray(result?.data)
+          ? result.data
+          : Array.isArray(result?.programs)
+            ? result.programs
+            : Array.isArray(result)
+              ? result
+              : [];
+
+        if (result?.success === false) {
+          throw new Error(result.message || "Failed to fetch programs");
+        }
+
+        if (isMounted) {
+          setPrograms(programsData.length > 0 ? programsData : defaultPrograms);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setPrograms(defaultPrograms);
+
+          setError(
+            err.response?.data?.message ||
+              err.message ||
+              "Unable to load programs.",
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchPrograms();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
-    <section id="programs" className="home-section home-section--tinted" aria-labelledby="programs-title">
+    <section
+      id="programs"
+      className="home-section home-section--tinted"
+      aria-labelledby="programs-title"
+    >
       <div className="home-wrap">
         <h2 id="programs-title">Our Programs</h2>
-        <div className="home-program-grid">
-          {programs.map((program) => (
-            <Card as="article" key={program.title} className="home-program-card">
-              <img
-                src={`${program.image}?auto=format&fit=crop&w=720&q=80`}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <h3>{program.title}</h3>
-            </Card>
-          ))}
-        </div>
+
+        {/* Loading */}
+        {loading && <p className="text-center">Loading programs...</p>}
+
+        {/* Error */}
+        {error && <p className="text-center text-danger">{error}</p>}
+
+        {/* Programs */}
+        {!loading && (
+          <div className="home-program-grid">
+            {programs.map((program, index) => (
+              <article
+                key={program._id || program.id || index}
+                className="home-program-card"
+              >
+                <img
+                  src={program.image || program.imageUrl || program.photo}
+                  alt={
+                    program.title || program.programName || "Charity program"
+                  }
+                  loading="lazy"
+                  decoding="async"
+                />
+
+                <h3>{program.title || program.programName}</h3>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
