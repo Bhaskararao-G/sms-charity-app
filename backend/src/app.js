@@ -66,7 +66,6 @@ app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
 app.use('/api/donation-allocations', donationAllocationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
-
 // Public routes
 app.use("/api/public",publicRoutes)
 

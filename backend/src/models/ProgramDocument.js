@@ -19,10 +19,6 @@ const programDocumentSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-      image: {
-      type: String,
-      default: "",
-    },
 
     description: {
       type: String,

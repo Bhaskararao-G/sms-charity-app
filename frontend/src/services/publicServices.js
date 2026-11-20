@@ -1,7 +1,7 @@
-
 import axios from "axios";
+import { BASE_URL } from "./api";
 
-const API_URL = "http://localhost:5000/api/public";
+const API_URL = `${BASE_URL}/api/public`;
 
 const publicService = {
   getImpact: async () => {

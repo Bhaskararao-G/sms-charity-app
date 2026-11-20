@@ -12,4 +12,5 @@ const router = express.Router();
 router.get("/impact", getPublicImpact);
 router.get("/programs", getPublicPrograms);
 router.get("/gallery", getPublicGallery);
+
 export default router;
