@@ -1,0 +1,305 @@
+
+@import "tailwindcss";
+
+/* ========================================
+   PROGRAMS PAGE
+======================================== */
+
+.programs-page {
+  @apply space-y-6;
+}
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+.programs-header {
+  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-center;
+}
+
+.programs-title {
+  @apply text-2xl font-bold tracking-tight text-gray-900;
+}
+
+.programs-subtitle {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+/* ========================================
+   STATISTICS CARDS
+======================================== */
+
+.programs-stats {
+  @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4;
+}
+
+.program-stat-card {
+  @apply flex flex-row items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm;
+}
+
+.stat-icon {
+  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl;
+}
+
+.total-icon {
+  @apply bg-blue-50 text-blue-600;
+}
+
+.budget-icon {
+  @apply bg-purple-50 text-purple-600;
+}
+
+.allocated-icon {
+  @apply bg-orange-50 text-orange-600;
+}
+
+.remaining-icon {
+  @apply bg-emerald-50 text-emerald-600;
+}
+
+.stat-number {
+  @apply text-xl font-bold tracking-tight text-gray-900;
+}
+
+.stat-label {
+  @apply mt-1 text-sm font-medium text-gray-500;
+}
+
+/* ========================================
+   PROGRAMS CARD
+======================================== */
+
+.programs-card {
+  @apply overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm;
+}
+
+/* ========================================
+   TOOLBAR
+======================================== */
+
+.program-toolbar {
+  @apply flex flex-col gap-4 border-b border-gray-100 p-4 xl:flex-row xl:items-center xl:justify-between;
+}
+
+.program-section-title {
+  @apply whitespace-nowrap text-lg font-bold text-gray-800;
+}
+
+.program-toolbar-actions {
+  @apply flex w-full flex-wrap items-center gap-2.5;
+}
+
+.program-search {
+  @apply relative min-w-[180px] flex-1;
+}
+
+.program-search-icon {
+  @apply absolute left-3 top-1/2 -translate-y-1/2 text-gray-400;
+}
+
+.program-search-input {
+  @apply w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-50;
+}
+
+.program-filter {
+  @apply min-w-[130px] flex-1 cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+  padding-inline-end: 2.25rem;
+}
+
+/* ========================================
+   PROGRAMS TABLE
+======================================== */
+
+.programs-table {
+  @apply w-full min-w-[950px] text-left;
+  table-layout: fixed;
+}
+
+.programs-table th,
+.programs-table td {
+  @apply px-3;
+}
+
+.programs-table td {
+  @apply py-3 text-xs text-gray-600;
+  overflow-wrap: anywhere;
+}
+
+.programs-table tbody tr {
+  @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
+}
+
+/* Program ID */
+
+.program-id {
+  @apply whitespace-nowrap text-xs font-semibold text-blue-600;
+}
+
+/* Program Name */
+
+.program-name-cell {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+.program-avatar {
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-4 ring-blue-50;
+}
+
+.program-full-name {
+  @apply font-semibold text-gray-800;
+}
+
+/* Column widths */
+
+.programs-table th:nth-child(1),
+.programs-table td:nth-child(1) {
+  width: 115px;
+}
+
+.programs-table th:nth-child(2),
+.programs-table td:nth-child(2) {
+  width: 190px;
+}
+
+.programs-table th:nth-child(3),
+.programs-table td:nth-child(3) {
+  width: 140px;
+}
+
+.programs-table th:nth-child(4),
+.programs-table td:nth-child(4),
+.programs-table th:nth-child(5),
+.programs-table td:nth-child(5) {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.programs-table th:nth-child(6),
+.programs-table td:nth-child(6) {
+  width: 125px;
+  white-space: nowrap;
+}
+
+.programs-table th:nth-child(7),
+.programs-table td:nth-child(7) {
+  width: 110px;
+}
+
+.programs-table th:nth-child(8),
+.programs-table td:nth-child(8) {
+  width: 125px;
+}
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.program-status-badge {
+  @apply inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold capitalize;
+}
+
+.status-planned {
+  @apply bg-blue-50 text-blue-700;
+}
+
+.status-active {
+  @apply bg-emerald-50 text-emerald-700;
+}
+
+.status-completed {
+  @apply bg-purple-50 text-purple-700;
+}
+
+.status-archived {
+  @apply bg-red-50 text-red-600;
+}
+
+/* ========================================
+   ACTION BUTTONS
+======================================== */
+
+.action-buttons {
+  @apply flex items-center justify-center gap-2;
+}
+
+.view-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition-all duration-200 hover:bg-gray-700 hover:text-white;
+}
+
+.edit-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
+}
+
+.archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-600 transition-all duration-200 hover:bg-orange-600 hover:text-white;
+}
+
+.retrieve-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-600 transition-all duration-200 hover:bg-green-600 hover:text-white;
+}
+
+/* ========================================
+   FORM FIELDS
+======================================== */
+
+.modal-field {
+  @apply mb-4 min-w-0;
+}
+
+.modal-label {
+  @apply mb-2 block text-sm font-semibold text-gray-700;
+}
+
+.required-star {
+  @apply ml-1 text-red-500;
+}
+
+.program-form-row {
+  @apply grid grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+/* ========================================
+   EMPTY TABLE
+======================================== */
+
+.programs-empty {
+  @apply py-10 text-center text-sm font-medium text-gray-400;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 640px) {
+  .programs-page {
+    @apply space-y-5;
+  }
+
+  .programs-header {
+    @apply items-stretch;
+  }
+
+  .programs-title {
+    @apply text-xl;
+  }
+
+  .program-stat-card {
+    @apply p-4;
+  }
+
+  .program-toolbar {
+    @apply p-4;
+  }
+
+  .program-toolbar-actions {
+    @apply grid grid-cols-2 gap-2.5;
+  }
+
+  .program-search {
+    @apply col-span-2 w-full;
+  }
+
+  .program-filter {
+    @apply w-full min-w-0;
+  }
+}
