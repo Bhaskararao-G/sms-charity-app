@@ -1,14 +1,15 @@
 
 import Counter from '../models/Counter.js';
 
-export const generateProgramId = async () => {
+export const generateProgramId = async (session) => {
   const counter = await Counter.findOneAndUpdate(
     { name: 'PROGRAM' },
     { $inc: { sequence: 1 } },
     {
       returnDocument: 'after',
       upsert: true,
-      setDefaultsOnInsert: true
+      setDefaultsOnInsert: true,
+      session
     }
   );
 

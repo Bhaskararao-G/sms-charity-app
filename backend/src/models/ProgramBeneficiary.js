@@ -61,6 +61,31 @@ const programBeneficiarySchema = new mongoose.Schema(
       trim: true
     },
 
+    verification: {
+      type: new mongoose.Schema({
+        outcome: { type: String, enum: ['approved', 'rejected'], required: true },
+        approvedAmount: { type: Number, required: true, min: 0 },
+        coordinator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        notes: String,
+        recordedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        recordedAt: { type: Date, required: true }
+      }, { _id: false }),
+      default: undefined
+    },
+
+    handover: {
+      type: new mongoose.Schema({
+        amount: { type: Number, required: true, min: 0.01 },
+        coordinator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        handedOverAt: { type: Date, required: true },
+        method: { type: String, enum: ['cash', 'upi', 'bank_transfer', 'cheque'], required: true },
+        reference: String,
+        recordedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        recordedAt: { type: Date, required: true }
+      }, { _id: false }),
+      default: undefined
+    },
+
     status: {
       type: String,
       enum: ['active', 'inactive','archived'],

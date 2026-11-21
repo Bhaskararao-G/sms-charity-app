@@ -1,99 +1,7 @@
 import Program from "../models/Program.js";
-import { generateProgramId } from "../utils/generateProgramId.js";
+import ProgramBeneficiary from "../models/ProgramBeneficiary.js";
 import ProgramCoordinator from "../models/ProgramCoordinator.js";
 import mongoose from "mongoose";
-export const createProgram = async (req, res) => {
-  try {
-    const {
-      programName,
-      description,
-      objectives,
-      startDate,
-      endDate,
-      location,
-      budget,
-    } = req.body;
-
-    // Validate required fields
-    if (
-      !programName ||
-      !description ||
-      !startDate ||
-      !endDate ||
-      !location ||
-      budget === undefined ||
-      budget === null ||
-      budget === ""
-    ) {
-      return res.status(400).json({
-        message: "Please provide all required program details",
-      });
-    }
-
-    // Validate budget
-    if (!Number.isFinite(Number(budget)) || Number(budget) < 0) {
-      return res.status(400).json({
-        message: "Budget must be a valid non-negative number",
-      });
-    }
-
-    // Validate dates
-    const programStartDate = new Date(startDate);
-    const programEndDate = new Date(endDate);
-
-    if (
-      Number.isNaN(programStartDate.getTime()) ||
-      Number.isNaN(programEndDate.getTime())
-    ) {
-      return res.status(400).json({
-        message: "Please provide valid program dates",
-      });
-    }
-
-    if (programEndDate < programStartDate) {
-      return res.status(400).json({
-        message: "End date cannot be before start date",
-      });
-    }
-
-    // Validate objectives
-    if (objectives !== undefined && !Array.isArray(objectives)) {
-      return res.status(400).json({
-        message: "Objectives must be an array",
-      });
-    }
-    const programId = await generateProgramId();
-    const program = await Program.create({
-      programId,
-      programName,
-      description,
-      objectives,
-      startDate: programStartDate,
-      endDate: programEndDate,
-      location,
-      budget: Number(budget),
-      createdBy: req.user._id,
-    });
-
-    return res.status(201).json({
-      message: "Program created successfully",
-      program,
-    });
-  } catch (error) {
-    console.error("Create Program Error:", error);
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        message: error.message,
-      });
-    }
-
-    return res.status(500).json({
-      message: "Server error while creating program",
-    });
-  }
-};
-
 export const getPrograms = async (req, res) => {
   try {
     const {
@@ -357,10 +265,31 @@ export const getPrograms = async (req, res) => {
       Program.aggregate([
         { $match: filter },
         {
+          $lookup: {
+            from: ProgramBeneficiary.collection.name,
+            localField: "_id",
+            foreignField: "program",
+            pipeline: [
+              { $match: { "handover.amount": { $exists: true } } },
+              { $group: { _id: null, amount: { $sum: "$handover.amount" } } },
+            ],
+            as: "handovers",
+          },
+        },
+        {
           $group: {
             _id: null,
             totalBudget: { $sum: "$budget" },
             totalAllocatedAmount: { $sum: "$allocatedAmount" },
+            usedBudget: {
+              $sum: {
+                $cond: [
+                  { $ifNull: ["$workflowState", false] },
+                  { $ifNull: [{ $first: "$handovers.amount" }, 0] },
+                  "$allocatedAmount",
+                ],
+              },
+            },
           },
         },
       ]),
@@ -369,13 +298,13 @@ export const getPrograms = async (req, res) => {
     const totals = summaryResult[0] || {
       totalBudget: 0,
       totalAllocatedAmount: 0,
+      usedBudget: 0,
     };
 
     const summary = {
       totalBudget: totals.totalBudget,
       totalAllocatedAmount: totals.totalAllocatedAmount,
-      remainingBudget:
-        totals.totalBudget - totals.totalAllocatedAmount,
+      remainingBudget: Number((totals.totalBudget - totals.usedBudget).toFixed(2)),
     };
 
     return res.status(200).json({
@@ -438,6 +367,10 @@ export const updateProgram = async (req, res) => {
     } = req.body;
 
     const program = await Program.findOne({ programId });
+
+    if (program?.workflowState) {
+      return res.status(409).json({ message: 'Edit this program from the program workflow' });
+    }
 
     if (!program) {
       return res.status(404).json({
@@ -533,6 +466,7 @@ export const archiveProgram = async (req, res) => {
       });
     }
 
+
     if (program.status === 'archived') {
       return res.status(400).json({
         message: 'Program is already archived'
@@ -574,7 +508,8 @@ export const restoreProgram = async (req, res) => {
       });
     }
 
-    program.status = 'planned';
+    const workflowStatuses = { verified: 'active', closed: 'completed' };
+    program.status = workflowStatuses[program.workflowState] ?? 'planned';
 
     await program.save();
 

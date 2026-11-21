@@ -1,13 +1,14 @@
 import Counter from '../models/Counter.js';
 
-const generateBeneficiaryId = async () => {
+const generateBeneficiaryId = async (session) => {
   const counter = await Counter.findOneAndUpdate(
     { name: 'BENEFICIARY' },
     { $inc: { sequence: 1 } },
     {
       returnDocument: 'after',
       upsert: true,
-      setDefaultsOnInsert: true
+      setDefaultsOnInsert: true,
+      session
     }
   );
 

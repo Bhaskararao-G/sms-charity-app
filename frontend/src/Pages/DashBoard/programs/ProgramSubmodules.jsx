@@ -18,11 +18,7 @@ import {
 } from "../../../services/programCoordinatorService";
 
 import {
-  createActivity,
   getProgramActivities,
-  updateActivity,
-  archiveActivity,
-  restoreActivity,
 } from "../../../services/programActivityService";
 
 import {
@@ -44,24 +40,17 @@ import {
 } from "../../../services/programBeneficiaryService";
 
 import {
-  createAllocation,
   getProgramAllocations,
   updateAllocation,
   archiveAllocation,
   restoreAllocation,
 } from "../../../services/donationAllocationService";
-import { getDonations } from "../../../services/donationService";
 import { getMembers } from "../../../services/memberService";
+
+import { programMediaAccept } from "./programWorkflowUi";
 
 const initialForms = {
   coordinator: {
-    coordinatorId: "",
-  },
-  activity: {
-    activityName: "",
-    description: "",
-    activityDate: "",
-    location: "",
     coordinatorId: "",
   },
   document: {
@@ -75,14 +64,10 @@ const initialForms = {
     age: "",
     gender: "male",
     phone: "",
-    email: "",
     address: "",
-    education: "",
-    occupation: "",
     assistanceDetails: "",
   },
   allocation: {
-    donationId: "",
     allocatedAmount: "",
     purpose: "General",
     notes: "",
@@ -105,7 +90,6 @@ const ProgramSubmodules = ({ programId }) => {
     beneficiaries: [],
     allocations: [],
   });
-  const [donations, setDonations] = useState([]);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -119,22 +103,16 @@ const ProgramSubmodules = ({ programId }) => {
 
   const [form, setForm] = useState(initialForms);
 
-  const loadData = useCallback(async () => {
-    if (!programId) return;
-
-    setLoading(true);
-    setError("");
-
-    const results = await Promise.allSettled([
+  const requestData = useCallback(() => Promise.allSettled([
       getProgramCoordinators(programId),
       getProgramActivities(programId),
       getProgramDocuments(programId),
       getProgramBeneficiaries(programId),
       getProgramAllocations(programId),
       getMembers({ limit: 100 }),
-      getDonations({ limit: 100 }),
-    ]);
+  ]), [programId]);
 
+  const storeData = useCallback((results) => {
     const keys = [
       "coordinators",
       "activities",
@@ -172,24 +150,25 @@ const ProgramSubmodules = ({ programId }) => {
       console.error("Failed to load members:", results[5].reason);
     }
 
-    if (results[6].status === "fulfilled") {
-      setDonations(getArray(results[6].value, "donations"));
-    } else {
-      setDonations([]);
-
-      console.error("Failed to load donations:", results[6].reason);
-    }
-
     if (results.slice(0, 5).some((result) => result.status === "rejected")) {
       setError("Some program sections could not be loaded.");
     }
 
     setLoading(false);
-  }, [programId]);
+  }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let current = true;
+    requestData().then((results) => {
+      if (current) storeData(results);
+    });
+    return () => { current = false; };
+  }, [requestData, storeData]);
+
+  const refresh = async () => {
+    setLoading(true);
+    storeData(await requestData());
+  };
 
   const openCreate = (type) => {
     setModalType(type);
@@ -204,20 +183,6 @@ const ProgramSubmodules = ({ programId }) => {
     setModalType(type);
     setError("");
     setSuccess("");
-
-    if (type === "activity") {
-      setEditingId(item._id);
-      setForm((prev) => ({
-        ...prev,
-        activity: {
-          activityName: item.activityName || "",
-          description: item.description || "",
-          activityDate: item.activityDate ? item.activityDate.slice(0, 10) : "",
-          location: item.location || "",
-          coordinatorId: item.coordinator?._id || "",
-        },
-      }));
-    }
 
     if (type === "document") {
       setEditingId(item._id);
@@ -241,10 +206,7 @@ const ProgramSubmodules = ({ programId }) => {
           age: item.age || "",
           gender: item.gender || "male",
           phone: item.phone || "",
-          email: item.email || "",
           address: item.address || "",
-          education: item.education || "",
-          occupation: item.occupation || "",
           assistanceDetails: item.assistanceDetails || "",
         },
       }));
@@ -255,7 +217,6 @@ const ProgramSubmodules = ({ programId }) => {
       setForm((prev) => ({
         ...prev,
         allocation: {
-          donationId: "",
           allocatedAmount: item.allocatedAmount || "",
           purpose: item.purpose || "General",
           notes: item.notes || "",
@@ -292,20 +253,6 @@ const ProgramSubmodules = ({ programId }) => {
           programId,
           coordinatorId: form.coordinator.coordinatorId.trim(),
         });
-      }
-
-      if (modalType === "activity") {
-        const payload = {
-          ...form.activity,
-          programId,
-          coordinatorId: form.activity.coordinatorId.trim() || undefined,
-        };
-
-        if (editingId) {
-          await updateActivity(editingId, payload);
-        } else {
-          await createActivity(payload);
-        }
       }
 
       if (modalType === "document") {
@@ -348,7 +295,7 @@ const ProgramSubmodules = ({ programId }) => {
         }
       }
 
-      if (modalType === "allocation") {
+      if (modalType === "allocation" && editingId) {
         const payload = {
           allocatedAmount: Number(form.allocation.allocatedAmount),
           purpose: form.allocation.purpose,
@@ -356,20 +303,12 @@ const ProgramSubmodules = ({ programId }) => {
           allocationDate: form.allocation.allocationDate,
         };
 
-        if (editingId) {
-          await updateAllocation(editingId, payload);
-        } else {
-          await createAllocation({
-            ...payload,
-            donationId: form.allocation.donationId.trim(),
-            programId,
-          });
-        }
+        await updateAllocation(editingId, payload);
       }
 
       setShowModal(false);
       setSuccess("Details saved successfully.");
-      await loadData();
+      await refresh();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to save details.");
     } finally {
@@ -385,7 +324,7 @@ const ProgramSubmodules = ({ programId }) => {
       await apiCall();
 
       setSuccess(successMessage);
-      await loadData();
+      await refresh();
     } catch (err) {
       setError(err.response?.data?.message || "Action failed.");
     }
@@ -457,32 +396,6 @@ const ProgramSubmodules = ({ programId }) => {
           ],
         });
 
-      case "activity":
-        return (
-          <>
-            {field("activity", "activityName", "Activity Name", {
-              required: true,
-            })}
-            {field("activity", "description", "Description", {
-              textarea: true,
-            })}
-            {field("activity", "activityDate", "Activity Date", {
-              type: "date",
-              required: true,
-            })}
-            {field("activity", "location", "Location")}
-            {field("activity", "coordinatorId", "Select Coordinator", {
-              select: [
-                { value: "", label: "Choose a coordinator (optional)" },
-                ...members.map((member) => ({
-                  value: member.user._id,
-                  label: `${member.user.fullName} (${member.user.email})`,
-                })),
-              ],
-            })}
-          </>
-        );
-
       case "document":
         return (
           <>
@@ -499,6 +412,7 @@ const ProgramSubmodules = ({ programId }) => {
                 <Form.Label>Select File</Form.Label>
                 <Form.Control
                   type="file"
+                  accept={programMediaAccept}
                   required
                   onChange={(e) =>
                     handleChange(
@@ -531,14 +445,9 @@ const ProgramSubmodules = ({ programId }) => {
               ],
             })}
             {field("beneficiary", "phone", "Phone")}
-            {field("beneficiary", "email", "Email", {
-              type: "email",
-            })}
             {field("beneficiary", "address", "Address", {
               textarea: true,
             })}
-            {field("beneficiary", "education", "Education")}
-            {field("beneficiary", "occupation", "Occupation")}
             {field("beneficiary", "assistanceDetails", "Assistance Details", {
               textarea: true,
             })}
@@ -548,29 +457,6 @@ const ProgramSubmodules = ({ programId }) => {
       case "allocation":
         return (
           <>
-            {!editingId &&
-              field("allocation", "donationId", "Select Donation", {
-                required: true,
-                select: [
-                  { value: "", label: "Choose a donation" },
-                  ...donations.map((donation) => {
-                    const donorName =
-                      donation.donorType === "organization"
-                        ? donation.organization?.name || "Organization"
-                        : donation.user?.fullName || "Individual";
-
-                    return {
-                      value: donation._id,
-                      label: `${donorName} | ₹${Number(
-                        donation.amount || 0,
-                      ).toLocaleString("en-IN")} | ${
-                        donation.paymentMethod || "Payment"
-                      }`,
-                    };
-                  }),
-                ],
-              })}
-
             {field("allocation", "allocatedAmount", "Allocated Amount", {
               type: "number",
               required: true,
@@ -696,12 +582,6 @@ const ProgramSubmodules = ({ programId }) => {
           eventKey="activities"
           title={`Activities (${data.activities.length})`}
         >
-          <div className="d-flex justify-content-end my-3">
-            <Button onClick={() => openCreate("activity")}>
-              + Add Activity
-            </Button>
-          </div>
-
           <Table responsive bordered hover>
             <thead>
               <tr>
@@ -710,7 +590,6 @@ const ProgramSubmodules = ({ programId }) => {
                 <th>Location</th>
                 <th>Coordinator</th>
                 <th>Status</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -725,35 +604,12 @@ const ProgramSubmodules = ({ programId }) => {
                   <td>{item.location || "—"}</td>
                   <td>{item.coordinator?.fullName || "—"}</td>
                   <td>{badge(item.status)}</td>
-                  <td>
-                    {actionButton("Edit", () => openEdit("activity", item))}
-
-                    {item.status === "archived"
-                      ? actionButton(
-                          "Restore",
-                          () =>
-                            performAction(
-                              () => restoreActivity(item._id),
-                              "Activity restored.",
-                            ),
-                          "outline-success",
-                        )
-                      : actionButton(
-                          "Archive",
-                          () =>
-                            performAction(
-                              () => archiveActivity(item._id),
-                              "Activity archived.",
-                            ),
-                          "outline-danger",
-                        )}
-                  </td>
                 </tr>
               ))}
 
               {!data.activities.length && (
                 <tr>
-                  <td colSpan="6" className="text-center">
+                  <td colSpan="5" className="text-center">
                     No activities found.
                   </td>
                 </tr>
@@ -931,12 +787,6 @@ const ProgramSubmodules = ({ programId }) => {
           eventKey="allocations"
           title={`Allocations (${data.allocations.length})`}
         >
-          <div className="d-flex justify-content-end my-3">
-            <Button onClick={() => openCreate("allocation")}>
-              + Allocate Donation
-            </Button>
-          </div>
-
           <Table responsive bordered hover>
             <thead>
               <tr>

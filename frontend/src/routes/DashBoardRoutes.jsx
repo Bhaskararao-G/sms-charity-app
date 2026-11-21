@@ -1,10 +1,11 @@
 
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import Members from "../Pages/DashBoard/members/Members";
 import Donations from "../Pages/DashBoard/donations/Donations"
 import DashboardHome from "../Pages/DashBoard/DashboardHome";
 import Programs from "../Pages/DashBoard/programs/Programs";
 import ProgramDetails from "../Pages/DashBoard/programs/ProgramDetails";
+import ProgramSetup from "../Pages/DashBoard/programs/ProgramSetup";
 
 const DashBoardRoutes = () => {
   return (
@@ -13,6 +14,8 @@ const DashBoardRoutes = () => {
       <Route path="members" element={<Members />} />
        <Route path="donations" element={<Donations />} />
         <Route path="programs" element={<Programs />} /> 
+        <Route path="programs/new" element={<ProgramSetup />} />
+        <Route path="programs/:programId/edit" element={<ProgramSetup />} />
         <Route path="programs/:programId" element={<ProgramDetails />} />
     </Routes>
   );

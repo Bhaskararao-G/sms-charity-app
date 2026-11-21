@@ -11,7 +11,7 @@ import {
 
 import { protect } from '../middleware/authMiddleware.js';
 import { adminOnly } from '../middleware/adminMiddleware.js';
-import upload from '../middleware/uploadMiddleware.js';
+import upload, { validateProgramMedia } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
@@ -20,6 +20,7 @@ router.use(protect, adminOnly);
 router.post(
   '/upload',
   upload.single('file'),
+  validateProgramMedia,
   uploadProgramDocument
 );
 

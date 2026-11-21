@@ -6,6 +6,7 @@ import MemberDetails from "../models/MemberDetails.js";
 import Organization from "../models/Organization.js";
 import { generateReceiptNumber } from "../utils/generateReceiptNumber.js";
 import PDFDocument from "pdfkit";
+import { activeAllocationTotal } from "../utils/donationFunding.js";
 
 // Create Donation
 export const createDonation = async (req, res) => {
@@ -178,6 +179,10 @@ export const updateDonation = async (req, res) => {
         });
       }
 
+      const allocated = await activeAllocationTotal({ donation: donation._id });
+      if (Number(amount) < Number(allocated.toFixed(2))) {
+        return res.status(409).json({ message: "Donation amount cannot be less than allocated funds" });
+      }
       donation.amount = Number(amount);
     }
 
@@ -223,6 +228,9 @@ export const updateDonation = async (req, res) => {
       receipt,
     });
   } catch (error) {
+    if (error.name === "VersionError") {
+      return res.status(409).json({ message: "Donation changed while saving. Reload and try again." });
+    }
     return res.status(500).json({
       message: "Failed to update donation",
       error: error.message,
@@ -868,6 +876,9 @@ export const archiveDonation = async (req, res) => {
       });
     }
 
+    if (await activeAllocationTotal({ donation: donation._id })) {
+      return res.status(409).json({ message: "A donation with allocated funds cannot be archived" });
+    }
     donation.status = "archived";
     await donation.save();
 
@@ -876,6 +887,9 @@ export const archiveDonation = async (req, res) => {
       donation,
     });
   } catch (error) {
+    if (error.name === "VersionError") {
+      return res.status(409).json({ message: "Donation changed while saving. Reload and try again." });
+    }
     return res.status(500).json({
       message: "Failed to archive donation",
       error: error.message,

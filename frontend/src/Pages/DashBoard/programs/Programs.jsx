@@ -19,13 +19,13 @@ import { useNotifications } from "../../../components/shared/Toast/useNotificati
 
 import {
   getPrograms,
-  createProgram,
   updateProgram,
   archiveProgram,
   restoreProgram,
 } from "../../../services/programService";
 
 import "./Programs.css";
+import { formatProgramAmount as formatCurrency, workflowLabels } from "./programWorkflowUi";
 
 const emptyForm = {
   programName: "",
@@ -46,26 +46,18 @@ const requiredFields = [
   "budget",
 ];
 
+const limit = 5;
+const emptySummary = { totalBudget: 0, totalAllocatedAmount: 0, remainingBudget: 0 };
+
 const Programs = () => {
   const navigate = useNavigate();
   const notify = useNotifications();
 
-  const [programs, setPrograms] = useState([]);
-  const [summary, setSummary] = useState({
-    totalBudget: 0,
-    totalAllocatedAmount: 0,
-    remainingBudget: 0,
-  });
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit] = useState(5);
-  const [totalPrograms, setTotalPrograms] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [listRevision, setListRevision] = useState(0);
+  const [result, setResult] = useState(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -73,58 +65,27 @@ const Programs = () => {
   const [validationErrors, setValidationErrors] = useState({});
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
 
-  // =====================================
-  // FETCH PROGRAMS
-  // =====================================
-
-  const fetchPrograms = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getPrograms({
-        q: searchTerm.trim(),
-        status: statusFilter,
-        page: currentPage,
-        limit,
-        sortBy: "createdAt",
-        sortOrder: "desc",
-      });
-
-      setPrograms(response.programs || []);
-      setTotalPrograms(response.totalPrograms || 0);
-      setTotalPages(response.totalPages || 0);
-      setCurrentPage(response.currentPage || 1);
-
-      setSummary(
-        response.summary || {
-          totalBudget: 0,
-          totalAllocatedAmount: 0,
-          remainingBudget: 0,
-        },
-      );
-    } catch (err) {
-      console.error("Fetch Programs Error:", err);
-      setError(err.response?.data?.message || "Failed to fetch programs.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const query = searchTerm.trim();
+  const queryKey = JSON.stringify([query, statusFilter, currentPage, listRevision]);
   useEffect(() => {
-    fetchPrograms();
-  }, [searchTerm, statusFilter, currentPage, limit]);
+    let ignore = false;
+    getPrograms({
+      q: query, status: statusFilter, page: currentPage, limit, sortBy: "createdAt", sortOrder: "desc",
+    }).then((data) => {
+      if (!ignore) setResult({ queryKey, data, error: "" });
+    }).catch((failure) => {
+      if (!ignore) setResult({ queryKey, error: failure.response?.data?.message || "Failed to fetch programs." });
+    });
+    return () => { ignore = true; };
+  }, [query, statusFilter, currentPage, queryKey]);
+
+  const loading = result?.queryKey !== queryKey;
+  const error = loading ? "" : result.error;
+  const { programs = [], totalPrograms = 0, totalPages = 0, summary = emptySummary } = result?.data ?? {};
 
   // =====================================
   // FORMAT CURRENCY
   // =====================================
-
-  const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount || 0);
 
   // =====================================
   // FORM VALIDATION
@@ -209,17 +170,6 @@ const Programs = () => {
   };
 
   // =====================================
-  // OPEN ADD MODAL
-  // =====================================
-
-  const openAddModal = () => {
-    setEditingId(null);
-    setFormData({ ...emptyForm });
-    setValidationErrors({});
-    setIsModalOpen(true);
-  };
-
-  // =====================================
   // OPEN EDIT MODAL
   // =====================================
 
@@ -260,7 +210,7 @@ const Programs = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateForm()) return;
+    if (!editingId || !validateForm()) return;
 
     const programData = {
       programName: formData.programName.trim(),
@@ -276,17 +226,12 @@ const Programs = () => {
     };
 
     try {
-      if (editingId) {
-        await updateProgram(editingId, programData);
-        notify("Program updated successfully!", "success");
-      } else {
-        await createProgram(programData);
-        notify("Program created successfully!", "success");
-      }
+      await updateProgram(editingId, programData);
+      notify("Program updated successfully!", "success");
 
       closeModal();
       setCurrentPage(1);
-      await fetchPrograms();
+      setListRevision((revision) => revision + 1);
     } catch (err) {
       console.error("Save Program Error:", err);
       notify(
@@ -317,7 +262,7 @@ const Programs = () => {
         "success",
       );
 
-      await fetchPrograms();
+      setListRevision((revision) => revision + 1);
     } catch (err) {
       console.error("Program Status Error:", err);
       notify(
@@ -380,7 +325,7 @@ const Programs = () => {
           bg=""
           className={`program-status-badge status-${program.status}`}
         >
-          {program.status}
+          {program.status === "archived" ? "archived" : workflowLabels[program.workflowState] || program.status}
         </Badge>
       ),
     },
@@ -402,8 +347,10 @@ const Programs = () => {
             variant="plain"
             className="edit-btn"
             title="Edit program"
-            disabled={program.status === "archived"}
-            onClick={() => openEditModal(program)}
+            disabled={program.status === "archived" || program.workflowState === "closed"}
+            onClick={() => program.workflowState
+              ? navigate(`/dashboard/programs/${program.programId}/edit`)
+              : openEditModal(program)}
           >
             <FaEdit />
           </SButton>
@@ -442,7 +389,7 @@ const Programs = () => {
           </p>
         </div>
 
-        <SButton variant="primary-action" onClick={openAddModal}>
+        <SButton variant="primary-action" onClick={() => navigate("/dashboard/programs/new")}>
           <FaPlus aria-hidden="true" />
           Add New Program
         </SButton>
@@ -528,9 +475,9 @@ const Programs = () => {
               }}
             >
               <option value="">All Status</option>
-              <option value="planned">Planned</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
+              <option value="planned">Under verification or planned</option>
+              <option value="active">Verified or active</option>
+              <option value="completed">Closed or completed</option>
               <option value="archived">Archived</option>
             </Form.Select>
           </div>

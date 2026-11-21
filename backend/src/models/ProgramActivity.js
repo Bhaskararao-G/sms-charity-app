@@ -23,7 +23,12 @@ const programActivitySchema = new mongoose.Schema(
     coordinator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true
+      required() { return !this.event; }
+    },
+
+    event: {
+      type: String,
+      enum: ['under_verification', 'verified', 'funded', 'handover', 'closed']
     },
 
     activityDate: {

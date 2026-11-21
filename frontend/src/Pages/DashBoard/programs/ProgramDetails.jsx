@@ -16,6 +16,7 @@ import { getProgramById } from "../../../services/programService";
 
 import "./ProgramDetails.css";
 import ProgramSubmodules from "./ProgramSubmodules";
+import ProgramWorkflowDetails from "./ProgramWorkflowDetails";
 
 const ProgramDetails = () => {
   const { programId } = useParams();
@@ -80,6 +81,10 @@ const ProgramDetails = () => {
         </SButton>
       </div>
     );
+  }
+
+  if (program.workflowState) {
+    return <ProgramWorkflowDetails key={program.programId} programId={program.programId} />;
   }
 
   const allocated = Number(program.allocatedAmount || 0);
@@ -200,7 +205,7 @@ const ProgramDetails = () => {
           </div>
         </Card.Body>
       </Card>
-      <ProgramSubmodules programId={program.programId} />
+      <ProgramSubmodules key={program.programId} programId={program.programId} />
     </div>
     
   );

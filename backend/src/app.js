@@ -98,7 +98,7 @@ app.use((error, _req, res, _next) => {
   }
 
   // Unsupported file type
-  if (error.message === 'Unsupported file type or extension') {
+  if (error.code === 'UNSUPPORTED_PROGRAM_MEDIA') {
     return res.status(400).json({
       message: error.message
     });

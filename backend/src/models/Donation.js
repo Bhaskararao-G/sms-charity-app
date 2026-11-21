@@ -45,7 +45,7 @@ const donationSchema = new mongoose.Schema(
   default: 'active'
 }
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 const Donation = mongoose.model('Donation', donationSchema);

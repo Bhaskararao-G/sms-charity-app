@@ -10,6 +10,8 @@ import {
 
 import { protect } from '../middleware/authMiddleware.js';
 import { adminOnly } from '../middleware/adminMiddleware.js';
+import ProgramCoordinator from '../models/ProgramCoordinator.js';
+import { legacyProgramEdits } from '../middleware/legacyProgramEdits.js';
 
 const router = express.Router();
 
@@ -17,7 +19,7 @@ const router = express.Router();
 router.use(protect, adminOnly);
 
 // Assign coordinator
-router.post('/assign', assignCoordinator);
+router.post('/assign', legacyProgramEdits(), assignCoordinator);
 
 // Get individual assignment
 router.get('/details/:assignmentId', getCoordinatorAssignmentById);
@@ -26,9 +28,9 @@ router.get('/details/:assignmentId', getCoordinatorAssignmentById);
 router.get('/:programId', getProgramCoordinators);
 
 // Change coordinator in existing assignment
-router.put('/update/:assignmentId', updateCoordinatorAssignment);
+router.put('/update/:assignmentId', legacyProgramEdits(ProgramCoordinator, '_id', 'assignmentId'), updateCoordinatorAssignment);
 
 // Activate or deactivate assignment
-router.patch('/status/:assignmentId', updateCoordinatorStatus);
+router.patch('/status/:assignmentId', legacyProgramEdits(ProgramCoordinator, '_id', 'assignmentId'), updateCoordinatorStatus);
 
 export default router;

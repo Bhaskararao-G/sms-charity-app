@@ -52,6 +52,29 @@ const programSchema = new mongoose.Schema(
       min: 0
     },
 
+    workflowState: {
+      type: String,
+      enum: ['under_verification', 'verified', 'closed']
+    },
+
+    creationRequestId: { type: String, unique: true, sparse: true, select: false },
+    workflowRevision: { type: Number, default: 0, select: false },
+    verificationBudgetApplied: { type: Boolean, select: false },
+
+    pendingAllocations: [{
+      donation: { type: mongoose.Schema.Types.ObjectId, ref: 'Donation', required: true },
+      allocatedAmount: { type: Number, required: true, min: 0.01 }
+    }],
+
+    media: [{
+      fileName: { type: String, required: true },
+      title: { type: String, trim: true, maxlength: 120 },
+      description: { type: String, trim: true, maxlength: 500 },
+      storageName: { type: String, required: true, select: false },
+      mimeType: { type: String, required: true },
+      fileSize: { type: Number, required: true }
+    }],
+
     status: {
       type: String,
       enum: ['planned', 'active', 'completed', 'archived'],
@@ -64,7 +87,7 @@ const programSchema = new mongoose.Schema(
       required: true
     }
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 const Program = mongoose.model('Program', programSchema);

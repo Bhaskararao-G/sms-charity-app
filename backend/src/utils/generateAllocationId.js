@@ -1,13 +1,14 @@
 import Counter from '../models/Counter.js';
 
-const generateAllocationId = async () => {
+const generateAllocationId = async (session) => {
   const counter = await Counter.findOneAndUpdate(
     { name: 'ALLOCATION' },
     { $inc: { sequence: 1 } },
     {
       returnDocument: 'after',
       upsert: true,
-      setDefaultsOnInsert: true
+      setDefaultsOnInsert: true,
+      session
     }
   );
 

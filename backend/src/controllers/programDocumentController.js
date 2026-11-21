@@ -39,6 +39,11 @@ export const uploadProgramDocument = async (req, res) => {
       });
     }
 
+    if (program.workflowState) {
+      await removeUploadedFile(req.file.path);
+      return res.status(409).json({ message: 'Upload media from the program workflow' });
+    }
+
     let activity = null;
 
     if (activityId) {
