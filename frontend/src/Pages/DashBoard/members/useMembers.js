@@ -1,0 +1,414 @@
+import { useEffect, useState } from "react";
+import { useNotifications } from "../../../components/shared/Toast/useNotifications";
+import { getMembers, createMember, updateMember } from "../../../services/memberService";
+import { getUsers, archiveUser, activateUser } from "../../../services/userService";
+import { emptyMemberFilters } from "./memberOptions";
+
+const emptyForm = {
+  fullName: "",
+  email: "",
+  phoneNumber: "",
+  bloodGroup: "",
+  education: "",
+  occupation: "",
+  village: "",
+  city: "",
+  district: "",
+  state: "",
+  pinCode: "",
+};
+
+const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
+const pageSize = 5;
+
+export default function useMembers() {
+  const notify = useNotifications();
+  const [pendingStatusChange, setPendingStatusChange] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState(emptyMemberFilters);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
+  const [validationErrors, setValidationErrors] = useState({});
+  const [totalMembers, setTotalMembers] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [users, setUsers] = useState([]);
+  const [listRevision, setListRevision] = useState(0);
+
+  const changeSearch = (value) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+
+  const handleFilterChange = (name, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setCurrentPage(1);
+  };
+
+  const applyFilters = (nextFilters) => {
+    setFilters(nextFilters);
+    setCurrentPage(1);
+  };
+
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchMembers = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // Send search term to backend
+        const response = await getMembers({
+          q: searchTerm.trim(),
+          ...filters,
+          page: currentPage,
+          limit: pageSize,
+        });
+        if (ignore) return;
+
+        const lastPage = Math.max(1, response.totalPages);
+        if (currentPage > lastPage) {
+          setCurrentPage(lastPage);
+          return;
+        }
+
+        const formattedMembers = response.members.map((item) => ({
+          id: item._id,
+          userId: item.user?._id,
+          memberId: item.memberId,
+          fullName: item.user?.fullName || "",
+          email: item.user?.email || "",
+          role: item.user?.role || "",
+          status: item.user?.status || "",
+          phoneNumber: item.phoneNumber || "",
+          bloodGroup: item.bloodGroup || "",
+          education: item.education || "",
+          occupation: item.occupation || "",
+          village: item.address?.village || "",
+          city: item.address?.city || "",
+          district: item.address?.district || "",
+          state: item.address?.state || "",
+          pinCode: item.address?.pincode || "",
+          createdBy: item.createdBy?.fullName || "",
+          createdAt: item.createdAt,
+        }));
+
+        setMembers(formattedMembers);
+        setTotalMembers(response.totalMembers);
+        setTotalPages(response.totalPages);
+      } catch (err) {
+        if (ignore) return;
+        console.error("Fetch Members Error:", err);
+        setError(err.response?.data?.message || "Failed to fetch members.");
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    fetchMembers();
+    return () => {
+      ignore = true;
+    };
+  }, [searchTerm, filters, currentPage, listRevision]);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await getUsers();
+
+        const adminUsers = (response.users || []).filter(
+          (user) => user.role === "admin",
+        );
+
+        setUsers(adminUsers);
+      } catch (err) {
+        console.error("Fetch Users Error:", err);
+      }
+    };
+
+    fetchUsers();
+  }, []);
+
+  // =====================================
+  // FIELD VALIDATION
+  // =====================================
+
+  const validateField = (name, value) => {
+    const trimmedValue = value.trim();
+
+    switch (name) {
+      case "fullName":
+        if (!trimmedValue) {
+          return "Full name is required.";
+        }
+
+        if (trimmedValue.length < 3) {
+          return "Name must contain at least 3 characters.";
+        }
+
+        if (!/^[a-zA-Z\s.'-]+$/.test(trimmedValue)) {
+          return "Only letters and spaces are allowed.";
+        }
+
+        return "";
+
+      case "email":
+        if (!trimmedValue) {
+          return "Email address is required.";
+        }
+
+        if (
+          !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmedValue)
+        ) {
+          return "Please enter a valid email address.";
+        }
+
+        return "";
+
+      case "phoneNumber":
+        if (!trimmedValue) {
+          return "Phone number is required.";
+        }
+
+        if (!/^[6-9]\d{9}$/.test(trimmedValue)) {
+          return "Enter a valid 10-digit Indian mobile number.";
+        }
+
+        return "";
+
+      case "bloodGroup":
+        if (!trimmedValue) {
+          return "Please select a blood group.";
+        }
+
+        return "";
+
+      default:
+        return "";
+    }
+  };
+
+  // =====================================
+  // VALIDATE ALL FIELDS
+  // =====================================
+
+  const validateForm = () => {
+    const errors = {};
+
+    requiredFields.forEach((field) => {
+      const error = validateField(field, formData[field]);
+
+      if (error) {
+        errors[field] = error;
+      }
+    });
+
+    // Duplicate email validation
+    const duplicateEmail = members.some(
+      (member) =>
+        member.email.toLowerCase() === formData.email.trim().toLowerCase() &&
+        member.id !== editingId,
+    );
+
+    if (!errors.email && duplicateEmail) {
+      errors.email = "This email address is already registered.";
+    }
+
+    setValidationErrors(errors);
+
+    return Object.keys(errors).length === 0;
+  };
+
+  // =====================================
+  // INPUT CHANGE
+  // =====================================
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Clear or update field error while typing
+    if (requiredFields.includes(name)) {
+      const error = validateField(name, value);
+
+      setValidationErrors((prev) => ({
+        ...prev,
+        [name]: error,
+      }));
+    }
+  };
+
+  // =====================================
+  // BLUR VALIDATION
+  // =====================================
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+
+    if (requiredFields.includes(name)) {
+      setValidationErrors((prev) => ({
+        ...prev,
+        [name]: validateField(name, value),
+      }));
+    }
+  };
+
+  // =====================================
+  // OPEN ADD MODAL
+  // =====================================
+
+  const openAddModal = () => {
+    setEditingId(null);
+    setFormData({ ...emptyForm });
+    setValidationErrors({});
+    setIsModalOpen(true);
+  };
+
+  // =====================================
+  // OPEN EDIT MODAL
+  // =====================================
+
+  const openEditModal = (member) => {
+    setEditingId(member.id);
+
+    setFormData({
+      ...emptyForm,
+      ...member,
+    });
+
+    setValidationErrors({});
+    setIsModalOpen(true);
+  };
+
+  // =====================================
+  // CLOSE MODAL
+  // =====================================
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingId(null);
+    setFormData({ ...emptyForm });
+    setValidationErrors({});
+  };
+
+  // =====================================
+  // SUBMIT FORM
+  // =====================================
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (saving || !validateForm()) {
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const memberData = {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phoneNumber: formData.phoneNumber.trim(),
+        bloodGroup: formData.bloodGroup,
+        education: formData.education,
+        occupation: formData.occupation,
+        address: {
+          village: formData.village || "",
+          city: formData.city || "",
+          district: formData.district || "",
+          state: formData.state || "",
+          pincode: formData.pinCode || "",
+        },
+      };
+
+      if (editingId !== null) {
+        await updateMember(editingId, memberData);
+        notify("Member updated successfully!", "success");
+      } else {
+        await createMember(memberData);
+        notify("Member created successfully!", "success");
+      }
+
+      closeModal();
+      changeSearch("");
+      setFilters(emptyMemberFilters);
+      setListRevision((revision) => revision + 1);
+    } catch (err) {
+      console.error("Save Member Error:", err);
+      notify(err.response?.data?.message || "Failed to save member.", "danger");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // =====================================
+  // ARCHIVE / RESTORE MEMBER
+  // =====================================
+  const handleArchiveToggle = async (member) => {
+    const isArchived = member.status === "archived";
+
+    try {
+      if (isArchived) {
+        await activateUser(member.userId);
+      } else {
+        await archiveUser(member.userId);
+      }
+
+      setListRevision((revision) => revision + 1);
+
+      notify(
+        isArchived
+          ? "Member retrieved successfully"
+          : "Member archived successfully",
+        "success",
+      );
+    } catch (error) {
+      console.error("Archive/Retrieve Error:", error);
+
+      notify(error.response?.data?.message || "Failed to update member status", "danger");
+    }
+  };
+
+  return {
+    members,
+    loading,
+    error,
+    searchTerm,
+    changeSearch,
+    filters,
+    handleFilterChange,
+    applyFilters,
+    users,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    totalMembers,
+    isModalOpen,
+    saving,
+    editingId,
+    formData,
+    validationErrors,
+    handleInputChange,
+    handleBlur,
+    handleSubmit,
+    openAddModal,
+    openEditModal,
+    closeModal,
+    pendingStatusChange,
+    setPendingStatusChange,
+    handleArchiveToggle,
+  };
+}
