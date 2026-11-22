@@ -1,0 +1,343 @@
+.dashboard-overview {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.overview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.overview-header h1 {
+  margin: 0 0 0.4rem;
+  color: #111827;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.overview-header p {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.overview-header .overview-sample {
+  padding: 0.45rem 0.625rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.overview-card {
+  --bs-card-border-color: #e5e7eb;
+  --bs-card-border-radius: 0.875rem;
+  --bs-card-spacer-x: 1.125rem;
+  --bs-card-spacer-y: 1.125rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.overview-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-block: 0.75rem;
+}
+
+.overview-filter-field,
+.overview-filter-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.overview-filter-field .form-label {
+  margin: 0;
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.overview-filter-field .form-select {
+  width: auto;
+  min-width: 9rem;
+}
+
+.overview-filter-dates {
+  color: #4b5563;
+  font-size: 0.8125rem;
+}
+
+.overview-custom-dates {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 576px) {
+  .overview-custom-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.overview-metric {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.overview-metric h2 {
+  margin: 0 0 0.5rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.overview-metric p {
+  margin: 0;
+  color: #111827;
+  font-size: clamp(1.35rem, 1.75vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.overview-metric-icon {
+  display: grid;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  font-size: 1rem;
+}
+
+.overview-tone-blue { background: #eff6ff; color: #1d4ed8; }
+.overview-tone-green { background: #ecfdf5; color: #047857; }
+.overview-tone-purple { background: #f5f3ff; color: #6d28d9; }
+.overview-tone-amber { background: #fffbeb; color: #a16207; }
+
+.overview-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-chart h2 {
+  margin: 0 0 0.375rem;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.overview-chart-description {
+  margin: 0 0 1.25rem;
+  color: #4b5563;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.overview-chart .progress {
+  --bs-progress-height: 0.5rem;
+  --bs-progress-bg: #edf1f5;
+  --bs-progress-border-radius: 1rem;
+}
+
+.overview-fund-chart {
+  --overview-axis-width: 3.625rem;
+}
+
+.overview-fund-plot {
+  display: grid;
+  grid-template-columns: var(--overview-axis-width) minmax(0, 1fr);
+  height: 8.5rem;
+}
+
+.overview-fund-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-block: -0.5rem;
+  padding-inline-end: 0.625rem;
+  color: #4b5563;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.overview-fund-bars,
+.overview-fund-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.overview-fund-bars {
+  align-items: end;
+  border-block: 1px solid #e5e7eb;
+  background: repeating-linear-gradient(to top, transparent 0 calc(100% / 3 - 1px), #e5e7eb calc(100% / 3 - 1px) calc(100% / 3));
+}
+
+.overview-fund-bar {
+  width: min(64%, 3.5rem);
+  border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.overview-fund-values {
+  margin: 0.625rem 0 0 var(--overview-axis-width);
+  color: #374151;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.overview-fund-values dt,
+.overview-legend dt {
+  color: #374151;
+  font-weight: 400;
+}
+
+.overview-fund-values dd,
+.overview-legend dd,
+.overview-balance strong,
+.overview-donut-center strong {
+  margin: 0;
+  color: #111827;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-balance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.375rem 0.625rem;
+  margin-top: 1rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 0.8125rem;
+}
+
+.overview-chart .overview-breakdown-bar {
+  --bs-progress-height: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.overview-donut-layout,
+.overview-breakdown-layout {
+  margin-block: auto;
+}
+
+.overview-donut-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.overview-donut {
+  display: grid;
+  flex: 0 0 6.75rem;
+  height: 6.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background-color: #edf1f5;
+}
+
+.overview-donut-center {
+  display: grid;
+  width: 73%;
+  height: 73%;
+  place-content: center;
+  border-radius: 50%;
+  background: var(--bs-card-bg);
+  color: #4b5563;
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.overview-donut-center strong {
+  font-size: 1.125rem;
+}
+
+.overview-legend {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.overview-donut-layout .overview-legend {
+  flex: 1 1 8.125rem;
+}
+
+.overview-legend > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+
+.overview-legend-dot {
+  display: inline-block;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 0.125rem;
+}
+
+
+/* Responsive dashboard view selected by the DashboardHome layout controller. */
+.dashboard-overview-mobile {
+  gap: 1rem;
+}
+
+.dashboard-overview-mobile .overview-header {
+  gap: 0.5rem;
+}
+
+.dashboard-overview-mobile .overview-header h1 {
+  font-size: 1.4rem;
+}
+
+.dashboard-overview-mobile .overview-card {
+  --bs-card-spacer-x: 0.875rem;
+  --bs-card-spacer-y: 0.875rem;
+}
+
+.dashboard-overview-mobile .overview-metric {
+  align-items: center;
+}
+
+.dashboard-overview-mobile .overview-metric p {
+  font-size: 1.35rem;
+}
+
+.dashboard-overview-mobile .overview-chart-description {
+  margin-bottom: 1rem;
+}
+
+.dashboard-overview-mobile .overview-fund-chart {
+  --overview-axis-width: 3.25rem;
+}
+
+.dashboard-overview-mobile .overview-fund-plot {
+  height: 7.5rem;
+}
+
+@media (min-width: 768px) {
+  .dashboard-overview-desktop {
+    gap: 1.5rem;
+  }
+}
