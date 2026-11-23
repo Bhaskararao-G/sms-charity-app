@@ -4,6 +4,10 @@ import MemberDetails from "../models/MemberDetails.js";
 import { generateMemberId } from "../utils/generateMemberId.js";
 import mongoose from "mongoose";
 
+
+import Donation from "../models/Donation.js";
+import Program from "../models/Program.js";
+
 // 1. Admin Creates Member
 export const createMember = async (req, res) => {
   try {
@@ -94,6 +98,214 @@ export const createMember = async (req, res) => {
 };
 
 // 2. Get All Members with Search, Filters and Pagination
+// export const getAllMemberDetails = async (req, res) => {
+//   try {
+//     const {
+//       page = 1,
+//       limit = 10,
+//       q = "",
+//       status,
+//       role,
+//       bloodGroup,
+//       city,
+//       district,
+//       state,
+//       education,
+//       occupation,
+//       dateFrom,
+//       dateTo,
+//       createdBy,
+//       sortBy = "createdAt",
+//       sort = "desc",
+//     } = req.query;
+
+//     const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+//     const limitNumber = Math.max(1, parseInt(limit, 10) || 10);
+
+//     const allowedSortFields = ["createdAt", "memberId", "fullName", "email"];
+
+//     const selectedSort = allowedSortFields.includes(sortBy)
+//       ? sortBy
+//       : "createdAt";
+
+//     const sortOrder = sort.toLowerCase() === "asc" ? 1 : -1;
+
+//     // Match MemberDetails fields
+//     const memberMatch = {};
+
+//     if (bloodGroup) memberMatch.bloodGroup = bloodGroup;
+//     if (education) memberMatch.education = new RegExp(`^${education}$`, "i");
+//     if (occupation) memberMatch.occupation = new RegExp(`^${occupation}$`, "i");
+
+//     if (city) memberMatch["address.city"] = new RegExp(`^${city}$`, "i");
+//     if (district)
+//       memberMatch["address.district"] = new RegExp(`^${district}$`, "i");
+//     if (state) memberMatch["address.state"] = new RegExp(`^${state}$`, "i");
+
+//     if (createdBy) {
+//       if (!mongoose.Types.ObjectId.isValid(createdBy)) {
+//         return res.status(400).json({ message: "Invalid createdBy ID" });
+//       }
+//       memberMatch.createdBy = new mongoose.Types.ObjectId(createdBy);
+//     }
+
+//     if (dateFrom || dateTo) {
+//       memberMatch.createdAt = {};
+
+//       if (dateFrom) {
+//         const from = new Date(dateFrom);
+//         if (Number.isNaN(from.getTime())) {
+//           return res.status(400).json({ message: "Invalid dateFrom" });
+//         }
+//         memberMatch.createdAt.$gte = from;
+//       }
+
+//       if (dateTo) {
+//         const to = new Date(dateTo);
+//         if (Number.isNaN(to.getTime())) {
+//           return res.status(400).json({ message: "Invalid dateTo" });
+//         }
+//         to.setHours(23, 59, 59, 999);
+//         memberMatch.createdAt.$lte = to;
+//       }
+//     }
+
+//     const pipeline = [
+//       { $match: memberMatch },
+//       {
+//         $lookup: {
+//           from: User.collection.name,
+//           localField: "user",
+//           foreignField: "_id",
+//           as: "user",
+//         },
+//       },
+//       { $unwind: "$user" },
+//     ];
+
+//     // Linked User filters
+//     const userMatch = {};
+
+//     if (status) userMatch["user.status"] = status;
+//     if (role) userMatch["user.role"] = role;
+
+//     if (q.trim()) {
+//       const searchRegex = new RegExp(
+//         q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+//         "i",
+//       );
+
+//       userMatch.$or = [
+//         { memberId: searchRegex },
+//         { phoneNumber: searchRegex },
+//         { "user.fullName": searchRegex },
+//         { "user.email": searchRegex },
+//       ];
+//     }
+//     if (q.trim()) {
+//       const searchRegex = new RegExp(
+//         q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+//         "i",
+//       );
+
+//       userMatch.$or = [
+//         // Member details
+//         { memberId: searchRegex },
+//         { phoneNumber: searchRegex },
+//         { bloodGroup: searchRegex },
+//         { education: searchRegex },
+//         { occupation: searchRegex },
+
+//         // User details
+//         { "user.fullName": searchRegex },
+//         { "user.email": searchRegex },
+
+//         // Address details
+//         { "address.village": searchRegex },
+//         { "address.city": searchRegex },
+//         { "address.district": searchRegex },
+//         { "address.state": searchRegex },
+//         { "address.pincode": searchRegex },
+//       ];
+//     }
+
+//     if (Object.keys(userMatch).length) {
+//       pipeline.push({ $match: userMatch });
+//     }
+
+//     // Sorting before pagination
+//     const sortFieldMap = {
+//       createdAt: "createdAt",
+//       memberId: "memberId",
+//       fullName: "user.fullName",
+//       email: "user.email",
+//     };
+
+//     pipeline.push({
+//       $sort: {
+//         [sortFieldMap[selectedSort]]: sortOrder,
+//         _id: -1,
+//       },
+//     });
+
+//     // Total count and paginated data
+//     pipeline.push({
+//       $facet: {
+//         metadata: [{ $count: "totalMembers" }],
+//         members: [
+//           { $skip: (pageNumber - 1) * limitNumber },
+//           { $limit: limitNumber },
+//           {
+//             $lookup: {
+//               from: User.collection.name,
+//               localField: "createdBy",
+//               foreignField: "_id",
+//               as: "createdBy",
+//             },
+//           },
+//           {
+//             $unwind: {
+//               path: "$createdBy",
+//               preserveNullAndEmptyArrays: true,
+//             },
+//           },
+//           {
+//             $project: {
+//               "user.password": 0,
+//               "createdBy.password": 0,
+//             },
+//           },
+//         ],
+//       },
+//     });
+
+//     const result = await MemberDetails.aggregate(pipeline);
+
+//     const members = result[0]?.members || [];
+//     const totalMembers = result[0]?.metadata[0]?.totalMembers || 0;
+
+//     return res.status(200).json({
+//       message: "Members fetched successfully",
+//       totalMembers,
+//       currentPage: pageNumber,
+//       totalPages: Math.ceil(totalMembers / limitNumber),
+//       limit: limitNumber,
+//       members,
+//     });
+//   } catch (error) {
+//     console.error("Get members error:", error);
+
+//     return res.status(500).json({
+//       message: "Failed to fetch members",
+//       error: error.message,
+//     });
+//   }
+// };
+
+
+
+
+
 export const getAllMemberDetails = async (req, res) => {
   try {
     const {
@@ -111,14 +323,31 @@ export const getAllMemberDetails = async (req, res) => {
       dateFrom,
       dateTo,
       createdBy,
+      permanentIdStatus,
       sortBy = "createdAt",
       sort = "desc",
     } = req.query;
 
-    const pageNumber = Math.max(1, parseInt(page, 10) || 1);
-    const limitNumber = Math.max(1, parseInt(limit, 10) || 10);
+    // =========================================
+    // PAGINATION
+    // =========================================
 
-    const allowedSortFields = ["createdAt", "memberId", "fullName", "email"];
+    const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+    const limitNumber = Math.min(
+      100,
+      Math.max(1, parseInt(limit, 10) || 10)
+    );
+
+    // =========================================
+    // SORTING
+    // =========================================
+
+    const allowedSortFields = [
+      "createdAt",
+      "memberId",
+      "fullName",
+      "email",
+    ];
 
     const selectedSort = allowedSortFields.includes(sortBy)
       ? sortBy
@@ -126,48 +355,166 @@ export const getAllMemberDetails = async (req, res) => {
 
     const sortOrder = sort.toLowerCase() === "asc" ? 1 : -1;
 
-    // Match MemberDetails fields
+    const sortFieldMap = {
+      createdAt: "createdAt",
+      memberId: "memberId",
+      fullName: "user.fullName",
+      email: "user.email",
+    };
+
+    // =========================================
+    // REGEX ESCAPE
+    // =========================================
+
+    const escapeRegex = (value) =>
+      String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // =========================================
+    // CURRENT YEAR (ASIA/KOLKATA)
+    // =========================================
+
+    const currentYear = Number(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+      }).format(new Date())
+    );
+
+    const indiaOffset = 330 * 60 * 1000;
+
+    const yearStart = new Date(
+      Date.UTC(currentYear, 0, 1) - indiaOffset
+    );
+
+    const yearEnd = new Date(
+      Date.UTC(currentYear + 1, 0, 1) - indiaOffset
+    );
+
+    // =========================================
+    // MEMBER FILTERS
+    // =========================================
+
     const memberMatch = {};
 
-    if (bloodGroup) memberMatch.bloodGroup = bloodGroup;
-    if (education) memberMatch.education = new RegExp(`^${education}$`, "i");
-    if (occupation) memberMatch.occupation = new RegExp(`^${occupation}$`, "i");
+    if (bloodGroup) {
+      memberMatch.bloodGroup = bloodGroup;
+    }
 
-    if (city) memberMatch["address.city"] = new RegExp(`^${city}$`, "i");
-    if (district)
-      memberMatch["address.district"] = new RegExp(`^${district}$`, "i");
-    if (state) memberMatch["address.state"] = new RegExp(`^${state}$`, "i");
+    if (education) {
+      memberMatch.education = new RegExp(
+        `^${escapeRegex(education)}$`,
+        "i"
+      );
+    }
+
+    if (occupation) {
+      memberMatch.occupation = new RegExp(
+        `^${escapeRegex(occupation)}$`,
+        "i"
+      );
+    }
+
+    if (city) {
+      memberMatch["address.city"] = new RegExp(
+        `^${escapeRegex(city)}$`,
+        "i"
+      );
+    }
+
+    if (district) {
+      memberMatch["address.district"] = new RegExp(
+        `^${escapeRegex(district)}$`,
+        "i"
+      );
+    }
+
+    if (state) {
+      memberMatch["address.state"] = new RegExp(
+        `^${escapeRegex(state)}$`,
+        "i"
+      );
+    }
+
+    // =========================================
+    // CREATED BY FILTER
+    // =========================================
 
     if (createdBy) {
       if (!mongoose.Types.ObjectId.isValid(createdBy)) {
-        return res.status(400).json({ message: "Invalid createdBy ID" });
+        return res.status(400).json({
+          success: false,
+          message: "Invalid createdBy ID",
+        });
       }
+
       memberMatch.createdBy = new mongoose.Types.ObjectId(createdBy);
     }
+
+    // =========================================
+    // DATE FILTER
+    // =========================================
 
     if (dateFrom || dateTo) {
       memberMatch.createdAt = {};
 
       if (dateFrom) {
         const from = new Date(dateFrom);
+
         if (Number.isNaN(from.getTime())) {
-          return res.status(400).json({ message: "Invalid dateFrom" });
+          return res.status(400).json({
+            success: false,
+            message: "Invalid dateFrom",
+          });
         }
+
         memberMatch.createdAt.$gte = from;
       }
 
       if (dateTo) {
         const to = new Date(dateTo);
+
         if (Number.isNaN(to.getTime())) {
-          return res.status(400).json({ message: "Invalid dateTo" });
+          return res.status(400).json({
+            success: false,
+            message: "Invalid dateTo",
+          });
         }
+
         to.setHours(23, 59, 59, 999);
+
         memberMatch.createdAt.$lte = to;
       }
     }
 
+    // =========================================
+    // PERMANENT ID STATUS VALIDATION
+    // =========================================
+
+    if (
+      permanentIdStatus &&
+      !["completed", "pending"].includes(
+        permanentIdStatus.toLowerCase()
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid permanentIdStatus",
+      });
+    }
+
+    // =========================================
+    // MAIN AGGREGATION
+    // =========================================
+
     const pipeline = [
-      { $match: memberMatch },
+      {
+        $match: memberMatch,
+      },
+
+      // =====================================
+      // USER LOOKUP
+      // =====================================
+
       {
         $lookup: {
           from: User.collection.name,
@@ -176,127 +523,275 @@ export const getAllMemberDetails = async (req, res) => {
           as: "user",
         },
       },
-      { $unwind: "$user" },
+
+      {
+        $unwind: "$user",
+      },
+
+      // =====================================
+      // USER FILTERS
+      // =====================================
+
+      ...(() => {
+        const userMatch = {};
+
+        if (status) {
+          userMatch["user.status"] = status;
+        }
+
+        if (role) {
+          userMatch["user.role"] = role;
+        }
+
+        if (q.trim()) {
+          const searchRegex = new RegExp(
+            escapeRegex(q.trim()),
+            "i"
+          );
+
+          userMatch.$or = [
+            { memberId: searchRegex },
+            { "user.fullName": searchRegex },
+            { "user.email": searchRegex },
+            { phoneNumber: searchRegex },
+            { bloodGroup: searchRegex },
+            { education: searchRegex },
+            { occupation: searchRegex },
+            { "address.village": searchRegex },
+            { "address.city": searchRegex },
+            { "address.district": searchRegex },
+            { "address.state": searchRegex },
+            { "address.pincode": searchRegex },
+          ];
+        }
+
+        return Object.keys(userMatch).length
+          ? [{ $match: userMatch }]
+          : [];
+      })(),
+
+      // =====================================
+      // CURRENT YEAR DONATION LOOKUP
+      // =====================================
+
+      {
+        $lookup: {
+          from: Donation.collection.name,
+
+          let: {
+            memberUserId: "$user._id",
+          },
+
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    {
+                      $eq: ["$user", "$$memberUserId"],
+                    },
+                    {
+                      $gte: ["$donationDate", yearStart],
+                    },
+                    {
+                      $lt: ["$donationDate", yearEnd],
+                    },
+                  ],
+                },
+
+                donorType: "individual",
+                status: "active",
+                isArchived: false,
+              },
+            },
+
+            {
+              $group: {
+                _id: null,
+                totalAmount: {
+                  $sum: "$amount",
+                },
+              },
+            },
+          ],
+
+          as: "yearlyDonationSummary",
+        },
+      },
+
+      // =====================================
+      // YEARLY DONATION AMOUNT
+      // PERMANENT ID STATUS
+      // =====================================
+
+      {
+        $addFields: {
+          yearlyDonationAmount: {
+            $ifNull: [
+              {
+                $arrayElemAt: [
+                  "$yearlyDonationSummary.totalAmount",
+                  0,
+                ],
+              },
+              "",
+            ],
+          },
+        },
+      },
+
+      {
+        $addFields: {
+          permanentIdStatus: {
+            $cond: [
+              {
+                $gte: ["$yearlyDonationAmount", 1200],
+              },
+              "completed",
+              "pending",
+            ],
+          },
+        },
+      },
+
+      // =====================================
+      // PERMANENT ID STATUS FILTER
+      // =====================================
+
+      ...(permanentIdStatus
+        ? [
+            {
+              $match: {
+                permanentIdStatus:
+                  permanentIdStatus.toLowerCase(),
+              },
+            },
+          ]
+        : []),
+
+      // =====================================
+      // SORTING
+      // =====================================
+
+      {
+        $sort: {
+          [sortFieldMap[selectedSort]]: sortOrder,
+          _id: -1,
+        },
+      },
+
+      // =====================================
+      // PAGINATION
+      // =====================================
+
+      {
+        $facet: {
+          metadata: [
+            {
+              $count: "totalMembers",
+            },
+          ],
+
+          members: [
+            {
+              $skip: (pageNumber - 1) * limitNumber,
+            },
+
+            {
+              $limit: limitNumber,
+            },
+
+            // =================================
+            // CREATED BY LOOKUP
+            // =================================
+
+            {
+              $lookup: {
+                from: User.collection.name,
+                localField: "createdBy",
+                foreignField: "_id",
+                as: "createdBy",
+              },
+            },
+
+            {
+              $unwind: {
+                path: "$createdBy",
+                preserveNullAndEmptyArrays: true,
+              },
+            },
+
+            // =================================
+            // FINAL PROJECTION
+            // =================================
+
+            {
+              $project: {
+                "user.password": 0,
+                "createdBy.password": 0,
+
+                yearlyDonationSummary: 0,
+                yearlyDonationStatus: 0,
+
+                yearlyDonations: 0,
+                totalDonations: 0,
+                totalDonationCount: 0,
+              },
+            },
+          ],
+        },
+      },
     ];
 
-    // Linked User filters
-    const userMatch = {};
-
-    if (status) userMatch["user.status"] = status;
-    if (role) userMatch["user.role"] = role;
-
-    if (q.trim()) {
-      const searchRegex = new RegExp(
-        q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        "i",
-      );
-
-      userMatch.$or = [
-        { memberId: searchRegex },
-        { phoneNumber: searchRegex },
-        { "user.fullName": searchRegex },
-        { "user.email": searchRegex },
-      ];
-    }
-    if (q.trim()) {
-      const searchRegex = new RegExp(
-        q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-        "i",
-      );
-
-      userMatch.$or = [
-        // Member details
-        { memberId: searchRegex },
-        { phoneNumber: searchRegex },
-        { bloodGroup: searchRegex },
-        { education: searchRegex },
-        { occupation: searchRegex },
-
-        // User details
-        { "user.fullName": searchRegex },
-        { "user.email": searchRegex },
-
-        // Address details
-        { "address.village": searchRegex },
-        { "address.city": searchRegex },
-        { "address.district": searchRegex },
-        { "address.state": searchRegex },
-        { "address.pincode": searchRegex },
-      ];
-    }
-
-    if (Object.keys(userMatch).length) {
-      pipeline.push({ $match: userMatch });
-    }
-
-    // Sorting before pagination
-    const sortFieldMap = {
-      createdAt: "createdAt",
-      memberId: "memberId",
-      fullName: "user.fullName",
-      email: "user.email",
-    };
-
-    pipeline.push({
-      $sort: {
-        [sortFieldMap[selectedSort]]: sortOrder,
-        _id: -1,
-      },
-    });
-
-    // Total count and paginated data
-    pipeline.push({
-      $facet: {
-        metadata: [{ $count: "totalMembers" }],
-        members: [
-          { $skip: (pageNumber - 1) * limitNumber },
-          { $limit: limitNumber },
-          {
-            $lookup: {
-              from: User.collection.name,
-              localField: "createdBy",
-              foreignField: "_id",
-              as: "createdBy",
-            },
-          },
-          {
-            $unwind: {
-              path: "$createdBy",
-              preserveNullAndEmptyArrays: true,
-            },
-          },
-          {
-            $project: {
-              "user.password": 0,
-              "createdBy.password": 0,
-            },
-          },
-        ],
-      },
-    });
+    // =========================================
+    // EXECUTE AGGREGATION
+    // =========================================
 
     const result = await MemberDetails.aggregate(pipeline);
 
     const members = result[0]?.members || [];
-    const totalMembers = result[0]?.metadata[0]?.totalMembers || 0;
+
+    const totalMembers =
+      result[0]?.metadata[0]?.totalMembers || 0;
+
+    // =========================================
+    // RESPONSE
+    // =========================================
 
     return res.status(200).json({
+      success: true,
       message: "Members fetched successfully",
+
       totalMembers,
+
       currentPage: pageNumber,
+
       totalPages: Math.ceil(totalMembers / limitNumber),
+
       limit: limitNumber,
+
       members,
     });
+
   } catch (error) {
     console.error("Get members error:", error);
 
     return res.status(500).json({
+      success: false,
       message: "Failed to fetch members",
       error: error.message,
     });
   }
 };
+
+
+
+
+
+
+
+
+
 
 // 3. Get Member By ID
 export const getMemberDetailsById = async (req, res) => {
