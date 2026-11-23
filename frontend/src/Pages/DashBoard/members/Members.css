@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 /* ========================================
@@ -68,25 +69,21 @@
    TOOLBAR
 ======================================== */
 
-/* ========================================
-   TOOLBAR - HORIZONTAL FILTERS
-======================================== */
-
 .member-toolbar {
   @apply flex flex-col gap-4 border-b border-gray-100 p-4 xl:flex-row xl:items-center xl:justify-between;
 }
 
 .member-section-title {
-  @apply text-lg font-bold text-gray-800 whitespace-nowrap;
+  @apply whitespace-nowrap text-lg font-bold text-gray-800;
 }
 
 .member-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  width: 100%;
+  @apply flex w-full flex-wrap items-center gap-2.5;
 }
+
+/* ========================================
+   SEARCH
+======================================== */
 
 .member-search {
   position: relative;
@@ -106,20 +103,20 @@
   @apply w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-50;
 }
 
+/* ========================================
+   FILTERS
+======================================== */
+
 .member-filter {
-  @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+  @apply cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+
   padding-inline-end: 2.25rem;
   flex: 1 1 130px;
   min-width: 120px;
-  cursor: pointer;
 }
 
 /* ========================================
    MEMBERS TABLE
-======================================== */
-
-/* ========================================
-   MEMBERS TABLE - COMPACT
 ======================================== */
 
 .member-table-wrapper {
@@ -127,23 +124,23 @@
 }
 
 .members-table {
-  @apply w-full min-w-[1000px] text-left;
-  table-layout: fixed;
+  @apply w-full min-w-[1450px] text-left;
+  table-layout: auto;
 }
 
-.members-table th,
-.members-table td {
-  @apply px-2;
+.members-table th {
+  @apply whitespace-nowrap bg-gray-50 px-3 py-3 text-xs font-bold uppercase tracking-wide text-gray-600;
 }
 
 .members-table td {
-  @apply py-2 text-xs text-gray-600;
+  @apply px-3 py-3 text-xs text-gray-600;
   overflow-wrap: anywhere;
 }
 
 .members-table tbody tr {
   @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
 }
+
 /* ========================================
    MEMBER PROFILE
 ======================================== */
@@ -153,31 +150,61 @@
 }
 
 .member-avatar {
-  @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-4 ring-blue-50;
+  @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-2 ring-blue-50;
 }
 
 .member-full-name {
-  @apply font-semibold text-gray-800;
+  @apply whitespace-nowrap font-semibold text-gray-800;
 }
+
+/* ========================================
+   BLOOD GROUP
+======================================== */
 
 .blood-group-badge {
-  @apply inline-flex rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600;
+  @apply inline-flex whitespace-nowrap rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600;
 }
 
-/* Address - more space */
-.members-table th:nth-child(9),
-.members-table td:nth-child(9) {
-  width: 220px;
-  min-width: 220px;
+/* ========================================
+   YEARLY DONATION
+======================================== */
+
+.yearly-donation {
+  @apply whitespace-nowrap font-bold text-emerald-700;
 }
-/* Phone Number - compact */
-.members-table th:nth-child(5),
-.members-table td:nth-child(5) {
-  width: 110px;
-  min-width: 110px;
-  max-width: 110px;
-  white-space: nowrap;
+
+/* ========================================
+   PERMANENT ID STATUS
+======================================== */
+
+.permanent-id-badge {
+  @apply inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold capitalize;
 }
+
+.permanent-id-completed {
+  @apply border border-emerald-200 bg-emerald-50 text-emerald-700;
+}
+
+.permanent-id-pending {
+  @apply border border-amber-200 bg-amber-50 text-amber-700;
+}
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.status-badge {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold;
+}
+
+.status-active {
+  @apply bg-emerald-50 text-emerald-700;
+}
+
+.status-inactive {
+  @apply bg-red-50 text-red-600;
+}
+
 /* ========================================
    ADDRESS
 ======================================== */
@@ -195,19 +222,76 @@
 }
 
 /* ========================================
-   STATUS BADGES
+   TABLE COLUMN WIDTHS
 ======================================== */
 
-.status-badge {
-  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold;
+/* Member ID */
+.members-table th:nth-child(1),
+.members-table td:nth-child(1) {
+  min-width: 110px;
 }
 
-.status-active {
-  @apply bg-emerald-50 text-emerald-700;
+/* Member Name */
+.members-table th:nth-child(2),
+.members-table td:nth-child(2) {
+  min-width: 170px;
 }
 
-.status-inactive {
-  @apply bg-red-50 text-red-600;
+/* Email */
+.members-table th:nth-child(3),
+.members-table td:nth-child(3) {
+  min-width: 190px;
+}
+
+/* Phone */
+.members-table th:nth-child(4),
+.members-table td:nth-child(4) {
+  min-width: 120px;
+  white-space: nowrap;
+}
+
+/* Blood Group */
+.members-table th:nth-child(5),
+.members-table td:nth-child(5) {
+  min-width: 110px;
+}
+
+/* Yearly Donation */
+.members-table th:nth-child(6),
+.members-table td:nth-child(6) {
+  min-width: 135px;
+  white-space: nowrap;
+}
+
+/* Permanent ID Status */
+.members-table th:nth-child(7),
+.members-table td:nth-child(7) {
+  min-width: 165px;
+  white-space: nowrap;
+}
+
+/* Occupation */
+.members-table th:nth-child(8),
+.members-table td:nth-child(8) {
+  min-width: 130px;
+}
+
+/* Status */
+.members-table th:nth-child(9),
+.members-table td:nth-child(9) {
+  min-width: 100px;
+}
+
+/* Address */
+.members-table th:nth-child(10),
+.members-table td:nth-child(10) {
+  min-width: 180px;
+}
+
+/* Actions */
+.members-table th:nth-child(11),
+.members-table td:nth-child(11) {
+  min-width: 110px;
 }
 
 /* ========================================
@@ -223,16 +307,16 @@
 }
 
 .archive-btn {
-  @apply flex h-9 w-9 items-center justify-center rounded-lg
-  bg-orange-50 text-orange-600 transition-all duration-200
-  hover:bg-orange-600 hover:text-white;
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-600 transition-all duration-200 hover:bg-orange-600 hover:text-white;
 }
 
 .retrieve-btn {
-  @apply flex h-9 w-9 items-center justify-center rounded-lg
-  bg-green-50 text-green-600 transition-all duration-200
-  hover:bg-green-600 hover:text-white;
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-600 transition-all duration-200 hover:bg-green-600 hover:text-white;
 }
+
+/* ========================================
+   MODAL FIELDS
+======================================== */
 
 .modal-field {
   @apply min-w-0;
@@ -244,6 +328,14 @@
 
 .required-star {
   @apply ml-1 text-red-500;
+}
+
+/* ========================================
+   EMPTY TABLE
+======================================== */
+
+.members-empty {
+  @apply py-10 text-center text-sm font-medium text-gray-400;
 }
 
 /* ========================================
@@ -271,11 +363,6 @@
     @apply p-4;
   }
 
-  .member-search {
-    @apply w-full;
-  }
-}
-@media (max-width: 640px) {
   .member-toolbar-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -285,6 +372,7 @@
   .member-search {
     grid-column: 1 / -1;
     width: 100%;
+    min-width: 0;
   }
 
   .member-filter {
@@ -292,10 +380,7 @@
     min-width: 0;
   }
 
-}
-
-/* Empty Table */
-
-.members-empty {
-  @apply py-10 text-center text-sm font-medium text-gray-400;
+  .members-table {
+    min-width: 1450px;
+  }
 }

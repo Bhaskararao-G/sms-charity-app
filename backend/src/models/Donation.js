@@ -3,6 +3,11 @@ import mongoose from 'mongoose';
 
 const donationSchema = new mongoose.Schema(
   {
+    memberId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Member",
+      required: true,
+    },
     donorType: {
       type: String,
       enum: ['individual', 'organization'],
@@ -34,6 +39,10 @@ const donationSchema = new mongoose.Schema(
     purpose: {
       type: String,
       default: 'General'
+    },
+    description: {
+      type: String,
+      default: "",
     },
 
     donationDate: {
