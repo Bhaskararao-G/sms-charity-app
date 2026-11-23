@@ -14,7 +14,7 @@ const donationAllocationSchema = new mongoose.Schema(
       required: true,
     },
     allocationId: {
-      type: String,
+      type: String,                         
       unique: true,
       required: true,
       trim: true,
