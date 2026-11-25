@@ -757,7 +757,7 @@ const Donations = () => {
                   No active members available.
                 </p>
               )}
-            </Form.Group>
+            </Form.Group>  
           )}
 
           {/* ORGANIZATION */}

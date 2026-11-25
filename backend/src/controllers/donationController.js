@@ -8,6 +8,17 @@ import { generateReceiptNumber } from "../utils/generateReceiptNumber.js";
 import PDFDocument from "pdfkit";
 
 // Create Donation
+
+
+
+
+
+
+
+
+
+
+
 export const createDonation = async (req, res) => {
   const session = await mongoose.startSession();
 
@@ -17,19 +28,22 @@ export const createDonation = async (req, res) => {
     await session.withTransaction(async () => {
       const {
         donorType,
-        user,
+        memberId,
         organization,
         amount,
         paymentMethod,
         donationDate,
+        purpose,
       } = req.body;
 
+      // 1. Validate donor type
       if (!["individual", "organization"].includes(donorType)) {
         throw Object.assign(new Error("Invalid donor type"), {
           statusCode: 400,
         });
       }
 
+      // 2. Validate donation amount
       if (
         amount === undefined ||
         amount === null ||
@@ -37,12 +51,19 @@ export const createDonation = async (req, res) => {
         !Number.isFinite(Number(amount)) ||
         Number(amount) <= 0
       ) {
-        throw Object.assign(new Error("Please enter a valid donation amount"), {
-          statusCode: 400,
-        });
+        throw Object.assign(
+          new Error("Please enter a valid donation amount"),
+          { statusCode: 400 }
+        );
       }
 
-      const validPaymentMethods = ["cash", "upi", "bank_transfer", "cheque"];
+      // 3. Validate payment method
+      const validPaymentMethods = [
+        "cash",
+        "upi",
+        "bank_transfer",
+        "cheque",
+      ];
 
       if (!validPaymentMethods.includes(paymentMethod)) {
         throw Object.assign(new Error("Invalid payment method"), {
@@ -50,56 +71,10 @@ export const createDonation = async (req, res) => {
         });
       }
 
-      let donorData = {};
-      // Individual donor: user is User collection _id
-      if (donorType === "individual") {
-        if (!mongoose.Types.ObjectId.isValid(user || "")) {
-          throw Object.assign(
-            new Error("Please select a valid individual user"),
-            { statusCode: 400 },
-          );
-        }
-
-        const existingUser = await User.findById(user).session(session);
-
-        if (!existingUser) {
-          throw Object.assign(new Error("User not found"), { statusCode: 404 });
-        }
-
-        if (
-          existingUser.role !== "member" ||
-          existingUser.status !== "active"
-        ) {
-          throw Object.assign(
-            new Error("Please select an active member account"),
-            { statusCode: 400 },
-          );
-        }
-
-        donorData.user = existingUser._id;
-      }
-
-      // Organization donor
-      if (donorType === "organization") {
-        if (!mongoose.Types.ObjectId.isValid(organization || "")) {
-          throw Object.assign(new Error("Please select a valid organization"), {
-            statusCode: 400,
-          });
-        }
-
-        const existingOrganization =
-          await Organization.findById(organization).session(session);
-
-        if (!existingOrganization) {
-          throw Object.assign(new Error("Organization not found"), {
-            statusCode: 404,
-          });
-        }
-
-        donorData.organization = existingOrganization._id;
-      }
-
-      const parsedDate = donationDate ? new Date(donationDate) : new Date();
+      // 4. Validate donation date
+      const parsedDate = donationDate
+        ? new Date(donationDate)
+        : new Date();
 
       if (Number.isNaN(parsedDate.getTime())) {
         throw Object.assign(new Error("Invalid donation date"), {
@@ -107,22 +82,72 @@ export const createDonation = async (req, res) => {
         });
       }
 
+      // 5. Validate individual member or organization
+      let validMemberId = null;
+      let organizationId = null;
+
+      if (donorType === "individual") {
+        if (!mongoose.Types.ObjectId.isValid(memberId || "")) {
+          throw Object.assign(
+            new Error("Please select a valid member"),
+            { statusCode: 400 }
+          );
+        }
+
+        const member = await MemberDetails.findById(memberId).session(
+          session
+        );
+
+        if (!member) {
+          throw Object.assign(new Error("Member not found"), {
+            statusCode: 404,
+          });
+        }
+
+        validMemberId = member._id;
+      }
+
+      if (donorType === "organization") {
+        if (!mongoose.Types.ObjectId.isValid(organization || "")) {
+          throw Object.assign(
+            new Error("Please select a valid organization"),
+            { statusCode: 400 }
+          );
+        }
+
+        const existingOrganization = await Organization.findById(
+          organization
+        ).session(session);
+
+        if (!existingOrganization) {
+          throw Object.assign(new Error("Organization not found"), {
+            statusCode: 404,
+          });
+        }
+
+        organizationId = existingOrganization._id;
+      }
+
+      // 6. Create donation
       const [donation] = await Donation.create(
         [
           {
             donorType,
-            ...donorData,
+            memberId: validMemberId,
+            organization: organizationId,
             amount: Number(amount),
             paymentMethod,
-            purpose: "General",
+            purpose: purpose?.trim() || "General",
             donationDate: parsedDate,
           },
         ],
-        { session },
+        { session }
       );
 
+      // 7. Generate receipt number
       const receiptNumber = await generateReceiptNumber(session);
 
+      // 8. Create donation receipt
       const [receipt] = await DonationReceipt.create(
         [
           {
@@ -130,25 +155,36 @@ export const createDonation = async (req, res) => {
             donation: donation._id,
           },
         ],
-        { session },
+        { session }
       );
 
-      result = { donation, receipt };
+      result = {
+        donation,
+        receipt,
+      };
     });
 
     return res.status(201).json({
+      success: true,
       message: "Donation created successfully",
       ...result,
     });
   } catch (error) {
+    console.error("Create Donation Error:", error);
+
     return res.status(error.statusCode || 500).json({
-      message: error.statusCode ? error.message : "Failed to create donation",
+      success: false,
+      message: error.statusCode
+        ? error.message
+        : "Failed to create donation",
       error: error.statusCode ? undefined : error.message,
     });
   } finally {
     await session.endSession();
   }
 };
+
+
 
 // Update Donation
 export const updateDonation = async (req, res) => {
