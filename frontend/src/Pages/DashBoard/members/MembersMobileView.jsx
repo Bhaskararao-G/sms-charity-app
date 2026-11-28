@@ -9,14 +9,14 @@ import PermanentIdStatus from "./PermanentIdStatus";
 import { emptyMemberFilters, formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 import "./MembersMobileView.css";
 
-function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange }) {
+function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange, highlighted }) {
   const isArchived = member.status === "archived";
   const statusAction = isArchived ? "Restore" : "Archive";
   const StatusIcon = isArchived ? FaTrashRestore : FaArchive;
   const location = [member.village, member.city].filter(Boolean).join(", ");
 
   return (
-    <li className="mobile-member-card">
+    <li className={`mobile-member-card${highlighted ? " activity-record-highlight" : ""}`}>
       <div className="mobile-member-card-header">
         <div className="mobile-member-identity">
           <h2>{member.fullName}</h2>
@@ -57,7 +57,7 @@ function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange }
   );
 }
 
-export default function MembersMobileView({ model, onViewMember }) {
+export default function MembersMobileView({ model, onViewMember, highlightedId }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, applyFilters,
     currentPage, setCurrentPage, totalPages, totalMembers, openAddModal, openEditModal,
@@ -112,6 +112,7 @@ export default function MembersMobileView({ model, onViewMember }) {
                 member={member}
                 contributionYear={contributionYear}
                 onView={onViewMember}
+                highlighted={member.id === highlightedId}
                 onEdit={openEditModal}
                 onStatusChange={setPendingStatusChange}
               />

@@ -84,6 +84,11 @@
   gap: 0.6rem;
 }
 
+.mobile-member-card.activity-record-highlight {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
 .mobile-member-identity {
   flex: 1;
   min-width: 0;

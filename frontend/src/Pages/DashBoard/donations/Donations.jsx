@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { useSearchParams } from "react-router-dom";
 import SButton from "../../../components/shared/Button/Button";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
@@ -44,6 +45,8 @@ const emptyDonationSummary = { totalAmount: 0, individualAmount: 0, organization
 
 const Donations = () => {
   const notify = useNotifications();
+  const [searchParams] = useSearchParams();
+  const highlightedId = searchParams.get("highlight");
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
   const [donations, setDonations] = useState([]);
   const [members, setMembers] = useState([]);
@@ -53,7 +56,7 @@ const Donations = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") ?? "");
   const [filters, setFilters] = useState({
     status: "",
     donorType: "",
@@ -607,6 +610,7 @@ const Donations = () => {
           columns={donationColumns}
           data={donations}
           rowKey="id"
+          getRowClassName={(donation) => donation.id === highlightedId ? "activity-record-highlight" : undefined}
           className="donations-table"
           emptyMessage="No donations found."
           emptyClassName="donations-empty"

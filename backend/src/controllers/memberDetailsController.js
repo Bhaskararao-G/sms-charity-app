@@ -3,6 +3,7 @@ import User from "../models/User.js";
 import MemberDetails from "../models/MemberDetails.js";
 import Donation from "../models/Donation.js";
 import { generateMemberId } from "../utils/generateMemberId.js";
+import { recordDashboardActivity } from "../utils/dashboardActivity.js";
 import mongoose from "mongoose";
 
 const annualTargetPaise = 120_000;
@@ -95,6 +96,10 @@ export const createMember = async (req, res) => {
         address: address || {},
         occupation,
         createdBy: req.user._id,
+      });
+
+      await recordDashboardActivity({
+        type: "member.added", recordId: memberDetails._id, code: memberId, name: user.fullName, actor: req.user._id,
       });
 
       return res.status(201).json({
@@ -507,6 +512,13 @@ export const updateMemberDetails = async (req, res) => {
     const updatedMember = await MemberDetails.findById(id)
       .populate("user", "fullName email role status")
       .populate("createdBy", "fullName email");
+
+    if (Object.keys(userUpdates).length || Object.keys(memberUpdates).length) {
+      await recordDashboardActivity({
+        type: "member.updated", recordId: updatedMember._id, code: updatedMember.memberId,
+        name: updatedMember.user?.fullName || updatedMember.memberId, actor: req.user._id,
+      });
+    }
 
     return res.status(200).json({
       message: "Member details updated successfully",

@@ -6,6 +6,7 @@ import SButton from "../../components/shared/Button/Button";
 import { getDashboardDateFilter } from "../../services/dashboardDates";
 import { DASHBOARD_USES_MOCK_DATA, getDashboardStats } from "../../services/dashboardService";
 import DashboardDateFilter from "./DashboardDateFilter";
+import RecentActivities from "./RecentActivities";
 import "./DashboardHome.css";
 
 const countFormat = new Intl.NumberFormat("en-IN");
@@ -148,59 +149,56 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
 
 function DashboardMetrics({ stats, isFiltered }) {
   const { users, donations, programs } = stats;
+  return (
+    <Row xs={1} sm={2} xl={4} className="g-3">
+      <Col>
+        <MetricCard label={isFiltered ? "Accounts created" : "Total accounts"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" />
+      </Col>
+      <Col>
+        <MetricCard label="Donations recorded" value={moneyFormat.format(donations.totalDonations)} icon={FaHandHoldingHeart} color="green" />
+      </Col>
+      <Col>
+        <MetricCard label={isFiltered ? "Programs started" : "Total programs"} value={countFormat.format(programs.totalPrograms)} icon={FaShoppingCart} color="purple" />
+      </Col>
+      <Col>
+        <MetricCard label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"} value={countFormat.format(programs.totalBeneficiaries)} icon={FaHeart} color="amber" />
+      </Col>
+    </Row>
+  );
+}
+
+function AccountRolesChart({ users, isFiltered }) {
+  return (
+    <BreakdownChart
+      id="overview-accounts-title"
+      title="Account roles"
+      description={isFiltered ? "Accounts created during this period" : "Includes archived accounts"}
+      categories={[
+        { label: "Members", count: users.totalMembers, color: "primary" },
+        { label: "Admins", count: users.totalAdmins, color: "secondary" },
+      ]}
+    />
+  );
+}
+
+function ProgramStatusChart({ programs, isFiltered }) {
   const otherPrograms = programs.totalPrograms - programs.completedPrograms - programs.pendingPrograms;
-  const programCategories = [
+  const categories = [
     { label: "Completed", count: programs.completedPrograms, color: "success" },
     { label: "Pending (reported)", count: programs.pendingPrograms, color: "primary" },
   ];
-
   if (otherPrograms > 0) {
-    programCategories.push({ label: "Other statuses", count: otherPrograms, color: "secondary" });
+    categories.push({ label: "Other statuses", count: otherPrograms, color: "secondary" });
   }
 
   return (
-    <>
-      <Row xs={1} sm={2} xl={4} className="g-3">
-        <Col>
-          <MetricCard label={isFiltered ? "Accounts created" : "Total accounts"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" />
-        </Col>
-        <Col>
-          <MetricCard label="Donations recorded" value={moneyFormat.format(donations.totalDonations)} icon={FaHandHoldingHeart} color="green" />
-        </Col>
-        <Col>
-          <MetricCard label={isFiltered ? "Programs started" : "Total programs"} value={countFormat.format(programs.totalPrograms)} icon={FaShoppingCart} color="purple" />
-        </Col>
-        <Col>
-          <MetricCard label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"} value={countFormat.format(programs.totalBeneficiaries)} icon={FaHeart} color="amber" />
-        </Col>
-      </Row>
-
-      <Row className="g-3">
-        <Col xs={12} xl={5}>
-          <DonationChart donations={donations} isFiltered={isFiltered} />
-        </Col>
-        <Col xs={12} md={6} xl={4}>
-          <BreakdownChart
-            id="overview-programs-title"
-            title="Program status"
-            description={isFiltered ? "Current status of programs started in this period" : "Current breakdown of non-archived programs"}
-            categories={programCategories}
-            donut
-          />
-        </Col>
-        <Col xs={12} md={6} xl={3}>
-          <BreakdownChart
-            id="overview-accounts-title"
-            title="Account roles"
-            description={isFiltered ? "Accounts created during this period" : "Includes archived accounts"}
-            categories={[
-              { label: "Members", count: users.totalMembers, color: "primary" },
-              { label: "Admins", count: users.totalAdmins, color: "secondary" },
-            ]}
-          />
-        </Col>
-      </Row>
-    </>
+    <BreakdownChart
+      id="overview-programs-title"
+      title="Program status"
+      description={isFiltered ? "Current status of programs started in this period" : "Current breakdown of non-archived programs"}
+      categories={categories}
+      donut
+    />
   );
 }
 
@@ -210,6 +208,8 @@ export default function DashboardHome() {
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const currentResult = result?.dateFrom === dateFrom && result?.dateTo === dateTo ? result : null;
+  const stats = currentResult?.stats;
+  const isFiltered = period !== "all";
 
   useEffect(() => {
     let active = true;
@@ -274,7 +274,29 @@ export default function DashboardHome() {
         </Alert>
       )}
 
-      {currentResult?.stats && <DashboardMetrics stats={currentResult.stats} isFiltered={period !== "all"} />}
+      {stats && <DashboardMetrics stats={stats} isFiltered={isFiltered} />}
+
+      <Row className="g-3">
+        <Col xs={12} md={stats ? 6 : 12}>
+          <RecentActivities paired={Boolean(stats)} />
+        </Col>
+        {stats && (
+          <Col xs={12} md={6}>
+            <DonationChart donations={stats.donations} isFiltered={isFiltered} />
+          </Col>
+        )}
+      </Row>
+
+      {stats && (
+        <Row className="g-3">
+          <Col xs={12} md={6}>
+            <ProgramStatusChart programs={stats.programs} isFiltered={isFiltered} />
+          </Col>
+          <Col xs={12} md={6}>
+            <AccountRolesChart users={stats.users} isFiltered={isFiltered} />
+          </Col>
+        </Row>
+      )}
     </div>
   );
 }

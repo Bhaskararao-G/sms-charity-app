@@ -1,5 +1,20 @@
 
 import User from '../models/User.js';
+import MemberDetails from '../models/MemberDetails.js';
+import { recordDashboardActivity } from '../utils/dashboardActivity.js';
+
+async function recordMemberStatus(user, action, actor) {
+  try {
+    const member = await MemberDetails.findOne({ user: user._id }).select('memberId');
+    if (member) {
+      await recordDashboardActivity({
+        type: `member.${action}`, recordId: member._id, code: member.memberId, name: user.fullName, actor
+      });
+    }
+  } catch (error) {
+    console.error('Failed to prepare member activity:', error.message);
+  }
+}
 
 // 1. Get All Users
 export const getUsers = async (req, res) => {
@@ -130,14 +145,15 @@ export const updateUser = async (req, res) => {
 // 4. Archive User
 export const archiveUser = async (req, res) => {
   try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
+    const changed = await User.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'archived' } },
       { status: 'archived' },
       {
         returnDocument: 'after',
         runValidators: true
       }
     ).select('-password -resetPasswordToken -resetPasswordExpires');
+    const user = changed ?? await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({
@@ -145,6 +161,7 @@ export const archiveUser = async (req, res) => {
       });
     }
 
+    if (changed) await recordMemberStatus(user, 'archived', req.user._id);
     return res.status(200).json({
       message: 'User archived successfully',
       user
@@ -164,14 +181,15 @@ export const archiveUser = async (req, res) => {
 // 5. Activate User
 export const activateUser = async (req, res) => {
   try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
+    const changed = await User.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'active' } },
       { status: 'active' },
       {
         returnDocument: 'after',
         runValidators: true
       }
     ).select('-password -resetPasswordToken -resetPasswordExpires');
+    const user = changed ?? await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({
@@ -179,6 +197,7 @@ export const activateUser = async (req, res) => {
       });
     }
 
+    if (changed) await recordMemberStatus(user, 'restored', req.user._id);
     return res.status(200).json({
       message: 'User activated successfully',
       user

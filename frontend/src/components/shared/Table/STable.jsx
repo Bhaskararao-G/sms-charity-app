@@ -6,6 +6,7 @@ const STable = ({
   columns,
   data = [],
   rowKey = "id",
+  getRowClassName,
   emptyMessage = "No records found.",
   emptyClassName = "text-center text-muted py-4",
   responsive = true,
@@ -29,7 +30,7 @@ const STable = ({
     <tbody>
       {data.length > 0 ? (
         data.map((row, index) => (
-          <tr key={typeof rowKey === "function" ? rowKey(row) : row[rowKey]}>
+          <tr key={typeof rowKey === "function" ? rowKey(row) : row[rowKey]} className={getRowClassName?.(row)}>
             {columns.map((column) => (
               <td key={column.key} className={column.cellClassName}>
                 {column.render ? column.render(row, index) : row[column.key]}

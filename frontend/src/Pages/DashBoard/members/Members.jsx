@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "react-router-dom";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
 import MemberFormDialog from "./MemberFormDialog";
 import MemberViewDialog from "./MemberViewDialog";
@@ -20,7 +21,9 @@ function isMobileLayout() {
 }
 
 export default function Members() {
-  const model = useMembers();
+  const [searchParams] = useSearchParams();
+  const model = useMembers(searchParams.get("q") ?? "");
+  const highlightedId = searchParams.get("highlight");
   const [viewedMember, setViewedMember] = useState(null);
   const isMobile = useSyncExternalStore(subscribeToMobileLayout, isMobileLayout);
   const { pendingStatusChange, setPendingStatusChange, handleArchiveToggle } = model;
@@ -29,8 +32,8 @@ export default function Members() {
   return (
     <>
       {isMobile
-        ? <MembersMobileView model={model} onViewMember={setViewedMember} />
-        : <MembersDesktopView model={model} onViewMember={setViewedMember} />}
+        ? <MembersMobileView model={model} onViewMember={setViewedMember} highlightedId={highlightedId} />
+        : <MembersDesktopView model={model} onViewMember={setViewedMember} highlightedId={highlightedId} />}
       <MemberViewDialog member={viewedMember} contributionYear={model.contributionYear}
         onClose={() => setViewedMember(null)} />
       <MemberFormDialog model={model} />

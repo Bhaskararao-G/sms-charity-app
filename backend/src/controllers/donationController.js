@@ -7,6 +7,29 @@ import Organization from "../models/Organization.js";
 import { generateReceiptNumber } from "../utils/generateReceiptNumber.js";
 import PDFDocument from "pdfkit";
 import { activeAllocationTotal } from "../utils/donationFunding.js";
+import { recordDashboardActivity } from "../utils/dashboardActivity.js";
+
+async function recordDonationChange(action, donation, actor, { session, receiptNumber, donorName } = {}) {
+  try {
+    if (!donorName) {
+      const donor = donation.donorType === "individual"
+        ? await User.findById(donation.user).select("fullName").session(session ?? null)
+        : await Organization.findById(donation.organization).select("name").session(session ?? null);
+      donorName = donor?.fullName || donor?.name;
+    }
+    if (!receiptNumber) {
+      const receipt = await DonationReceipt.findOne({ donation: donation._id }).select("receiptNumber").session(session ?? null);
+      receiptNumber = receipt?.receiptNumber;
+    }
+    await recordDashboardActivity({
+      type: `donation.${action}`, recordId: donation._id, actor,
+      name: donorName || receiptNumber || "Donation", code: receiptNumber, amount: donation.amount,
+    }, session);
+  } catch (error) {
+    if (session) throw error;
+    console.error("Failed to prepare donation activity:", error.message);
+  }
+}
 
 // Create Donation
 export const createDonation = async (req, res) => {
@@ -52,6 +75,7 @@ export const createDonation = async (req, res) => {
       }
 
       let donorData = {};
+      let donorName;
       // Individual donor: user is User collection _id
       if (donorType === "individual") {
         if (!mongoose.Types.ObjectId.isValid(user || "")) {
@@ -78,6 +102,7 @@ export const createDonation = async (req, res) => {
         }
 
         donorData.user = existingUser._id;
+        donorName = existingUser.fullName;
       }
 
       // Organization donor
@@ -98,6 +123,7 @@ export const createDonation = async (req, res) => {
         }
 
         donorData.organization = existingOrganization._id;
+        donorName = existingOrganization.name;
       }
 
       const parsedDate = donationDate ? new Date(donationDate) : new Date();
@@ -134,6 +160,7 @@ export const createDonation = async (req, res) => {
         { session },
       );
 
+      await recordDonationChange("recorded", donation, req.user._id, { session, receiptNumber, donorName });
       result = { donation, receipt };
     });
 
@@ -221,6 +248,7 @@ export const updateDonation = async (req, res) => {
     }
 
     await donation.save();
+    await recordDonationChange("updated", donation, req.user._id, { receiptNumber: receipt.receiptNumber });
 
     return res.status(200).json({
       message: "Donation updated successfully",
@@ -881,6 +909,7 @@ export const archiveDonation = async (req, res) => {
     }
     donation.status = "archived";
     await donation.save();
+    await recordDonationChange("archived", donation, req.user._id);
 
     return res.status(200).json({
       message: "Donation archived successfully",
@@ -923,6 +952,7 @@ export const activateDonation = async (req, res) => {
 
     donation.status = "active";
     await donation.save();
+    await recordDonationChange("restored", donation, req.user._id);
 
     return res.status(200).json({
       message: "Donation activated successfully",

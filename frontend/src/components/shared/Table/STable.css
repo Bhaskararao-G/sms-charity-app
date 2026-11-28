@@ -10,3 +10,7 @@
   font-weight: 600;
   line-height: 1.25;
 }
+
+.shared-table > tbody > .activity-record-highlight > td {
+  --bs-table-bg: #eff6ff;
+}

@@ -1,0 +1,72 @@
+.recent-activities {
+  min-width: 0;
+}
+
+.recent-activities p { margin: 0; }
+
+.recent-activities-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .recent-activities--paired .overview-chart {
+    min-height: 0;
+  }
+
+  .recent-activities--paired .recent-activities-list {
+    flex: 1;
+    min-height: 0;
+    contain: size;
+    overflow: auto;
+  }
+}
+
+.recent-activities-list > li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.65rem;
+  padding-block: 0.65rem;
+  border-top: 1px solid #edf1f6;
+  overflow-wrap: anywhere;
+}
+
+.recent-activity-icon {
+  display: grid;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.recent-activity-icon--donation { background: #ecfdf5; color: #047857; }
+.recent-activity-icon--program { background: #f5f3ff; color: #6d28d9; }
+
+.recent-activity-link {
+  color: #193653;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.recent-activity-link:hover { text-decoration: underline; }
+.recent-activity-link span { display: block; font-weight: 500; }
+
+.recent-activity-details p,
+.recent-activity-time {
+  color: #4b5563;
+  font-size: 0.82rem;
+}
+
+.recent-activity-time span { display: block; }
+
+@media (max-width: 575px) {
+  .recent-activities-list > li {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    row-gap: 0.2rem;
+  }
+
+  .recent-activity-time { grid-column: 2; }
+}

@@ -22,13 +22,13 @@ const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
 const pageSize = 5;
 const indiaYear = new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" });
 
-export default function useMembers() {
+export default function useMembers(initialSearch = "") {
   const notify = useNotifications();
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [filters, setFilters] = useState(emptyMemberFilters);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);

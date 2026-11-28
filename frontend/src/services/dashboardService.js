@@ -17,3 +17,11 @@ export async function getDashboardStats({ dateFrom, dateTo } = {}) {
 
   return response.data;
 }
+
+export async function getDashboardActivities({ signal } = {}) {
+  const response = await axios.get(`${BASE_URL}/dashboard/activities`, {
+    headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+    signal,
+  });
+  return response.data.activities;
+}

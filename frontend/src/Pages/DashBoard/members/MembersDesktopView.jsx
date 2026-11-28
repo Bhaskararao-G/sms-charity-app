@@ -8,7 +8,7 @@ import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
 import { formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 
-export default function MembersDesktopView({ model, onViewMember }) {
+export default function MembersDesktopView({ model, onViewMember, highlightedId }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, handleFilterChange,
     currentPage, setCurrentPage, totalPages, totalMembers, openAddModal,
@@ -167,6 +167,7 @@ export default function MembersDesktopView({ model, onViewMember }) {
           columns={memberColumns}
           data={members}
           rowKey="id"
+          getRowClassName={(member) => member.id === highlightedId ? "activity-record-highlight" : undefined}
           className="members-table"
           emptyMessage="No members found."
           emptyClassName="members-empty"

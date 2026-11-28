@@ -11,6 +11,7 @@ import generateBeneficiaryId from '../utils/generateBeneficiaryId.js';
 import generateAllocationId from '../utils/generateAllocationId.js';
 import { activeAllocationTotal, lockDonationFunding } from '../utils/donationFunding.js';
 import { programClosureDate } from '../utils/programClosureDate.js';
+import { recordDashboardActivity } from '../utils/dashboardActivity.js';
 import { removeUploadedFiles, workflowMediaDir } from '../middleware/uploadMiddleware.js';
 
 const paymentMethods = ['cash', 'upi', 'bank_transfer', 'cheque'];
@@ -153,10 +154,15 @@ async function updateBudget(program, input, session) {
 }
 
 async function addActivity(program, event, actor, session, description = activityTitles[event], coordinator) {
-  return new ProgramActivity({
+  const activity = await new ProgramActivity({
     program: program._id, event, activityName: activityTitles[event], description, coordinator,
     activityDate: new Date(), location: program.location, status: 'completed', createdBy: actor,
   }).save({ session });
+  await recordDashboardActivity({
+    type: `program.${event}`, recordId: program.programId, name: program.programName, actor,
+    occurredAt: activity.activityDate,
+  }, session);
+  return activity;
 }
 
 async function findWorkflow(programId, session) {

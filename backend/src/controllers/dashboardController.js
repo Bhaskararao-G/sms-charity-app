@@ -1,6 +1,7 @@
 
 
 import User from "../models/User.js";
+import DashboardActivity from "../models/DashboardActivity.js";
 import Donation from "../models/Donation.js";
 import DonationAllocation from "../models/DonationAllocation.js";
 import Program from "../models/Program.js";
@@ -134,5 +135,24 @@ export const getDashboardStats = async (req, res) => {
       message: "Failed to fetch dashboard statistics",
       error: error.message,
     });
+  }
+};
+
+export const getDashboardActivities = async (req, res) => {
+  const { limit = '10' } = req.query;
+  if (typeof limit !== 'string' || !/^(?:[1-9]|[1-4][0-9]|50)$/.test(limit)) {
+    return res.status(400).json({ message: 'limit must be between 1 and 50' });
+  }
+
+  try {
+    const activities = await DashboardActivity.find()
+      .sort({ occurredAt: -1, _id: -1 })
+      .limit(Number(limit))
+      .populate('actor', 'fullName')
+      .lean();
+    return res.json({ activities });
+  } catch (error) {
+    console.error('Dashboard activities:', error);
+    return res.status(500).json({ message: 'Failed to fetch recent activities' });
   }
 };
