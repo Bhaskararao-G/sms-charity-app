@@ -4,10 +4,12 @@ import { FaArchive, FaEdit, FaFilter, FaPlus, FaSearch, FaTrashRestore } from "r
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import MemberFilterFields from "./MemberFilterFields";
-import { emptyMemberFilters } from "./memberOptions";
+import MembersStats from "./MembersStats";
+import PermanentIdStatus from "./PermanentIdStatus";
+import { emptyMemberFilters, formatYearlyDonation } from "./memberOptions";
 import "./MembersMobileView.css";
 
-function MemberCard({ member, onEdit, onStatusChange }) {
+function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
   const isArchived = member.status === "archived";
   const statusAction = isArchived ? "Restore" : "Archive";
   const StatusIcon = isArchived ? FaTrashRestore : FaArchive;
@@ -31,6 +33,8 @@ function MemberCard({ member, onEdit, onStatusChange }) {
         <div><dt>Blood group</dt><dd>{member.bloodGroup || "—"}</dd></div>
         <div><dt>Occupation</dt><dd>{member.occupation || "—"}</dd></div>
         <div><dt>Location</dt><dd>{location || "—"}</dd></div>
+        <div><dt>Yearly donated amount ({contributionYear})</dt><dd>{formatYearlyDonation(member.yearlyDonatedAmount)}</dd></div>
+        <div><dt>Permanent ID status ({contributionYear})</dt><dd><PermanentIdStatus completed={member.permanentIdCompleted} /></dd></div>
       </dl>
       <div className="mobile-member-actions">
         <SButton variant="outline-primary" onClick={() => onEdit(member)} aria-label={`Edit ${member.fullName}`}>
@@ -50,9 +54,9 @@ function MemberCard({ member, onEdit, onStatusChange }) {
 
 export default function MembersMobileView({ model }) {
   const {
-    members, loading, error, searchTerm, changeSearch, filters, users, applyFilters,
+    members, loading, error, searchTerm, changeSearch, filters, applyFilters,
     currentPage, setCurrentPage, totalPages, totalMembers, openAddModal, openEditModal,
-    setPendingStatusChange,
+    setPendingStatusChange, contributionYear, permanentIdsCompletedCount,
   } = model;
   const [draftFilters, setDraftFilters] = useState(null);
   const filterCount = Object.values(filters).filter(Boolean).length;
@@ -60,14 +64,14 @@ export default function MembersMobileView({ model }) {
   return (
     <section className="mobile-members" aria-labelledby="mobile-members-title">
       <header className="mobile-members-header">
-        <div>
-          <h1 id="mobile-members-title">Members</h1>
-          <p>{totalMembers} {totalMembers === 1 ? "member" : "members"}</p>
-        </div>
+        <h1 id="mobile-members-title">Members</h1>
         <SButton onClick={openAddModal}>
           <FaPlus aria-hidden="true" /> Add member
         </SButton>
       </header>
+
+      <MembersStats totalMembers={totalMembers} permanentIdsCompletedCount={permanentIdsCompletedCount}
+        contributionYear={contributionYear} />
 
       <div className="mobile-members-toolbar">
         <div className="mobile-members-search">
@@ -101,6 +105,7 @@ export default function MembersMobileView({ model }) {
               <MemberCard
                 key={member.id}
                 member={member}
+                contributionYear={contributionYear}
                 onEdit={openEditModal}
                 onStatusChange={setPendingStatusChange}
               />
@@ -139,7 +144,6 @@ export default function MembersMobileView({ model }) {
           >
             <MemberFilterFields
               filters={draftFilters ?? filters}
-              users={users}
               showLabels
               onChange={(name, value) => setDraftFilters((previous) => ({ ...previous, [name]: value }))}
             />

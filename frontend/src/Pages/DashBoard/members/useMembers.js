@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 import { getMembers, createMember, updateMember } from "../../../services/memberService";
-import { getUsers, archiveUser, activateUser } from "../../../services/userService";
+import { archiveUser, activateUser } from "../../../services/userService";
 import { emptyMemberFilters } from "./memberOptions";
 
 const emptyForm = {
@@ -20,6 +20,7 @@ const emptyForm = {
 
 const requiredFields = ["fullName", "email", "phoneNumber", "bloodGroup"];
 const pageSize = 5;
+const indiaYear = new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default function useMembers() {
   const notify = useNotifications();
@@ -35,9 +36,10 @@ export default function useMembers() {
   const [formData, setFormData] = useState(emptyForm);
   const [validationErrors, setValidationErrors] = useState({});
   const [totalMembers, setTotalMembers] = useState(0);
+  const [permanentIdsCompletedCount, setPermanentIdsCompletedCount] = useState(null);
+  const contributionYear = Number(indiaYear.format(new Date()));
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [users, setUsers] = useState([]);
   const [listRevision, setListRevision] = useState(0);
 
   const changeSearch = (value) => {
@@ -73,6 +75,7 @@ export default function useMembers() {
           ...filters,
           page: currentPage,
           limit: pageSize,
+          contributionYear,
         });
         if (ignore) return;
 
@@ -101,10 +104,13 @@ export default function useMembers() {
           pinCode: item.address?.pincode || "",
           createdBy: item.createdBy?.fullName || "",
           createdAt: item.createdAt,
+          yearlyDonatedAmount: item.yearlyDonatedAmount ?? null,
+          permanentIdCompleted: item.permanentIdCompleted ?? null,
         }));
 
         setMembers(formattedMembers);
         setTotalMembers(response.totalMembers);
+        setPermanentIdsCompletedCount(response.summary?.permanentIdsCompletedCount ?? null);
         setTotalPages(response.totalPages);
       } catch (err) {
         if (ignore) return;
@@ -119,25 +125,7 @@ export default function useMembers() {
     return () => {
       ignore = true;
     };
-  }, [searchTerm, filters, currentPage, listRevision]);
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await getUsers();
-
-        const adminUsers = (response.users || []).filter(
-          (user) => user.role === "admin",
-        );
-
-        setUsers(adminUsers);
-      } catch (err) {
-        console.error("Fetch Users Error:", err);
-      }
-    };
-
-    fetchUsers();
-  }, []);
+  }, [searchTerm, filters, currentPage, listRevision, contributionYear]);
 
   // =====================================
   // FIELD VALIDATION
@@ -391,11 +379,12 @@ export default function useMembers() {
     filters,
     handleFilterChange,
     applyFilters,
-    users,
     currentPage,
     setCurrentPage,
     totalPages,
     totalMembers,
+    permanentIdsCompletedCount,
+    contributionYear,
     isModalOpen,
     saving,
     editingId,

@@ -48,6 +48,8 @@ const donationSchema = new mongoose.Schema(
   { timestamps: true, optimisticConcurrency: true }
 );
 
+donationSchema.index({ user: 1, donorType: 1, status: 1, donationDate: 1 });
+
 const Donation = mongoose.model('Donation', donationSchema);
 
 export default Donation;

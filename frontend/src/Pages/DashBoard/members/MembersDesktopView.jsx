@@ -1,15 +1,18 @@
 import { Alert, Badge, Card, Form, Spinner } from "react-bootstrap";
-import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch, FaUsers } from "react-icons/fa";
+import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch } from "react-icons/fa";
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import STable from "../../../components/shared/Table/STable";
 import MemberFilterFields from "./MemberFilterFields";
+import MembersStats from "./MembersStats";
+import PermanentIdStatus from "./PermanentIdStatus";
+import { formatYearlyDonation } from "./memberOptions";
 
 export default function MembersDesktopView({ model }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, handleFilterChange,
-    users, currentPage, setCurrentPage, totalPages, totalMembers, openAddModal,
-    openEditModal, setPendingStatusChange,
+    currentPage, setCurrentPage, totalPages, totalMembers, openAddModal,
+    openEditModal, setPendingStatusChange, contributionYear, permanentIdsCompletedCount,
   } = model;
 
   const memberColumns = [
@@ -68,6 +71,16 @@ export default function MembersDesktopView({ model }) {
       ),
     },
     {
+      key: "yearlyDonatedAmount",
+      label: `Yearly donated amount (${contributionYear})`,
+      render: (member) => formatYearlyDonation(member.yearlyDonatedAmount),
+    },
+    {
+      key: "permanentIdCompleted",
+      label: `Permanent ID status (${contributionYear})`,
+      render: (member) => <PermanentIdStatus completed={member.permanentIdCompleted} />,
+    },
+    {
       key: "actions",
       label: "Actions",
       render: (member) => (
@@ -117,20 +130,8 @@ export default function MembersDesktopView({ model }) {
         </SButton>
       </div>
 
-      {/* STATISTICS */}
-      <div className="members-stats">
-        <Card className="member-stat-card">
-          <div className="stat-icon total-icon">
-            <FaUsers />
-          </div>
-
-          <div>
-            <h3 className="stat-number">{totalMembers}</h3>
-
-            <p className="stat-label">Total Members</p>
-          </div>
-        </Card>
-      </div>
+      <MembersStats totalMembers={totalMembers} permanentIdsCompletedCount={permanentIdsCompletedCount}
+        contributionYear={contributionYear} />
 
       {/* MEMBERS TABLE */}
       <Card className="members-card">
@@ -151,7 +152,7 @@ export default function MembersDesktopView({ model }) {
               />
             </div>
 
-            <MemberFilterFields filters={filters} users={users} onChange={handleFilterChange} />
+            <MemberFilterFields filters={filters} onChange={handleFilterChange} />
           </div>
         </div>
 

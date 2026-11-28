@@ -1,8 +1,45 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import MemberDetails from "../models/MemberDetails.js";
+import Donation from "../models/Donation.js";
 import { generateMemberId } from "../utils/generateMemberId.js";
 import mongoose from "mongoose";
+
+const annualTargetPaise = 120_000;
+const indiaOffsetMs = 330 * 60 * 1000;
+
+function contributionStages(year) {
+  const start = new Date(Date.UTC(year, 0, 1) - indiaOffsetMs);
+  const end = new Date(Date.UTC(year + 1, 0, 1) - indiaOffsetMs);
+
+  return [
+    {
+      $lookup: {
+        from: Donation.collection.name,
+        localField: "user._id",
+        foreignField: "user",
+        pipeline: [
+          { $match: { donorType: "individual", status: "active", donationDate: { $gte: start, $lt: end } } },
+          {
+            $group: {
+              _id: null,
+              paise: { $sum: { $round: [{ $multiply: [{ $toDecimal: "$amount" }, 100] }, 0] } },
+            },
+          },
+        ],
+        as: "annualContribution",
+      },
+    },
+    { $set: { annualContribution: { $ifNull: [{ $first: "$annualContribution.paise" }, 0] } } },
+    {
+      $set: {
+        yearlyDonatedAmount: { $toDouble: { $divide: ["$annualContribution", 100] } },
+        permanentIdCompleted: { $gte: ["$annualContribution", annualTargetPaise] },
+      },
+    },
+    { $unset: "annualContribution" },
+  ];
+}
 
 // 1. Admin Creates Member
 export const createMember = async (req, res) => {
@@ -111,9 +148,22 @@ export const getAllMemberDetails = async (req, res) => {
       dateFrom,
       dateTo,
       createdBy,
+      contributionYear,
+      permanentIdStatus,
       sortBy = "createdAt",
       sort = "desc",
     } = req.query;
+
+    if (contributionYear !== undefined && (typeof contributionYear !== "string" || !/^[1-9]\d{3}$/.test(contributionYear))) {
+      return res.status(400).json({ message: "contributionYear must be a four-digit year" });
+    }
+    const year = contributionYear === undefined ? null : Number(contributionYear);
+    if (permanentIdStatus && !["completed", "pending"].includes(permanentIdStatus)) {
+      return res.status(400).json({ message: "permanentIdStatus must be completed or pending" });
+    }
+    if (permanentIdStatus && year === null) {
+      return res.status(400).json({ message: "contributionYear is required when filtering by permanentIdStatus" });
+    }
 
     const pageNumber = Math.max(1, parseInt(page, 10) || 1);
     const limitNumber = Math.max(1, parseInt(limit, 10) || 10);
@@ -244,10 +294,21 @@ export const getAllMemberDetails = async (req, res) => {
       },
     });
 
+    if (year !== null) pipeline.push(...contributionStages(year));
+    if (permanentIdStatus) {
+      pipeline.push({ $match: { permanentIdCompleted: permanentIdStatus === "completed" } });
+    }
+
     // Total count and paginated data
     pipeline.push({
       $facet: {
-        metadata: [{ $count: "totalMembers" }],
+        metadata: year === null ? [{ $count: "totalMembers" }] : [{
+          $group: {
+            _id: null,
+            totalMembers: { $sum: 1 },
+            permanentIdsCompletedCount: { $sum: { $cond: ["$permanentIdCompleted", 1, 0] } },
+          },
+        }],
         members: [
           { $skip: (pageNumber - 1) * limitNumber },
           { $limit: limitNumber },
@@ -279,6 +340,7 @@ export const getAllMemberDetails = async (req, res) => {
 
     const members = result[0]?.members || [];
     const totalMembers = result[0]?.metadata[0]?.totalMembers || 0;
+    const summary = { permanentIdsCompletedCount: result[0]?.metadata[0]?.permanentIdsCompletedCount ?? 0 };
 
     return res.status(200).json({
       message: "Members fetched successfully",
@@ -287,6 +349,7 @@ export const getAllMemberDetails = async (req, res) => {
       totalPages: Math.ceil(totalMembers / limitNumber),
       limit: limitNumber,
       members,
+      ...(year !== null && { contributionYear: year, summary }),
     });
   } catch (error) {
     console.error("Get members error:", error);
