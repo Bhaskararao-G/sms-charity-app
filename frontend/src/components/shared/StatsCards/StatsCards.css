@@ -1,0 +1,70 @@
+.dashboard-stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.dashboard-stat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-stat-card--with-icon {
+  min-height: 4.75rem;
+  padding-inline-start: 4.625rem;
+}
+
+.dashboard-stat-icon {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: 50%;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 1.125rem;
+}
+
+.dashboard-stat-icon--green {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.dashboard-stat-icon--violet {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.dashboard-stat-icon--amber {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.dashboard-stat-card dt {
+  color: #4b5563;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dashboard-stat-card dd {
+  margin: 0.25rem 0 0;
+  color: #111827;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}

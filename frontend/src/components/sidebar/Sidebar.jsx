@@ -1,14 +1,12 @@
 import { Nav, Offcanvas } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
-import { FaHome, FaUsers, FaBox, FaShoppingCart, FaChartBar, FaCog } from "react-icons/fa";
+import { FaHome, FaUsers, FaBox, FaShoppingCart } from "react-icons/fa";
 
 const menuItems = [
   { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
   { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
   { name: "Donations", icon: <FaBox />, path: "/dashboard/donations" },
- { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
-  { name: "Reports", icon: <FaChartBar /> },
-  { name: "Settings", icon: <FaCog /> },
+  { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
 ];
 
 const Sidebar = ({ isOpen, onClose }) => (
@@ -30,11 +28,10 @@ const Sidebar = ({ isOpen, onClose }) => (
         {menuItems.map(({ name, icon, path, end }) => (
           <Nav.Link
             key={name}
-            as={path ? NavLink : "span"}
+            as={NavLink}
             to={path}
             end={end}
-            disabled={!path}
-            onClick={path ? onClose : undefined}
+            onClick={onClose}
             className="dashboard-sidebar-item"
           >
             <span className="dashboard-sidebar-icon" aria-hidden="true">{icon}</span>

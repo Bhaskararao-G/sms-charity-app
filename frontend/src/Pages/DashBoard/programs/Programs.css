@@ -26,46 +26,6 @@
 }
 
 /* ========================================
-   STATISTICS CARDS
-======================================== */
-
-.programs-stats {
-  @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4;
-}
-
-.program-stat-card {
-  @apply flex flex-row items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm;
-}
-
-.stat-icon {
-  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl;
-}
-
-.total-icon {
-  @apply bg-blue-50 text-blue-600;
-}
-
-.budget-icon {
-  @apply bg-purple-50 text-purple-600;
-}
-
-.allocated-icon {
-  @apply bg-orange-50 text-orange-600;
-}
-
-.remaining-icon {
-  @apply bg-emerald-50 text-emerald-600;
-}
-
-.stat-number {
-  @apply text-xl font-bold tracking-tight text-gray-900;
-}
-
-.stat-label {
-  @apply mt-1 text-sm font-medium text-gray-500;
-}
-
-/* ========================================
    PROGRAMS CARD
 ======================================== */
 
@@ -136,14 +96,6 @@
 }
 
 /* Program Name */
-
-.program-name-cell {
-  @apply flex min-w-0 items-center gap-3;
-}
-
-.program-avatar {
-  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-4 ring-blue-50;
-}
 
 .program-full-name {
   @apply font-semibold text-gray-800;
@@ -281,10 +233,6 @@
 
   .programs-title {
     @apply text-xl;
-  }
-
-  .program-stat-card {
-    @apply p-4;
   }
 
   .program-toolbar {

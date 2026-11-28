@@ -21,10 +21,12 @@ import {
   FaTrashRestore,
   FaSearch,
   FaHandHoldingHeart,
-  FaRupeeSign,
+  FaBuilding,
+  FaUser,
   FaDownload,
 } from "react-icons/fa";
 import STable from "../../../components/shared/Table/STable";
+import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import "./Donations.css";
 
 const emptyForm = {
@@ -38,6 +40,7 @@ const emptyForm = {
 };
 
 const requiredFields = ["donorType", "amount", "paymentMethod", "donationDate"];
+const emptyDonationSummary = { totalAmount: 0, individualAmount: 0, organizationAmount: 0 };
 
 const Donations = () => {
   const notify = useNotifications();
@@ -58,14 +61,7 @@ const Donations = () => {
   });
 
   const [totalDonations, setTotalDonations] = useState(0);
-  const [donationSummary, setDonationSummary] = useState({
-    totalCount: 0,
-    totalAmount: 0,
-    individualCount: 0,
-    individualAmount: 0,
-    organizationCount: 0,
-    organizationAmount: 0,
-  });
+  const [donationSummary, setDonationSummary] = useState(emptyDonationSummary);
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
@@ -114,16 +110,7 @@ const Donations = () => {
 
         setDonations(formattedDonations);
         setTotalDonations(response.totalDonations || 0);
-        setDonationSummary(
-          response.summary || {
-            totalCount: 0,
-            totalAmount: 0,
-            individualCount: 0,
-            individualAmount: 0,
-            organizationCount: 0,
-            organizationAmount: 0,
-          },
-        );
+        setDonationSummary(response.summary ?? emptyDonationSummary);
         setCurrentPage(response.currentPage || 1);
         setTotalPages(response.totalPages || 1);
       } catch (err) {
@@ -366,7 +353,7 @@ const Donations = () => {
         limit,
       });
 
-      setDonationSummary(response.summary);
+      setDonationSummary(response.summary ?? emptyDonationSummary);
 
       notify(
         isArchived
@@ -433,13 +420,8 @@ const Donations = () => {
       label: "Donor",
       render: (donation) => (
         <div className="donor-profile">
-          <div className="donor-avatar">
-            {(donation.donorName || "D").charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <span className="donor-name">{donation.donorName}</span>
-            <small>{donation.donorType}</small>
-          </div>
+          <span className="donor-name">{donation.donorName}</span>
+          <small>{donation.donorType}</small>
         </div>
       ),
     },
@@ -480,7 +462,7 @@ const Donations = () => {
             donation.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
-          {donation.status}
+          {donation.status ? donation.status[0].toUpperCase() + donation.status.slice(1) : "N/A"}
         </Badge>
       ),
     },
@@ -549,48 +531,12 @@ const Donations = () => {
         </SButton>
       </div>
 
-      <div className="donations-stats">
-        <Card className="donation-stat-card">
-          <div className="donation-stat-icon total-donations-icon">
-            <FaHandHoldingHeart />
-          </div>
-          <div>
-            <h3 className="donation-stat-number">
-              {donationSummary.totalCount}
-            </h3>
-            <p className="donation-stat-label">Total Donations</p>
-            <strong>{formatAmount(donationSummary.totalAmount)}</strong>
-          </div>
-        </Card>
+      <StatsCards label="Donation statistics" items={[
+        { label: "Total Donations", value: formatAmount(donationSummary.totalAmount), icon: FaHandHoldingHeart },
+        { label: "Individual Donations", value: formatAmount(donationSummary.individualAmount), icon: FaUser, tone: "green" },
+        { label: "Organization Donations", value: formatAmount(donationSummary.organizationAmount), icon: FaBuilding, tone: "violet" },
+      ]} />
 
-        <Card className="donation-stat-card">
-          <div className="donation-stat-icon total-amount-icon">
-            <FaRupeeSign />
-          </div>
-          <div>
-            <h3 className="donation-stat-number">
-              {donationSummary.individualCount}
-            </h3>
-            <p className="donation-stat-label">Individual Donations</p>
-            <strong>{formatAmount(donationSummary.individualAmount)}</strong>
-          </div>
-        </Card>
-
-        <Card className="donation-stat-card">
-          <div className="donation-stat-icon total-amount-icon">
-            <FaRupeeSign />
-          </div>
-          <div>
-            <h3 className="donation-stat-number">
-              {donationSummary.organizationCount}
-            </h3>
-            <p className="donation-stat-label">Organization Donations</p>
-            <strong>{formatAmount(donationSummary.organizationAmount)}</strong>
-          </div>
-        </Card>
-      </div>
-
-      {/* DONATIONS TABLE */}
       <Card className="donations-card">
         <div className="donation-toolbar">
           <h3 className="donation-section-title">All Donations</h3>

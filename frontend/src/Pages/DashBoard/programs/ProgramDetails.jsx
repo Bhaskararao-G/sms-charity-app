@@ -7,11 +7,14 @@ import {
   FaCalendarAlt,
   FaMapMarkerAlt,
   FaWallet,
+  FaCoins,
+  FaRupeeSign,
   FaBullseye,
   FaInfoCircle,
 } from "react-icons/fa";
 
 import SButton from "../../../components/shared/Button/Button";
+import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import { getProgramById } from "../../../services/programService";
 
 import "./ProgramDetails.css";
@@ -121,29 +124,11 @@ const ProgramDetails = () => {
       </div>
 
       <div className="program-details-summary">
-        <Card className="program-detail-stat">
-          <FaWallet />
-          <div>
-            <span>Total Budget</span>
-            <strong>{formatCurrency(budget)}</strong>
-          </div>
-        </Card>
-
-        <Card className="program-detail-stat">
-          <FaWallet />
-          <div>
-            <span>Allocated Amount</span>
-            <strong>{formatCurrency(allocated)}</strong>
-          </div>
-        </Card>
-
-        <Card className="program-detail-stat">
-          <FaWallet />
-          <div>
-            <span>Remaining Budget</span>
-            <strong>{formatCurrency(remaining)}</strong>
-          </div>
-        </Card>
+        <StatsCards label="Program budget statistics" items={[
+          { label: "Total Budget", value: formatCurrency(budget), icon: FaWallet, tone: "violet" },
+          { label: "Allocated Amount", value: formatCurrency(allocated), icon: FaCoins, tone: "amber" },
+          { label: "Remaining Budget", value: formatCurrency(remaining), icon: FaRupeeSign, tone: "green" },
+        ]} />
       </div>
 
       <Card className="program-details-card">

@@ -34,45 +34,12 @@
 }
 
 .program-details-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
-.program-detail-stat {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-}
-
-.program-detail-stat > svg {
-  flex-shrink: 0;
-  color: #2563eb;
-  font-size: 1.4rem;
-}
-
-.program-detail-stat div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.program-detail-stat span,
 .program-detail-field span {
   color: #6b7280;
   font-size: 0.8125rem;
-}
-
-.program-detail-stat strong {
-  color: #1f2937;
-  font-size: 1.1rem;
-  overflow-wrap: anywhere;
 }
 
 .program-details-card {
@@ -150,10 +117,6 @@
 }
 
 @media (max-width: 768px) {
-  .program-details-summary {
-    grid-template-columns: 1fr;
-  }
-
   .program-details-header {
     flex-wrap: wrap;
   }

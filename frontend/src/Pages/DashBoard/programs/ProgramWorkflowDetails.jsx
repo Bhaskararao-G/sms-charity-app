@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Form, Spinner } from "react-bootstrap";
-import { FaCheck, FaRegClock } from "react-icons/fa";
+import { FaCheck, FaCoins, FaRegClock, FaRupeeSign, FaWallet } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
+import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import { getProgramWorkflow, runProgramAction, uploadProgramMedia } from "../../../services/programService";
 import ProgramMediaGallery from "./ProgramMediaGallery";
 import ProgramMediaInput from "./ProgramMediaInput";
@@ -267,11 +268,11 @@ export default function ProgramWorkflowDetails({ programId }) {
         <h2 id="workflow-overview">Overview</h2>
         <p>{program.description}</p>
         {program.objectives.length > 0 && <div><h3>Objectives</h3><ul>{program.objectives.map((objective, index) => <li key={index}>{objective}</li>)}</ul></div>}
-        <dl className="program-workflow-metrics">
-          <div><dt>Program budget</dt><dd>{formatProgramAmount(program.budget)}</dd></div>
-          <div><dt>Amount disbursed</dt><dd>{formatProgramAmount(disbursed)}</dd></div>
-          <div><dt>Remaining budget</dt><dd>{formatProgramAmount(remainingBudget)}</dd></div>
-        </dl>
+        <StatsCards label="Program budget statistics" items={[
+          { label: "Program budget", value: formatProgramAmount(program.budget), icon: FaWallet, tone: "violet" },
+          { label: "Amount disbursed", value: formatProgramAmount(disbursed), icon: FaCoins, tone: "amber" },
+          { label: "Remaining budget", value: formatProgramAmount(remainingBudget), icon: FaRupeeSign, tone: "green" },
+        ]} />
         <p className="mb-0"><strong>Coordinators</strong> {coordinators.map((coordinator) => coordinator.fullName).join(", ") || "None"}</p>
       </section>
 

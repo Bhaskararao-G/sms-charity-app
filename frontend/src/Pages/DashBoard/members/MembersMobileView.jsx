@@ -6,7 +6,7 @@ import TablePagination from "../../../components/shared/Pagination/TablePaginati
 import MemberFilterFields from "./MemberFilterFields";
 import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
-import { emptyMemberFilters, formatYearlyDonation } from "./memberOptions";
+import { emptyMemberFilters, formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 import "./MembersMobileView.css";
 
 function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
@@ -18,13 +18,12 @@ function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
   return (
     <li className="mobile-member-card">
       <div className="mobile-member-card-header">
-        <span className="mobile-member-avatar" aria-hidden="true">{member.fullName.charAt(0).toUpperCase()}</span>
         <div className="mobile-member-identity">
           <h2>{member.fullName}</h2>
           <p>{member.memberId || "N/A"}</p>
         </div>
         <Badge bg="" className={`status-badge ${member.status === "active" ? "status-active" : "status-inactive"}`}>
-          {member.status || "N/A"}
+          {formatMemberStatus(member.status)}
         </Badge>
       </div>
       <dl className="mobile-member-details">

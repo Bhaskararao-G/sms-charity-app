@@ -8,6 +8,9 @@ import {
   FaTrashRestore,
   FaSearch,
   FaFolderOpen,
+  FaCoins,
+  FaRupeeSign,
+  FaWallet,
   FaEye,
 } from "react-icons/fa";
 
@@ -15,6 +18,7 @@ import SButton from "../../../components/shared/Button/Button";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import STable from "../../../components/shared/Table/STable";
+import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 
 import {
@@ -287,14 +291,7 @@ const Programs = () => {
     {
       key: "programName",
       label: "Program Name",
-      render: (program) => (
-        <div className="program-name-cell">
-          <div className="program-avatar">
-            {program.programName?.charAt(0).toUpperCase()}
-          </div>
-          <span className="program-full-name">{program.programName}</span>
-        </div>
-      ),
+      render: (program) => <span className="program-full-name">{program.programName}</span>,
     },
     {
       key: "location",
@@ -395,54 +392,12 @@ const Programs = () => {
         </SButton>
       </div>
 
-      {/* SUMMARY CARDS */}
-      <div className="programs-stats">
-        <Card className="program-stat-card">
-          <div className="stat-icon total-icon">
-            <FaFolderOpen />
-          </div>
-          <div>
-            <h3 className="stat-number">{totalPrograms}</h3>
-            <p className="stat-label">Total Programs</p>
-          </div>
-        </Card>
-
-        <Card className="program-stat-card">
-          <div className="stat-icon budget-icon">
-            <FaFolderOpen />
-          </div>
-          <div>
-            <h3 className="stat-number">
-              {formatCurrency(summary.totalBudget)}
-            </h3>
-            <p className="stat-label">Total Budget</p>
-          </div>
-        </Card>
-
-        <Card className="program-stat-card">
-          <div className="stat-icon allocated-icon">
-            <FaFolderOpen />
-          </div>
-          <div>
-            <h3 className="stat-number">
-              {formatCurrency(summary.totalAllocatedAmount)}
-            </h3>
-            <p className="stat-label">Allocated Amount</p>
-          </div>
-        </Card>
-
-        <Card className="program-stat-card">
-          <div className="stat-icon remaining-icon">
-            <FaFolderOpen />
-          </div>
-          <div>
-            <h3 className="stat-number">
-              {formatCurrency(summary.remainingBudget)}
-            </h3>
-            <p className="stat-label">Remaining Budget</p>
-          </div>
-        </Card>
-      </div>
+      <StatsCards label="Program statistics" items={[
+        { label: "Total Programs", value: totalPrograms, icon: FaFolderOpen },
+        { label: "Total Budget", value: formatCurrency(summary.totalBudget), icon: FaWallet, tone: "violet" },
+        { label: "Allocated Amount", value: formatCurrency(summary.totalAllocatedAmount), icon: FaCoins, tone: "amber" },
+        { label: "Remaining Budget", value: formatCurrency(summary.remainingBudget), icon: FaRupeeSign, tone: "green" },
+      ]} />
 
       {/* PROGRAMS TABLE */}
       <Card className="programs-card">

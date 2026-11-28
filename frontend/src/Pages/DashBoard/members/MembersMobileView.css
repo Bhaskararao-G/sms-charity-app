@@ -84,18 +84,6 @@
   gap: 0.6rem;
 }
 
-.mobile-member-avatar {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #dbeafe;
-  color: #1d4ed8;
-  font-weight: 700;
-}
-
 .mobile-member-identity {
   flex: 1;
   min-width: 0;
@@ -113,10 +101,6 @@
   margin: 0.15rem 0 0;
   color: #4b5563;
   font-size: 0.75rem;
-}
-
-.mobile-member-card-header .status-badge {
-  text-transform: capitalize;
 }
 
 .mobile-member-details {

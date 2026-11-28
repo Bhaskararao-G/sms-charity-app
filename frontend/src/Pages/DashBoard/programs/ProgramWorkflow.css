@@ -77,8 +77,7 @@
   padding-inline: 0.25rem;
 }
 
-.program-workflow-grid,
-.program-workflow-metrics {
+.program-workflow-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 0.75rem;
@@ -88,22 +87,6 @@
 .program-workflow-section p {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.program-workflow-metrics {
-  margin: 0;
-}
-
-.program-workflow-metrics > div {
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #f2f6fc;
-}
-
-.program-workflow-metrics dd {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
 }
 
 .program-media-caption {

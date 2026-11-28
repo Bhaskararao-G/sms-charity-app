@@ -6,7 +6,7 @@ import STable from "../../../components/shared/Table/STable";
 import MemberFilterFields from "./MemberFilterFields";
 import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
-import { formatYearlyDonation } from "./memberOptions";
+import { formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 
 export default function MembersDesktopView({ model }) {
   const {
@@ -24,14 +24,7 @@ export default function MembersDesktopView({ model }) {
     {
       key: "fullName",
       label: "Member",
-      render: (member) => (
-        <div className="member-name">
-          <div className="member-avatar">
-            {member.fullName.charAt(0).toUpperCase()}
-          </div>
-          <span className="member-full-name">{member.fullName}</span>
-        </div>
-      ),
+      render: (member) => <span className="member-full-name">{member.fullName}</span>,
     },
     { key: "email", label: "Email" },
     { key: "phoneNumber", label: "Phone" },
@@ -43,11 +36,6 @@ export default function MembersDesktopView({ model }) {
       ),
     },
     {
-      key: "occupation",
-      label: "Occupation",
-      render: (member) => member.occupation || "N/A",
-    },
-    {
       key: "status",
       label: "Status",
       render: (member) => (
@@ -56,7 +44,7 @@ export default function MembersDesktopView({ model }) {
             member.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
-          {member.status || "N/A"}
+          {formatMemberStatus(member.status)}
         </Badge>
       ),
     },

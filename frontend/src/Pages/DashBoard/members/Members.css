@@ -25,50 +25,6 @@
 }
 
 /* ========================================
-   STATISTICS CARDS
-======================================== */
-
-.members-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  max-width: 42rem;
-}
-
-.member-stat-card {
-  @apply flex w-full flex-row items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm sm:max-w-xs;
-}
-
-.members-stats .stat-number,
-.members-stats .stat-label {
-  margin-bottom: 0;
-}
-
-.stat-icon {
-  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl;
-}
-
-.total-icon {
-  @apply bg-blue-50 text-blue-600;
-}
-
-.active-icon {
-  @apply bg-emerald-50 text-emerald-600;
-}
-
-.inactive-icon {
-  @apply bg-red-50 text-red-600;
-}
-
-.stat-number {
-  @apply text-2xl font-bold tracking-tight text-gray-900;
-}
-
-.stat-label {
-  @apply mt-1 text-sm font-medium text-gray-500;
-}
-
-/* ========================================
    MEMBERS CARD
 ======================================== */
 
@@ -160,14 +116,6 @@
    MEMBER PROFILE
 ======================================== */
 
-.member-name {
-  @apply flex items-center gap-3;
-}
-
-.member-avatar {
-  @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700 ring-4 ring-blue-50;
-}
-
 .member-full-name {
   @apply font-semibold text-gray-800;
 }
@@ -223,12 +171,6 @@
   @apply bg-amber-50 text-amber-800;
 }
 
-@media (max-width: 479px) {
-  .members-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ========================================
    ACTION BUTTONS
 ======================================== */
@@ -280,10 +222,6 @@
 
   .members-title {
     @apply text-xl;
-  }
-
-  .member-stat-card {
-    @apply p-4;
   }
 
   .member-toolbar {
