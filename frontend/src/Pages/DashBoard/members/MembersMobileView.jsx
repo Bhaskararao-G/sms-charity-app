@@ -20,7 +20,7 @@ function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange }
       <div className="mobile-member-card-header">
         <div className="mobile-member-identity">
           <h2>{member.fullName}</h2>
-          <p>{member.memberId || "N/A"}</p>
+          <span className="dashboard-record-id">{member.memberId || "N/A"}</span>
         </div>
         <Badge bg="" className={`status-badge ${member.status === "active" ? "status-active" : "status-inactive"}`}>
           {formatMemberStatus(member.status)}
@@ -32,7 +32,10 @@ function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange }
         <div><dt>Blood group</dt><dd>{member.bloodGroup || "—"}</dd></div>
         <div><dt>Occupation</dt><dd>{member.occupation || "—"}</dd></div>
         <div><dt>Location</dt><dd>{location || "—"}</dd></div>
-        <div><dt>Yearly donated amount ({contributionYear})</dt><dd>{formatYearlyDonation(member.yearlyDonatedAmount)}</dd></div>
+        <div>
+          <dt>Yearly donated amount ({contributionYear})</dt>
+          <dd><strong className="dashboard-record-amount">{formatYearlyDonation(member.yearlyDonatedAmount)}</strong></dd>
+        </div>
         <div><dt>Permanent ID status ({contributionYear})</dt><dd><PermanentIdStatus completed={member.permanentIdCompleted} /></dd></div>
       </dl>
       <div className="mobile-member-actions">

@@ -419,17 +419,17 @@ const Donations = () => {
       key: "donorName",
       label: "Donor",
       render: (donation) => (
-        <div className="donor-profile">
+        <>
           <span className="donor-name">{donation.donorName}</span>
-          <small>{donation.donorType}</small>
-        </div>
+          <small className="dashboard-record-subtitle">{donation.donorType}</small>
+        </>
       ),
     },
     {
       key: "amount",
       label: "Amount",
       render: (donation) => (
-        <strong className="donation-amount">
+        <strong className="dashboard-record-amount">
           {formatAmount(donation.amount)}
         </strong>
       ),

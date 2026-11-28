@@ -92,14 +92,6 @@
   @apply block font-semibold text-gray-800;
 }
 
-.donor-profile small {
-  @apply mt-1 block capitalize text-gray-400;
-}
-
-.donation-amount {
-  @apply whitespace-nowrap font-bold text-emerald-700;
-}
-
 .payment-badge {
   @apply inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold capitalize text-blue-700;
 }

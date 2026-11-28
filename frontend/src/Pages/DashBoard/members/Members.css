@@ -117,7 +117,7 @@
 ======================================== */
 
 .member-full-name {
-  @apply font-semibold text-gray-800;
+  @apply block font-semibold text-gray-800;
 }
 
 .blood-group-badge {

@@ -26,3 +26,15 @@ body {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.dashboard-record-id {
+  @apply whitespace-nowrap text-xs font-semibold text-blue-600;
+}
+
+.dashboard-record-amount {
+  @apply whitespace-nowrap font-bold text-emerald-700;
+}
+
+.dashboard-record-subtitle {
+  @apply mt-1 block capitalize text-gray-400;
+}

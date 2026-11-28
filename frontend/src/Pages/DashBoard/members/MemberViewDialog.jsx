@@ -7,7 +7,7 @@ const memberDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZ
 
 export default function MemberViewDialog({ member, contributionYear, onClose }) {
   const fields = member ? [
-    ["Member ID", member.memberId],
+    ["Member ID", member.memberId && <span className="dashboard-record-id">{member.memberId}</span>],
     ["Account status", formatMemberStatus(member.status)],
     ["Email", member.email],
     ["Phone", member.phoneNumber],
@@ -16,7 +16,10 @@ export default function MemberViewDialog({ member, contributionYear, onClose }) 
     ["Education", member.education],
     ["Occupation", member.occupation],
     ["Address", [member.village, member.city, member.district, member.state, member.pinCode].filter(Boolean).join(", ")],
-    [`Yearly donated amount (${contributionYear})`, formatYearlyDonation(member.yearlyDonatedAmount)],
+    [
+      `Yearly donated amount (${contributionYear})`,
+      <strong className="dashboard-record-amount">{formatYearlyDonation(member.yearlyDonatedAmount)}</strong>,
+    ],
     [`Permanent ID status (${contributionYear})`, <PermanentIdStatus completed={member.permanentIdCompleted} />],
     ["Created by", member.createdBy],
     ["Created on", member.createdAt && memberDate.format(new Date(member.createdAt))],

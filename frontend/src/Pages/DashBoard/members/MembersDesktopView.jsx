@@ -19,12 +19,17 @@ export default function MembersDesktopView({ model, onViewMember }) {
     {
       key: "memberId",
       label: "Member ID",
-      render: (member) => member.memberId || "N/A",
+      render: (member) => <span className="dashboard-record-id">{member.memberId || "N/A"}</span>,
     },
     {
       key: "fullName",
       label: "Member",
-      render: (member) => <span className="member-full-name">{member.fullName}</span>,
+      render: (member) => (
+        <>
+          <span className="member-full-name">{member.fullName}</span>
+          {member.role && <small className="dashboard-record-subtitle">{member.role}</small>}
+        </>
+      ),
     },
     { key: "email", label: "Email" },
     { key: "phoneNumber", label: "Phone" },
@@ -61,7 +66,9 @@ export default function MembersDesktopView({ model, onViewMember }) {
     {
       key: "yearlyDonatedAmount",
       label: `Yearly donated amount (${contributionYear})`,
-      render: (member) => formatYearlyDonation(member.yearlyDonatedAmount),
+      render: (member) => (
+        <strong className="dashboard-record-amount">{formatYearlyDonation(member.yearlyDonatedAmount)}</strong>
+      ),
     },
     {
       key: "permanentIdCompleted",

@@ -285,7 +285,7 @@ const Programs = () => {
       key: "programId",
       label: "Program ID",
       render: (program) => (
-        <span className="program-id">{program.programId}</span>
+        <span className="dashboard-record-id">{program.programId}</span>
       ),
     },
     {
@@ -312,7 +312,7 @@ const Programs = () => {
     {
       key: "budget",
       label: "Budget",
-      render: (program) => formatCurrency(program.budget),
+      render: (program) => <strong className="dashboard-record-amount">{formatCurrency(program.budget)}</strong>,
     },
     {
       key: "status",
