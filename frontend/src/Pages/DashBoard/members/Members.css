@@ -125,7 +125,7 @@
 }
 
 .members-table th:last-child {
-  width: 124px;
+  width: 144px;
 }
 /* Phone Number - compact */
 .members-table th:nth-child(5),
@@ -177,6 +177,30 @@
 
 .action-buttons {
   @apply flex items-center justify-center gap-2;
+}
+
+.members-table .member-view-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200;
+}
+
+.member-view-name {
+  @apply mb-3 text-lg font-semibold text-gray-900;
+}
+
+.member-view-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.875rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-view-fields dt {
+  @apply text-sm font-semibold text-gray-600;
+}
+
+.member-view-fields dd {
+  @apply mt-1 mb-0 text-gray-900;
 }
 
 .edit-btn {

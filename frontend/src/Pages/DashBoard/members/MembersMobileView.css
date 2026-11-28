@@ -134,6 +134,10 @@
   gap: 0.5rem;
 }
 
+.mobile-member-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+}
+
 .mobile-members-loading,
 .mobile-members-empty {
   margin: 0;

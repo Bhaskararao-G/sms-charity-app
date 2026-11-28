@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
 import MemberFormDialog from "./MemberFormDialog";
+import MemberViewDialog from "./MemberViewDialog";
 import MembersDesktopView from "./MembersDesktopView";
 import MembersMobileView from "./MembersMobileView";
 import useMembers from "./useMembers";
@@ -20,13 +21,18 @@ function isMobileLayout() {
 
 export default function Members() {
   const model = useMembers();
+  const [viewedMember, setViewedMember] = useState(null);
   const isMobile = useSyncExternalStore(subscribeToMobileLayout, isMobileLayout);
   const { pendingStatusChange, setPendingStatusChange, handleArchiveToggle } = model;
   const action = pendingStatusChange?.status === "archived" ? "Restore" : "Archive";
 
   return (
     <>
-      {isMobile ? <MembersMobileView model={model} /> : <MembersDesktopView model={model} />}
+      {isMobile
+        ? <MembersMobileView model={model} onViewMember={setViewedMember} />
+        : <MembersDesktopView model={model} onViewMember={setViewedMember} />}
+      <MemberViewDialog member={viewedMember} contributionYear={model.contributionYear}
+        onClose={() => setViewedMember(null)} />
       <MemberFormDialog model={model} />
       <ConfirmationModal
         title={`${action} member`}

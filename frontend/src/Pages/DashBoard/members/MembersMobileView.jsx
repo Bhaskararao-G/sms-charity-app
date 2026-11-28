@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Badge, Form, Offcanvas, Spinner } from "react-bootstrap";
-import { FaArchive, FaEdit, FaFilter, FaPlus, FaSearch, FaTrashRestore } from "react-icons/fa";
+import { FaArchive, FaEdit, FaEye, FaFilter, FaPlus, FaSearch, FaTrashRestore } from "react-icons/fa";
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import MemberFilterFields from "./MemberFilterFields";
@@ -9,7 +9,7 @@ import PermanentIdStatus from "./PermanentIdStatus";
 import { emptyMemberFilters, formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 import "./MembersMobileView.css";
 
-function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
+function MemberCard({ member, contributionYear, onView, onEdit, onStatusChange }) {
   const isArchived = member.status === "archived";
   const statusAction = isArchived ? "Restore" : "Archive";
   const StatusIcon = isArchived ? FaTrashRestore : FaArchive;
@@ -36,6 +36,9 @@ function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
         <div><dt>Permanent ID status ({contributionYear})</dt><dd><PermanentIdStatus completed={member.permanentIdCompleted} /></dd></div>
       </dl>
       <div className="mobile-member-actions">
+        <SButton variant="outline-secondary" onClick={() => onView(member)} aria-label={`View ${member.fullName}`}>
+          <FaEye aria-hidden="true" /> View
+        </SButton>
         <SButton variant="outline-primary" onClick={() => onEdit(member)} aria-label={`Edit ${member.fullName}`}>
           <FaEdit aria-hidden="true" /> Edit
         </SButton>
@@ -51,7 +54,7 @@ function MemberCard({ member, contributionYear, onEdit, onStatusChange }) {
   );
 }
 
-export default function MembersMobileView({ model }) {
+export default function MembersMobileView({ model, onViewMember }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, applyFilters,
     currentPage, setCurrentPage, totalPages, totalMembers, openAddModal, openEditModal,
@@ -105,6 +108,7 @@ export default function MembersMobileView({ model }) {
                 key={member.id}
                 member={member}
                 contributionYear={contributionYear}
+                onView={onViewMember}
                 onEdit={openEditModal}
                 onStatusChange={setPendingStatusChange}
               />

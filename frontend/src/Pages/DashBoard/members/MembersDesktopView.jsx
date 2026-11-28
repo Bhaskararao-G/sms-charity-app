@@ -1,5 +1,5 @@
 import { Alert, Badge, Card, Form, Spinner } from "react-bootstrap";
-import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch } from "react-icons/fa";
+import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch, FaEye } from "react-icons/fa";
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import STable from "../../../components/shared/Table/STable";
@@ -8,7 +8,7 @@ import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
 import { formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 
-export default function MembersDesktopView({ model }) {
+export default function MembersDesktopView({ model, onViewMember }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, handleFilterChange,
     currentPage, setCurrentPage, totalPages, totalMembers, openAddModal,
@@ -73,6 +73,11 @@ export default function MembersDesktopView({ model }) {
       label: "Actions",
       render: (member) => (
         <div className="action-buttons">
+          <SButton variant="plain" className="member-view-btn" onClick={() => onViewMember(member)}
+            title="View member" aria-label={`View ${member.fullName}`}
+          >
+            <FaEye aria-hidden="true" />
+          </SButton>
           <SButton
             variant="plain"
             className="edit-btn"
