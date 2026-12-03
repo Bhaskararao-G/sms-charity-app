@@ -1,0 +1,165 @@
+
+
+@import "tailwindcss";
+
+/* PAGE */
+.expense-categories-page {
+  @apply space-y-6;
+}
+
+/* HEADER */
+.expense-categories-header {
+  @apply flex flex-col justify-between gap-4 sm:flex-row sm:items-center;
+}
+
+.expense-categories-title {
+  @apply text-2xl font-bold tracking-tight text-gray-900;
+}
+
+.expense-categories-subtitle {
+  @apply mt-1 text-sm text-gray-500;
+}
+
+/* TABLE CARD */
+.expense-categories-card {
+  @apply overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm;
+}
+
+.expense-categories-card .card-body {
+  @apply p-0;
+}
+
+/* TOOLBAR */
+.expense-category-toolbar {
+  @apply flex flex-col gap-4 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between;
+}
+
+.expense-category-search {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.expense-category-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  z-index: 1;
+}
+
+.expense-category-search input {
+  @apply w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-50;
+}
+
+.expense-category-filter {
+  @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-50;
+  padding-inline-end: 2.25rem;
+  flex: 1 1 130px;
+  min-width: 120px;
+  cursor: pointer;
+}
+
+/* TABLE */
+.expense-categories-card .table-responsive {
+  @apply overflow-x-auto;
+}
+
+.expense-categories-card table {
+  @apply w-full min-w-[850px] text-left mb-0;
+}
+
+.expense-categories-card table th,
+.expense-categories-card table td {
+  @apply px-3;
+}
+
+.expense-categories-card table th {
+  @apply bg-gray-50 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500;
+}
+
+.expense-categories-card table td {
+  @apply py-3 text-xs text-gray-600;
+}
+
+.expense-categories-card table tbody tr {
+  @apply border-b border-gray-200 transition-colors duration-200 hover:bg-blue-50/40;
+}
+
+/* STATUS */
+.expense-category-status {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize;
+}
+
+.expense-category-status.active {
+  @apply bg-emerald-50 text-emerald-700;
+}
+
+.expense-category-status.inactive {
+  @apply bg-red-50 text-red-600;
+}
+
+/* ACTION BUTTONS */
+.expense-category-actions {
+  @apply flex items-center justify-center gap-2;
+}
+
+.expense-category-edit-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 hover:bg-blue-600 hover:text-white;
+}
+
+.expense-category-archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-600 transition-all duration-200 hover:bg-orange-600 hover:text-white;
+}
+
+.expense-category-activate-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-600 transition-all duration-200 hover:bg-green-600 hover:text-white;
+}
+
+/* EMPTY STATE */
+.expense-categories-empty {
+  @apply py-10 text-center text-sm font-medium text-gray-400;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .expense-categories-page {
+    @apply space-y-5;
+  }
+
+  .expense-categories-header {
+    @apply items-stretch;
+  }
+
+  .expense-categories-title {
+    @apply text-xl;
+  }
+
+  .expense-category-toolbar {
+    @apply p-4;
+  }
+
+  .expense-category-toolbar {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .expense-category-search,
+  .expense-category-filter {
+    width: 100%;
+    min-width: 0;
+  }
+}
+/* EXPENSE CATEGORY FORM - VERTICAL LAYOUT */
+#expense-category-form {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+}
+
+#expense-category-form .donation-field {
+  display: block !important;
+  width: 100% !important;
+  flex: 0 0 100% !important;
+}
