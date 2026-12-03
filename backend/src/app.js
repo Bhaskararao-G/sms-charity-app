@@ -16,7 +16,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import multer from "multer";
 import publicRoutes from "./routes/publicRoutes.js"
-
+import expenseCategoryRoutes from "./routes/expenseCategoryRoutes.js";
+import expenseTrackerRoutes from "./routes/expenseTrackerRoutes.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -58,10 +59,9 @@ app.use("/api/program-activities", programActivityRoutes);
 app.use("/api/program-documents", programDocumentRoutes);
 app.use("/api/program-beneficiaries", programBeneficiaryRoutes);
 app.use("/api/donation-allocations", donationAllocationRoutes);
-app.use('/api/program-beneficiaries', programBeneficiaryRoutes);
-app.use('/api/donation-allocations', donationAllocationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-
+app.use("/api/expense-categories", expenseCategoryRoutes);
+app.use("/api/expense-tracker", expenseTrackerRoutes);
 // Public routes
 app.use("/api/public",publicRoutes)
 
