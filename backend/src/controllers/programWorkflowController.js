@@ -676,6 +676,7 @@ async function verify(program, input, actor, session) {
     await beneficiary.save({ session });
   }
   program.budget = Math.max(wholePaise(program.budget, 0), approvedTotal) / 100;
+  program.allocatedAmount = approvedTotal / 100;
   program.verificationBudgetApplied = true;
   program.workflowState = "verified";
   program.status = "active";

@@ -1,0 +1,771 @@
+
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import {
+  FaPlus,
+  FaEdit,
+  FaArchive,
+  FaTrashRestore,
+  FaSearch,
+  FaTint,
+  FaTrash,
+} from "react-icons/fa";
+
+import { getMembers } from "../../../services/memberService";
+import {
+  getBloodDonations,
+  createBloodDonation,
+  updateBloodDonation,
+  deleteBloodDonation,
+  archiveBloodDonation,
+  activateBloodDonation,
+} from "../../../services/bloodDonationService";
+
+import SButton from "../../../components/shared/Button/Button";
+import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
+import TablePagination from "../../../components/shared/Pagination/TablePagination";
+import { useNotifications } from "../../../components/shared/Toast/useNotifications";
+import STable from "../../../components/shared/Table/STable";
+
+import "./BloodDonations.css";
+
+const emptyForm = {
+  donor: "",
+  beneficiaryName: "",
+  units: "",
+  donationDate: new Date().toISOString().slice(0, 10),
+  hospitalName: "",
+  notes: "",
+};
+
+const requiredFields = ["donor", "beneficiaryName", "donationDate"];
+
+const BloodDonations = () => {
+  const notify = useNotifications();
+
+  const [donations, setDonations] = useState([]);
+  const [members, setMembers] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState({
+    status: "",
+    bloodGroup: "",
+  });
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalDonations, setTotalDonations] = useState(0);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({ ...emptyForm });
+  const [validationErrors, setValidationErrors] = useState({});
+  const [pendingAction, setPendingAction] = useState(null);
+
+  const limit = 10;
+
+  const handleFilterChange = (name, value) => {
+    setFilters((prev) => ({ ...prev, [name]: value }));
+    setCurrentPage(1);
+  };
+
+  // Fetch members for donor dropdown
+  useEffect(() => {
+    let active = true;
+
+    const fetchMembers = async () => {
+      try {
+        setMembersLoading(true);
+
+        const response = await getMembers({
+          page: 1,
+          limit: 1000,
+          status: "active",
+        });
+
+        if (active) {
+          setMembers(response.members || []);
+        }
+      } catch (err) {
+        console.error("Fetch Members Error:", err);
+        if (active) {
+          notify(
+            err.response?.data?.message || "Failed to load members.",
+            "danger"
+          );
+        }
+      } finally {
+        if (active) setMembersLoading(false);
+      }
+    };
+
+    fetchMembers();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Fetch blood donations
+  const fetchBloodDonations = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await getBloodDonations({
+        q: searchTerm.trim(),
+        ...filters,
+        page: currentPage,
+        limit,
+      });
+
+      setDonations(response.donations || []);
+      setTotalDonations(response.totalDonations || 0);
+      setCurrentPage(response.currentPage || 1);
+      setTotalPages(response.totalPages || 1);
+    } catch (err) {
+      console.error("Fetch Blood Donations Error:", err);
+      setError(
+        err.response?.data?.message || "Failed to fetch blood donations."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [searchTerm, filters, currentPage]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchBloodDonations();
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [fetchBloodDonations]);
+
+  const validateField = (name, value) => {
+    const text = String(value ?? "").trim();
+
+    switch (name) {
+      case "donor":
+        return text ? "" : "Please select a donor.";
+
+      case "beneficiaryName":
+        return text ? "" : "Beneficiary name is required.";
+
+      case "donationDate":
+        if (!text) return "Donation date is required.";
+        return Number.isNaN(new Date(text).getTime())
+          ? "Please enter a valid date."
+          : "";
+
+      case "units":
+        if (!text) return "";
+        return Number(text) >= 1 && Number.isFinite(Number(text))
+          ? ""
+          : "Units must be at least 1.";
+
+      default:
+        return "";
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    [...requiredFields, "units"].forEach((field) => {
+      const message = validateField(field, formData[field]);
+      if (message) errors[field] = message;
+    });
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setValidationErrors((prev) => ({
+      ...prev,
+      [name]: validateField(name, value),
+    }));
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+
+    if ([...requiredFields, "units"].includes(name)) {
+      setValidationErrors((prev) => ({
+        ...prev,
+        [name]: validateField(name, value),
+      }));
+    }
+  };
+
+  const openAddModal = () => {
+    setEditingId(null);
+    setFormData({ ...emptyForm });
+    setValidationErrors({});
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (donation) => {
+    setEditingId(donation._id);
+
+    setFormData({
+      donor: donation.donor?._id || "",
+      beneficiaryName: donation.beneficiaryName || "",
+      units: donation.units == null ? "" : String(donation.units),
+      donationDate: donation.donationDate
+        ? new Date(donation.donationDate).toISOString().slice(0, 10)
+        : "",
+      hospitalName: donation.hospitalName || "",
+      notes: donation.notes || "",
+    });
+
+    setValidationErrors({});
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (saving) return;
+
+    setIsModalOpen(false);
+    setEditingId(null);
+    setFormData({ ...emptyForm });
+    setValidationErrors({});
+  };
+
+  // Create / Update
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    const donationData = {
+      donor: formData.donor,
+      beneficiaryName: formData.beneficiaryName.trim(),
+      donationDate: formData.donationDate,
+      hospitalName: formData.hospitalName.trim(),
+      notes: formData.notes.trim(),
+    };
+
+    // Units are optional. Send only when entered.
+    if (formData.units !== "") {
+      donationData.units = Number(formData.units);
+    }
+
+    try {
+      setSaving(true);
+
+      if (editingId) {
+        await updateBloodDonation(editingId, donationData);
+        notify("Blood donation updated successfully.", "success");
+      } else {
+        await createBloodDonation(donationData);
+        notify("Blood donation recorded successfully.", "success");
+      }
+
+      setIsModalOpen(false);
+      setEditingId(null);
+      setFormData({ ...emptyForm });
+      setValidationErrors({});
+      setCurrentPage(1);
+      setSearchTerm("");
+      setFilters({ status: "", bloodGroup: "" });
+
+      await fetchBloodDonations();
+    } catch (err) {
+      console.error("Save Blood Donation Error:", err);
+      notify(
+        err.response?.data?.message || "Failed to save blood donation.",
+        "danger"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Archive / Activate
+  const handleStatusToggle = async (donation) => {
+    try {
+      if (donation.status === "archived") {
+        await activateBloodDonation(donation._id);
+        notify("Blood donation activated successfully.", "success");
+      } else {
+        await archiveBloodDonation(donation._id);
+        notify("Blood donation archived successfully.", "success");
+      }
+
+      await fetchBloodDonations();
+    } catch (err) {
+      notify(
+        err.response?.data?.message || "Failed to update donation status.",
+        "danger"
+      );
+    }
+  };
+
+  // Delete
+  const handleDelete = async (donation) => {
+    try {
+      await deleteBloodDonation(donation._id);
+      notify("Blood donation deleted successfully.", "success");
+      await fetchBloodDonations();
+    } catch (err) {
+      notify(
+        err.response?.data?.message || "Failed to delete blood donation.",
+        "danger"
+      );
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+      ? "N/A"
+      : parsed.toLocaleDateString("en-IN");
+  };
+
+  const getDonorName = (donor) =>
+    donor?.user?.fullName || donor?.fullName || "N/A";
+
+  const bloodDonationColumns = [
+    {
+      key: "donor",
+      label: "Donor",
+      render: (donation) => (
+        <div>
+          <strong className="blood-donor-name">
+            {getDonorName(donation.donor)}
+          </strong>
+          <small className="blood-donor-id">
+            {donation.donor?.memberId || ""}
+          </small>
+        </div>
+      ),
+    },
+    {
+      key: "bloodGroup",
+      label: "Blood Group",
+      render: (donation) => (
+        <Badge bg="" className="blood-group-badge">
+          {donation.donor?.bloodGroup || "N/A"}
+        </Badge>
+      ),
+    },
+    {
+      key: "beneficiaryName",
+      label: "Beneficiary",
+      render: (donation) => donation.beneficiaryName || "N/A",
+    },
+    {
+      key: "units",
+      label: "Units",
+      render: (donation) =>
+        donation.units ? `${donation.units} unit(s)` : "N/A",
+    },
+    {
+      key: "donationDate",
+      label: "Donation Date",
+      render: (donation) => formatDate(donation.donationDate),
+    },
+    {
+      key: "hospitalName",
+      label: "Hospital",
+      render: (donation) => donation.hospitalName || "N/A",
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (donation) => (
+        <Badge
+          bg=""
+          className={`status-badge ${
+            donation.status === "active"
+              ? "status-active"
+              : "status-inactive"
+          }`}
+        >
+          {donation.status === "active"
+            ? "Active"
+            : donation.status === "archived"
+              ? "Archived"
+              : "Cancelled"}
+        </Badge>
+      ),
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (donation) => (
+        <div className="action-buttons">
+          <SButton
+            variant="plain"
+            className="edit-btn"
+            title="Edit blood donation"
+            onClick={() => openEditModal(donation)}
+          >
+            <FaEdit />
+          </SButton>
+
+          <SButton
+            variant="plain"
+            className={
+              donation.status === "archived" ? "retrieve-btn" : "archive-btn"
+            }
+            title={
+              donation.status === "archived"
+                ? "Activate donation"
+                : "Archive donation"
+            }
+            onClick={() =>
+              setPendingAction({ type: "status", donation })
+            }
+          >
+            {donation.status === "archived" ? (
+              <FaTrashRestore />
+            ) : (
+              <FaArchive />
+            )}
+          </SButton>
+
+          <SButton
+            variant="plain"
+            className="blood-donation-delete-btn"
+            title="Delete donation"
+            onClick={() =>
+              setPendingAction({ type: "delete", donation })
+            }
+          >
+            <FaTrash />
+          </SButton>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="blood-donations-page">
+      <div className="donations-header">
+        <div>
+          <h2 className="donations-title">Blood Donations</h2>
+          <p className="donations-subtitle">
+            Manage blood donors and beneficiary donation records.
+          </p>
+        </div>
+
+        <SButton variant="primary-action" onClick={openAddModal}>
+          <FaPlus aria-hidden="true" />
+          Add Blood Donation
+        </SButton>
+      </div>
+
+      <Card className="donations-card">
+        <div className="donation-toolbar">
+          <h3 className="donation-section-title">All Blood Donations</h3>
+
+          <div className="donation-toolbar-actions">
+            <div className="donation-search">
+              <FaSearch className="donation-search-icon" />
+              <Form.Control
+                type="text"
+                placeholder="Search blood donations..."
+                aria-label="Search blood donations"
+                className="donation-search-input"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+            </div>
+
+            <Form.Select
+              className="donation-filter"
+              value={filters.bloodGroup}
+              onChange={(e) =>
+                handleFilterChange("bloodGroup", e.target.value)
+              }
+              aria-label="Filter by blood group"
+            >
+              <option value="">All Blood Groups</option>
+              {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
+                (group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                )
+              )}
+            </Form.Select>
+
+            <Form.Select
+              className="donation-filter"
+              value={filters.status}
+              onChange={(e) => handleFilterChange("status", e.target.value)}
+              aria-label="Filter by status"
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+              <option value="cancelled">Cancelled</option>
+            </Form.Select>
+          </div>
+        </div>
+
+        {loading && (
+          <p className="px-3 pt-3 d-flex align-items-center gap-2" role="status">
+            <Spinner as="span" size="sm" />
+            Loading blood donations...
+          </p>
+        )}
+
+        {error && (
+          <Alert variant="danger" className="mx-3 mt-3">
+            {error}
+          </Alert>
+        )}
+
+        <STable
+          columns={bloodDonationColumns}
+          data={donations}
+          rowKey="_id"
+          className="blood-donations-table"
+          emptyMessage="No blood donations found."
+          emptyClassName="donations-empty"
+          aria-label="Blood Donations"
+        />
+
+        <TablePagination
+          page={currentPage}
+          totalPages={totalPages}
+          loading={loading}
+          onPageChange={setCurrentPage}
+          label="Blood donation pagination"
+          itemsShown={donations.length}
+          totalItems={totalDonations}
+          itemLabel="blood donations"
+        />
+      </Card>
+
+      {/* Add / Edit Modal */}
+      <Modal
+        show={isModalOpen}
+        onHide={closeModal}
+        backdrop={saving ? "static" : true}
+        keyboard={!saving}
+        centered
+        scrollable
+        aria-labelledby="blood-donation-form-title"
+      >
+        <Modal.Header closeButton={!saving}>
+          <div>
+            <Modal.Title as="h2" id="blood-donation-form-title">
+              {editingId ? "Edit Blood Donation" : "Add Blood Donation"}
+            </Modal.Title>
+            <p className="mb-0 small text-muted">
+              Enter the donor and beneficiary details.
+            </p>
+          </div>
+        </Modal.Header>
+
+        <Modal.Body
+          as={Form}
+          id="blood-donation-form"
+          className="dashboard-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          {/* Donor */}
+          <Form.Group className="mb-3">
+            <Form.Label className="donation-label">
+              Donor Name <span className="required-star">*</span>
+            </Form.Label>
+
+            <Form.Select
+              name="donor"
+              value={formData.donor}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              isInvalid={!!validationErrors.donor}
+              disabled={membersLoading}
+            >
+              <option value="">
+                {membersLoading ? "Loading members..." : "Select donor"}
+              </option>
+
+              {members.map((member) => (
+                <option key={member._id} value={member._id}>
+                  {member.user?.fullName ||
+                    member.fullName ||
+                    member.memberId ||
+                    "Member"}{" "}
+                  {member.memberId ? `(${member.memberId})` : ""}
+                </option>
+              ))}
+            </Form.Select>
+
+            <Form.Control.Feedback type="invalid">
+              {validationErrors.donor}
+            </Form.Control.Feedback>
+
+            {!membersLoading && members.length === 0 && (
+              <p className="donation-hint">
+                No active members available to select as a donor.
+              </p>
+            )}
+          </Form.Group>
+
+          {/* Beneficiary */}
+          <Form.Group className="mb-3">
+            <Form.Label className="donation-label">
+              Beneficiary Name <span className="required-star">*</span>
+            </Form.Label>
+            <Form.Control
+              type="text"
+              name="beneficiaryName"
+              placeholder="Enter beneficiary name"
+              value={formData.beneficiaryName}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              isInvalid={!!validationErrors.beneficiaryName}
+            />
+            <Form.Control.Feedback type="invalid">
+              {validationErrors.beneficiaryName}
+            </Form.Control.Feedback>
+          </Form.Group>
+
+          {/* Units */}
+          <Form.Group className="mb-3">
+            <Form.Label className="donation-label">Units (Optional)</Form.Label>
+            <Form.Control
+              type="number"
+              name="units"
+              min="1"
+              step="1"
+              placeholder="Enter number of units"
+              value={formData.units}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              isInvalid={!!validationErrors.units}
+            />
+            <Form.Control.Feedback type="invalid">
+              {validationErrors.units}
+            </Form.Control.Feedback>
+          </Form.Group>
+
+          {/* Donation Date */}
+          <Form.Group className="mb-3">
+            <Form.Label className="donation-label">
+              Donation Date <span className="required-star">*</span>
+            </Form.Label>
+            <Form.Control
+              type="date"
+              name="donationDate"
+              value={formData.donationDate}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              isInvalid={!!validationErrors.donationDate}
+            />
+            <Form.Control.Feedback type="invalid">
+              {validationErrors.donationDate}
+            </Form.Control.Feedback>
+          </Form.Group>
+
+          {/* Hospital */}
+          <Form.Group className="mb-3">
+            <Form.Label className="donation-label">Hospital Name</Form.Label>
+            <Form.Control
+              type="text"
+              name="hospitalName"
+              placeholder="Enter hospital name"
+              value={formData.hospitalName}
+              onChange={handleInputChange}
+            />
+          </Form.Group>
+
+          {/* Notes */}
+          <Form.Group className="dashboard-form-full-width">
+            <Form.Label className="donation-label">Notes</Form.Label>
+            <Form.Control
+              as="textarea"
+              rows={3}
+              name="notes"
+              value={formData.notes}
+              onChange={handleInputChange}
+              className="donation-textarea"
+              placeholder="Enter additional notes"
+            />
+          </Form.Group>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <SButton
+            variant="outline-secondary"
+            label="Cancel"
+            onClick={closeModal}
+            disabled={saving}
+          />
+          <SButton
+            type="submit"
+            form="blood-donation-form"
+            loading={saving}
+            label={editingId ? "Update Donation" : "Save Donation"}
+          />
+        </Modal.Footer>
+      </Modal>
+
+      {/* Confirmation */}
+      <ConfirmationModal
+        title={
+          pendingAction?.type === "delete"
+            ? "Delete blood donation"
+            : pendingAction?.donation?.status === "archived"
+              ? "Activate blood donation"
+              : "Archive blood donation"
+        }
+        message={
+          pendingAction?.type === "delete"
+            ? "Are you sure you want to permanently delete this blood donation?"
+            : pendingAction?.donation?.status === "archived"
+              ? "Are you sure you want to activate this blood donation?"
+              : "Are you sure you want to archive this blood donation?"
+        }
+        action={
+          !pendingAction
+            ? ""
+            : pendingAction.type === "delete"
+              ? "Delete"
+              : pendingAction.donation?.status === "archived"
+                ? "Activate"
+                : "Archive"
+        }
+        onCancel={() => setPendingAction(null)}
+        onConfirm={async () => {
+          const action = pendingAction;
+          if (!action) return;
+
+          setPendingAction(null);
+
+          if (action.type === "delete") {
+            await handleDelete(action.donation);
+          } else {
+            await handleStatusToggle(action.donation);
+          }
+        }}
+      />
+    </div>
+  );
+};
+
+export default BloodDonations;

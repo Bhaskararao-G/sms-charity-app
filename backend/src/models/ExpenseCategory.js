@@ -13,6 +13,11 @@ const expenseCategorySchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    color: {
+      type: String,
+      trim: true,
+      default: "#8B5CF6",
+    },
 
     status: {
       type: String,

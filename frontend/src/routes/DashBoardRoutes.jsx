@@ -8,12 +8,15 @@ import ProgramDetails from "../Pages/DashBoard/programs/ProgramDetails";
 import ProgramSetup from "../Pages/DashBoard/programs/ProgramSetup";
 import ExpenseCategories from "../Pages/DashBoard/expenses/ExpenseCategories";
 import ExpenseTracker from "../Pages/DashBoard/expenses/ExpenseTracker";
+import BloodDonations from "../Pages/DashBoard/bloodDonations/BloodDonations";
+
 const DashBoardRoutes = () => {
   return (
     <Routes>
        <Route index element={<DashboardHome />} />
       <Route path="members" element={<Members />} />
        <Route path="donations" element={<Donations />} />
+       <Route path="blood-donations" element={<BloodDonations />} />
         <Route path="programs" element={<Programs />} /> 
         <Route path="programs/new" element={<ProgramSetup />} />
         <Route path="programs/:programId/edit" element={<ProgramSetup />} />

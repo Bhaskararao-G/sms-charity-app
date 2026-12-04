@@ -59,52 +59,139 @@ function MetricCard({ label, value, icon: Icon, color }) {
   );
 }
 
-function DonationChart({ donations, isFiltered }) {
-  const { totalDonations, amountUsed, balanceAmount } = donations;
-  const ticks = getDonationAxis(Math.max(totalDonations, amountUsed));
-  const series = [
-    { label: "Recorded", value: totalDonations, color: "primary" },
-    { label: "Allocated", value: amountUsed, color: "success" },
-  ];
+function getFundDonutFill(categories, total) {
+  if (!total) return "#edf1f5";
+
+  let cumulative = 0;
+
+  const segments = categories
+    .filter((item) => item.amount > 0)
+    .map((item) => {
+      const start = (cumulative / total) * 100;
+      cumulative += item.amount;
+      const end = (cumulative / total) * 100;
+
+      return `${item.color} ${start}% ${end}%`;
+    });
+
+  return segments.length
+    ? `conic-gradient(${segments.join(", ")})`
+    : "#edf1f5";
+}
+
+function DonationChart({ fundBreakdown }) {
+  const {
+    totalDonations = 0,
+    totalExpenses = 0,
+    availableBalance = 0,
+    categories = [],
+  } = fundBreakdown || {};
+
+  const chartCategories = categories.filter(
+    (item) => Number(item.amount) > 0
+  );
+
+  const chartTotal = chartCategories.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0
+  );
+
+  const hasDeficit = availableBalance < 0;
 
   return (
-    <Card as="section" aria-labelledby="overview-donation-title" className="overview-card h-100">
+    <Card
+      as="section"
+      aria-labelledby="overview-donation-title"
+      className="overview-card h-100"
+    >
       <Card.Body className="overview-chart">
-        <h2 id="overview-donation-title">Donation allocation</h2>
-        <p className="overview-chart-description">Recorded donations and allocations in INR</p>
+        <h2 id="overview-donation-title">Donation Fund Breakdown</h2>
 
-        <div className="overview-fund-chart">
-          <div className="overview-fund-plot" aria-hidden="true">
-            <div className="overview-fund-axis">
-              {ticks.map((tick) => <span key={tick}>{axisMoneyFormat.format(tick)}</span>)}
-            </div>
-            <div className="overview-fund-bars">
-              {series.map(({ label, value, color }) => (
-                <span key={label} className={`overview-fund-bar bg-${color}`} style={{ height: `${(value / ticks[0]) * 100}%` }} />
-              ))}
+        <p className="overview-chart-description">
+          Donations, actual expenses and available balance
+        </p>
+
+        <div className="overview-donut-layout overview-fund-donut-layout">
+          <div
+            className="overview-donut overview-fund-donut"
+            style={{
+              backgroundImage: getFundDonutFill(
+                chartCategories,
+                chartTotal
+              ),
+            }}
+            role="img"
+            aria-label="Donation fund breakdown chart"
+          >
+            <div className="overview-donut-center">
+              <span>Total Donations</span>
+              <strong>{moneyFormat.format(totalDonations)}</strong>
             </div>
           </div>
-          <dl className="overview-fund-values">
-            {series.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{moneyFormat.format(value)}</dd>
-              </div>
-            ))}
+
+          <dl className="overview-legend overview-fund-legend">
+            {chartCategories.map((item) => {
+              const amount = Number(item.amount || 0);
+              const percentage =
+                chartTotal > 0
+                  ? (amount / chartTotal) * 100
+                  : 0;
+
+              return (
+                <div key={item.key || item.label}>
+                  <dt>
+                    <span
+                      className="overview-legend-dot"
+                      style={{ backgroundColor: item.color }}
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                  </dt>
+
+                  <dd>
+                    <strong>{moneyFormat.format(amount)}</strong>
+                    <span className="overview-fund-percentage">
+                      {percentage.toFixed(1)}%
+                    </span>
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </div>
 
-        <div className="overview-balance">
-          <span>{isFiltered ? "Net recorded movement" : "Unallocated recorded funds"}</span>
-          <strong className={balanceAmount < 0 ? "text-danger" : undefined}>
-            {moneyFormat.format(balanceAmount)}
-          </strong>
+        {chartCategories.length === 0 && (
+          <p className="text-muted small mb-0">
+            No expenses or available balance to display for this period.
+          </p>
+        )}
+
+        <div className="overview-fund-summary">
+          <div>
+            <span>Total Expenses</span>
+            <strong>{moneyFormat.format(totalExpenses)}</strong>
+          </div>
+
+          <div>
+            <span>Available Balance</span>
+            <strong
+              className={availableBalance < 0 ? "text-danger" : "text-success"}
+            >
+              {moneyFormat.format(availableBalance)}
+            </strong>
+          </div>
         </div>
+
+        {hasDeficit && (
+          <Alert variant="warning" className="mt-3 mb-0 small">
+            Expenses exceed recorded donations by{" "}
+            {moneyFormat.format(Math.abs(availableBalance))}.
+          </Alert>
+        )}
       </Card.Body>
     </Card>
   );
 }
-
 function BreakdownChart({ id, title, description, categories, donut = false }) {
   const total = categories.reduce((sum, { count }) => sum + count, 0);
 
@@ -152,7 +239,7 @@ function DashboardMetrics({ stats, isFiltered }) {
   return (
     <Row xs={1} sm={2} xl={4} className="g-3">
       <Col>
-        <MetricCard label={isFiltered ? "Accounts created" : "Total accounts"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" />
+        <MetricCard label={isFiltered ? "Accounts created" : "Total members"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" />
       </Col>
       <Col>
         <MetricCard label="Donations recorded" value={moneyFormat.format(donations.totalDonations)} icon={FaHandHoldingHeart} color="green" />
@@ -282,7 +369,7 @@ export default function DashboardHome() {
         </Col>
         {stats && (
           <Col xs={12} md={6}>
-            <DonationChart donations={stats.donations} isFiltered={isFiltered} />
+           <DonationChart fundBreakdown={stats.fundBreakdown} />
           </Col>
         )}
       </Row>
