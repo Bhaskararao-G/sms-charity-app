@@ -1,5 +1,31 @@
 import ExpenseCategory from "../models/ExpenseCategory.js";
+const EXPENSE_CATEGORY_COLORS = [
+  "#F59E0B", // Orange
+  "#8B5CF6", // Purple
+  "#EC4899", // Pink
+  "#06B6D4", // Cyan
+  "#EF4444", // Red
+  "#84CC16", // Lime
+  "#6366F1", // Indigo
+  "#14B8A6", // Teal
+  "#D946EF", // Magenta
+  "#A3A3A3", // Grey
+];
 
+const getNextCategoryColor = async () => {
+  const categories = await ExpenseCategory.find()
+    .select("color")
+    .lean();
+
+  const usedColors = new Set(
+    categories.map((item) => item.color).filter(Boolean)
+  );
+
+  return (
+    EXPENSE_CATEGORY_COLORS.find((color) => !usedColors.has(color)) ||
+    EXPENSE_CATEGORY_COLORS[categories.length % EXPENSE_CATEGORY_COLORS.length]
+  );
+};
 // 1. Create Expense Category
 export const createExpenseCategory = async (req, res) => {
   try {
@@ -20,10 +46,11 @@ export const createExpenseCategory = async (req, res) => {
         message: "Expense category already exists",
       });
     }
-
+const color = await getNextCategoryColor();
     const category = await ExpenseCategory.create({
       categoryName: categoryName.trim(),
       description: description?.trim() || "",
+        color,
     });
 
     return res.status(201).json({
