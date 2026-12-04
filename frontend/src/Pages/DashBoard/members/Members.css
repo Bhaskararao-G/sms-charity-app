@@ -288,10 +288,8 @@
 
 .member-table-photo,
 .member-table-photo-placeholder {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
+  width: 100px;
+  height: 100px;
 }
 
 .member-table-photo-placeholder {
