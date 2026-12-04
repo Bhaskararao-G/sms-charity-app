@@ -10,12 +10,18 @@ import {
   FaCog,
   FaChevronDown,
   FaTags,
+   FaTint,
 } from "react-icons/fa";
 
 const menuItems = [
   { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
   { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
   { name: "Donations", icon: <FaBox />, path: "/dashboard/donations" },
+   {
+    name: "Blood Donations",
+    icon: <FaTint />,
+    path: "/dashboard/blood-donations",
+  },
   { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
   {
     name: "Expense Tracker",

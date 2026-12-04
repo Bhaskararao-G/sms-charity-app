@@ -18,6 +18,7 @@ import multer from "multer";
 import publicRoutes from "./routes/publicRoutes.js"
 import expenseCategoryRoutes from "./routes/expenseCategoryRoutes.js";
 import expenseTrackerRoutes from "./routes/expenseTrackerRoutes.js";
+import bloodDonationRoutes from "./routes/bloodDonationRoutes.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -62,6 +63,7 @@ app.use("/api/donation-allocations", donationAllocationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use("/api/expense-categories", expenseCategoryRoutes);
 app.use("/api/expense-tracker", expenseTrackerRoutes);
+app.use("/api/blood-donations", bloodDonationRoutes);
 // Public routes
 app.use("/api/public",publicRoutes)
 
