@@ -51,7 +51,7 @@ const requiredFields = [
 ];
 
 const limit = 5;
-const emptySummary = { totalBudget: 0, totalAllocatedAmount: 0, remainingBudget: 0 };
+const emptySummary = {totalAllocatedAmount: 0 };
 
 const Programs = () => {
   const navigate = useNavigate();
@@ -394,9 +394,9 @@ const Programs = () => {
 
       <StatsCards label="Program statistics" items={[
         { label: "Total Programs", value: totalPrograms, icon: FaFolderOpen },
-        { label: "Total Budget", value: formatCurrency(summary.totalBudget), icon: FaWallet, tone: "violet" },
+        
         { label: "Allocated Amount", value: formatCurrency(summary.totalAllocatedAmount), icon: FaCoins, tone: "amber" },
-        { label: "Remaining Budget", value: formatCurrency(summary.remainingBudget), icon: FaRupeeSign, tone: "green" },
+        
       ]} />
 
       {/* PROGRAMS TABLE */}
