@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Nav, Offcanvas, Accordion } from "react-bootstrap";
-import { NavLink } from "react-router-dom";
+import { Nav, Offcanvas } from "react-bootstrap";
+import { NavLink, useMatch } from "react-router-dom";
 import {
   FaHome,
   FaUsers,
@@ -9,20 +9,21 @@ import {
   FaMoneyBillWave,
   FaCog,
   FaChevronDown,
+  FaChevronUp,
   FaTags,
-   FaTint,
+  FaTint,
 } from "react-icons/fa";
 
 const menuItems = [
   { name: "Dashboard", icon: <FaHome />, path: "/dashboard", end: true },
   { name: "Members", icon: <FaUsers />, path: "/dashboard/members" },
   { name: "Donations", icon: <FaBox />, path: "/dashboard/donations" },
-   {
+  { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
+  {
     name: "Blood Donations",
     icon: <FaTint />,
     path: "/dashboard/blood-donations",
   },
-  { name: "Programs", icon: <FaShoppingCart />, path: "/dashboard/programs" },
   {
     name: "Expense Tracker",
     icon: <FaMoneyBillWave />,
@@ -30,8 +31,11 @@ const menuItems = [
   },
 ];
 
+const expenseCategoriesPath = "/dashboard/expense-categories";
+
 const Sidebar = ({ isOpen, onClose }) => {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const expenseCategoriesMatch = useMatch(expenseCategoriesPath);
+  const [settingsOpen, setSettingsOpen] = useState(Boolean(expenseCategoriesMatch));
 
   return (
     <Offcanvas
@@ -71,36 +75,42 @@ const Sidebar = ({ isOpen, onClose }) => {
             </Nav.Link>
           ))}
 
-          {/* Settings Dropdown */}
-          <div className="dashboard-sidebar-settings">
-            <button
+          <Nav.Item>
+            <Nav.Link
+              as="button"
               type="button"
-              className="dashboard-sidebar-item settings-toggle"
-              onClick={() => setSettingsOpen(!settingsOpen)}
+              className="dashboard-sidebar-item w-100 text-start"
+              aria-expanded={settingsOpen}
+              aria-controls="dashboard-sidebar-settings"
+              onClick={() => setSettingsOpen((open) => !open)}
             >
-              <span className="dashboard-sidebar-icon">
+              <span className="dashboard-sidebar-icon" aria-hidden="true">
                 <FaCog />
               </span>
               <span>Settings</span>
-              <span className="settings-arrow">
-                <FaChevronDown />
+              <span className="ms-auto" aria-hidden="true">
+                {settingsOpen ? <FaChevronUp /> : <FaChevronDown />}
               </span>
-            </button>
+            </Nav.Link>
 
-            {settingsOpen && (
+            <div
+              id="dashboard-sidebar-settings"
+              className="ms-3 mt-2"
+              hidden={!settingsOpen}
+            >
               <Nav.Link
                 as={NavLink}
-                to="/dashboard/expense-categories"
+                to={expenseCategoriesPath}
                 onClick={onClose}
-                className="dashboard-sidebar-item settings-submenu"
+                className="dashboard-sidebar-item"
               >
-                <span className="dashboard-sidebar-icon">
+                <span className="dashboard-sidebar-icon" aria-hidden="true">
                   <FaTags />
                 </span>
                 <span>Expense Category</span>
               </Nav.Link>
-            )}
-          </div>
+            </div>
+          </Nav.Item>
         </Nav>
       </Offcanvas.Body>
     </Offcanvas>
