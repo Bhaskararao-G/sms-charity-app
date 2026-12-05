@@ -23,8 +23,8 @@ implemented by this documentation change; the routes below describe current beha
 
 Install and run from `backend/` using `npm install` and `npm run dev` (or
 `npm.cmd` if PowerShell blocks `npm.ps1`). Commands load `backend/.env` if present.
-Startup awaits MongoDB. The current `.env.example` only contains `PORT`;
-configure these variables:
+Startup awaits MongoDB. Copy `backend/.env.example` to `backend/.env` for local
+development or set the corresponding variables in the backend host's environment settings.
 
 ```dotenv
 PORT=5000
@@ -34,6 +34,9 @@ JWT_EXPIRES_IN=1d
 FRONTEND_URL=http://localhost:5173
 EMAIL_USER=your-sender@gmail.com
 EMAIL_PASS=your-smtp-credential
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
 | Variable | Purpose |
@@ -42,8 +45,9 @@ EMAIL_PASS=your-smtp-credential
 | `MONGODB_URI` | Database connection; donation creation uses transactions and requires a transaction-capable deployment such as a MongoDB replica set |
 | `JWT_SECRET` | Signs and verifies JWTs |
 | `JWT_EXPIRES_IN` | Optional lifetime; defaults to `1d` |
-| `FRONTEND_URL` | Frontend origin for reset links; omit a trailing slash |
+| `FRONTEND_URL` | Frontend origin for CORS and password reset links. Omit the trailing slash. |
 | `EMAIL_USER`, `EMAIL_PASS` | Password-reset mail credentials |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Backend Cloudinary media management credentials |
 
 Keep secrets on the backend. SMTP is fixed to `smtp.gmail.com`, port 587,
 `secure: false`. Uploads write to `src/uploads/program-documents` relative to
@@ -51,13 +55,16 @@ the working directory; run the server from `backend/`.
 
 ### Browser access and CORS
 
-Express now allows origin **`http://localhost:5173`**, methods GET, POST, PUT,
+Express allows the origin in `FRONTEND_URL` and defaults to `http://localhost:5173`
+when it is unset. It allows methods GET, POST, PUT,
 PATCH, DELETE, OPTIONS, and headers `Content-Type`, `Authorization`.
 CORS credentials are enabled; authentication still uses the bearer header.
-Vite has no API proxy: call the backend origin directly from the allowed origin,
-or configure a development proxy for relative `/api` URLs. Other frontend
-origins/ports need backend CORS changes or a same-origin reverse proxy.
-Express does not serve the frontend application.
+Copy `frontend/.env.example` to `frontend/.env` to set `VITE_API_ORIGIN`.
+Use the backend origin without `/api`, such as `http://localhost:5000` or your
+Render service URL. The frontend appends `/api` to API requests. Restart the
+Vite development server or rebuild the deployed frontend after changing these settings.
+`VITE_CLOUDINARY_CLOUD_NAME` and `VITE_CLOUDINARY_UPLOAD_PRESET` configure direct
+member photo uploads. All `VITE_` values are public in the browser bundle.
 
 `/uploads` serves public files before CORS middleware; successful file responses
 do not receive that middleware's CORS headers, affecting cross-origin fetches.

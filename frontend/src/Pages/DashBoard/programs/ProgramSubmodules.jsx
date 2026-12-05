@@ -16,6 +16,7 @@ import {
   getProgramCoordinators,
   updateCoordinatorStatus,
 } from "../../../services/programCoordinatorService";
+import { resolveApiFileUrl } from "../../../services/api";
 
 import {
   getProgramActivities,
@@ -647,7 +648,7 @@ const ProgramSubmodules = ({ programId }) => {
                   <td>
                     {item.fileUrl ? (
                       <a
-                        href={`http://localhost:5000${item.fileUrl}`}
+                        href={resolveApiFileUrl(item.fileUrl)}
                         target="_blank"
                         rel="noreferrer"
                       >

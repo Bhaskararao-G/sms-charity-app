@@ -25,7 +25,7 @@ cd backend
 npm install
 ```
 
-Configure `backend/.env` using the variables in the
+Copy `backend/.env.example` to `backend/.env` and fill in the values using the
 [API guide](docs/API.md#backend-configuration), then run `npm run dev` from
 `backend`. MongoDB connectivity is required for startup. The API defaults to
 `http://localhost:5000`; health is at `/api/health`.
@@ -39,9 +39,10 @@ npm run dev
 ```
 
 Use the Vite URL printed in the terminal (normally `http://localhost:5173`).
-The backend allows browser requests from `http://localhost:5173`; call the backend
-origin directly or configure a development proxy for relative `/api` URLs, as
-described in the guide. On PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
+Copy `frontend/.env.example` to `frontend/.env` to configure the API origin or
+Cloudinary uploads. Set `FRONTEND_URL` in the backend environment to the browser's
+origin if it differs from `http://localhost:5173`. On PowerShell, use `npm.cmd` if
+execution policy blocks `npm.ps1`.
 
 ## Commands
 
@@ -55,9 +56,9 @@ described in the guide. On PowerShell, use `npm.cmd` if execution policy blocks 
 | `frontend` | `npm run lint` | Run ESLint |
 
 The existing campaign test is stale: `/api/campaigns` is not implemented and
-returns 404. The backend does not currently serve the frontend build; production
-needs a frontend host and a same-origin `/api` reverse proxy, or backend CORS
-configuration for separate origins.
+returns 404. The backend API and frontend build are hosted separately. For a
+hosted frontend, set `VITE_API_ORIGIN` to the backend service URL before building
+and `FRONTEND_URL` to the frontend origin in the backend environment.
 
 ## Structure
 
@@ -75,4 +76,5 @@ frontend/src/routes/index.jsx       Frontend routes and session flag checks
 frontend/vite.config.js             Vite configuration
 ```
 
-Keep secrets in ignored environment files.
+Keep secrets in the backend environment. Vite embeds `VITE_` variables in the
+browser bundle. Commit only the `.env.example` templates.

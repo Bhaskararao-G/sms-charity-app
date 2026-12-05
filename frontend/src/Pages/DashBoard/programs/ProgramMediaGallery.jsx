@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import { FaDownload, FaShareAlt } from "react-icons/fa";
 import { useLocation } from "react-router-dom";
+import { resolveApiFileUrl } from "../../../services/api";
 
 function Card({ file, linked }) {
   const card = useRef(null);
@@ -13,7 +14,7 @@ function Card({ file, linked }) {
   const id = `program-media-${file._id}`;
   const title = file.title || file.fileName;
   const isVideo = file.resourceType === "video" || file.mimeType?.startsWith("video/");
-  const mediaUrl = file.fileUrl;
+  const mediaUrl = resolveApiFileUrl(file.fileUrl);
 
   useEffect(() => {
     if (linked) card.current?.scrollIntoView({ block: "center" });
