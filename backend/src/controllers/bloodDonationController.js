@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import BloodDonation from "../models/BloodDonation.js";
 import MemberDetails from "../models/MemberDetails.js";
-
+import { recordDashboardActivity } from "../utils/dashboardActivity.js";
 
 // Validate and normalize donor IDs
 const validateDonors = async (donors) => {
@@ -113,6 +113,13 @@ export const createBloodDonation = async (req, res) => {
     const populatedDonation = await populateBloodDonation(
       BloodDonation.findById(donation._id)
     );
+    await recordDashboardActivity({
+  type: "bloodDonation.recorded",
+  recordId: donation._id.toString(),
+  name: donation.beneficiaryName,
+  code: "Blood Donation",
+  actor: req.user._id,
+});
 
     return res.status(201).json({
       message: "Blood donation created successfully",
@@ -372,7 +379,13 @@ export const updateBloodDonation = async (req, res) => {
     }
 
     await donation.save();
-
+await recordDashboardActivity({
+  type: "bloodDonation.updated",
+  recordId: donation._id.toString(),
+  name: donation.beneficiaryName,
+  code: "Blood Donation",
+  actor: req.user._id,
+});
     const updatedDonation = await populateBloodDonation(
       BloodDonation.findById(donation._id)
     );

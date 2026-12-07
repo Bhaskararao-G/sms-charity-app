@@ -12,4 +12,8 @@ const dashboardActivitySchema = new mongoose.Schema({
 
 dashboardActivitySchema.index({ occurredAt: -1, _id: -1 });
 
+dashboardActivitySchema.index(
+  { occurredAt: 1 },
+  { expireAfterSeconds: 604800 }
+);
 export default mongoose.model('DashboardActivity', dashboardActivitySchema);
