@@ -47,3 +47,19 @@
     @apply min-w-[1100px];
   }
 }
+.blood-donors-more-btn {
+  border: none;
+  background: #eaf3ff;
+  color: #0d6efd;
+  border-radius: 5px;
+  padding: 3px 9px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blood-donors-more-btn:hover {
+  background: #d6e8ff;
+  color: #084298;
+}

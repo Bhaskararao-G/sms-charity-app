@@ -2,11 +2,19 @@ import mongoose from "mongoose";
 
 const bloodDonationSchema = new mongoose.Schema(
   {
-    donor: {
+    donors: {
+  type: [
+    {
       type: mongoose.Schema.Types.ObjectId,
       ref: "MemberDetails",
-      required: true,
     },
+  ],
+  required: true,
+  validate: {
+    validator: (value) => Array.isArray(value) && value.length >= 1,
+    message: "At least one donor is required",
+  },
+},
 
     beneficiaryName: {
       type: String,
@@ -53,7 +61,7 @@ const bloodDonationSchema = new mongoose.Schema(
 );
 
 bloodDonationSchema.index({ donationDate: -1 });
-bloodDonationSchema.index({ donor: 1 });
+bloodDonationSchema.index({ donors: 1 });
 bloodDonationSchema.index({ beneficiaryName: 1 });
 
 const BloodDonation = mongoose.model("BloodDonation", bloodDonationSchema);

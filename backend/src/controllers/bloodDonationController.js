@@ -1,13 +1,50 @@
-
 import mongoose from "mongoose";
 import BloodDonation from "../models/BloodDonation.js";
 import MemberDetails from "../models/MemberDetails.js";
+
+
+// Validate and normalize donor IDs
+const validateDonors = async (donors) => {
+  if (!Array.isArray(donors) || donors.length === 0) {
+    return {
+      valid: false,
+      message: "At least one donor is required",
+    };
+  }
+
+  const uniqueDonors = [...new Set(donors.map(String))];
+
+  if (
+    uniqueDonors.some((id) => !mongoose.Types.ObjectId.isValid(id))
+  ) {
+    return {
+      valid: false,
+      message: "One or more donor IDs are invalid",
+    };
+  }
+
+  const existingDonors = await MemberDetails.find({
+    _id: { $in: uniqueDonors },
+  }).select("_id");
+
+  if (existingDonors.length !== uniqueDonors.length) {
+    return {
+      valid: false,
+      message: "One or more selected donors were not found",
+    };
+  }
+
+  return {
+    valid: true,
+    donors: uniqueDonors,
+  };
+};
 
 // Populate donor and creator details
 const populateBloodDonation = (query) =>
   query
     .populate({
-      path: "donor",
+      path: "donors",
       select: "memberId phoneNumber bloodGroup user",
       populate: {
         path: "user",
@@ -20,7 +57,7 @@ const populateBloodDonation = (query) =>
 export const createBloodDonation = async (req, res) => {
   try {
     const {
-      donor,
+      donors,
       beneficiaryName,
       units,
       donationDate,
@@ -28,23 +65,17 @@ export const createBloodDonation = async (req, res) => {
       notes,
     } = req.body;
 
-    if (!donor || !beneficiaryName || !donationDate) {
+    if (!beneficiaryName || !donationDate) {
       return res.status(400).json({
-        message: "Donor, beneficiary name and donation date are required",
+        message: "Beneficiary name and donation date are required",
       });
     }
 
-    if (!mongoose.Types.ObjectId.isValid(donor)) {
-      return res.status(400).json({
-        message: "Invalid donor",
-      });
-    }
+    const donorValidation = await validateDonors(donors);
 
-    const donorExists = await MemberDetails.findById(donor);
-
-    if (!donorExists) {
+    if (!donorValidation.valid) {
       return res.status(400).json({
-        message: "Selected donor not found",
+        message: donorValidation.message,
       });
     }
 
@@ -68,7 +99,7 @@ export const createBloodDonation = async (req, res) => {
     }
 
     const donation = await BloodDonation.create({
-      donor,
+      donors: donorValidation.donors,
       beneficiaryName: beneficiaryName.trim(),
       ...(units !== undefined && units !== ""
         ? { units: Number(units) }
@@ -116,6 +147,7 @@ export const getBloodDonations = async (req, res) => {
 
     const filter = {};
 
+    // Filter by donor
     if (donor) {
       if (!mongoose.Types.ObjectId.isValid(donor)) {
         return res.status(400).json({
@@ -123,14 +155,14 @@ export const getBloodDonations = async (req, res) => {
         });
       }
 
-      filter.donor = donor;
+      filter.donors = donor;
     }
 
     if (status && ["active", "archived", "cancelled"].includes(status)) {
       filter.status = status;
     }
 
-    // Filter by donor blood group from MemberDetails
+    // Filter by donor blood group
     if (bloodGroup) {
       const matchingDonors = await MemberDetails.find({
         bloodGroup,
@@ -138,15 +170,13 @@ export const getBloodDonations = async (req, res) => {
 
       const donorIds = matchingDonors.map((member) => member._id);
 
-      if (filter.donor) {
-        filter.donor = {
-          $in: donorIds.filter(
-            (id) => String(id) === String(filter.donor)
-          ),
-        };
-      } else {
-        filter.donor = { $in: donorIds };
-      }
+      filter.donors = filter.donors
+        ? {
+            $in: donorIds.filter(
+              (id) => String(id) === String(filter.donors)
+            ),
+          }
+        : { $in: donorIds };
     }
 
     // Date range filter
@@ -179,22 +209,24 @@ export const getBloodDonations = async (req, res) => {
       })
     );
 
-    // Search donation and populated donor details
+    // Search donation and all populated donor details
     const search = q.trim().toLowerCase();
 
     if (search) {
       donations = donations.filter((item) => {
-        const donorName = item.donor?.user?.fullName || "";
-        const donorEmail = item.donor?.user?.email || "";
-        const memberId = item.donor?.memberId || "";
+        const donorDetails = (item.donors || []).flatMap((donor) => [
+          donor?.user?.fullName || "",
+          donor?.user?.email || "",
+          donor?.memberId || "",
+          donor?.phoneNumber || "",
+          donor?.bloodGroup || "",
+        ]);
 
         return [
           item.beneficiaryName,
           item.hospitalName,
           item.notes,
-          donorName,
-          donorEmail,
-          memberId,
+          ...donorDetails,
         ].some((value) =>
           String(value).toLowerCase().includes(search)
         );
@@ -273,7 +305,7 @@ export const updateBloodDonation = async (req, res) => {
     }
 
     const {
-      donor,
+      donors,
       beneficiaryName,
       units,
       donationDate,
@@ -281,22 +313,17 @@ export const updateBloodDonation = async (req, res) => {
       notes,
     } = req.body;
 
-    if (donor !== undefined) {
-      if (!mongoose.Types.ObjectId.isValid(donor)) {
+    // Update donors
+    if (donors !== undefined) {
+      const donorValidation = await validateDonors(donors);
+
+      if (!donorValidation.valid) {
         return res.status(400).json({
-          message: "Invalid donor",
+          message: donorValidation.message,
         });
       }
 
-      const donorExists = await MemberDetails.findById(donor);
-
-      if (!donorExists) {
-        return res.status(400).json({
-          message: "Selected donor not found",
-        });
-      }
-
-      donation.donor = donor;
+      donation.donors = donorValidation.donors;
     }
 
     if (beneficiaryName !== undefined) {

@@ -1,0 +1,144 @@
+
+
+.user-selector {
+  width: 100%;
+}
+
+.user-selector-dropdown {
+  width: 100%;
+}
+
+.user-selector-toggle {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  color: #212529;
+}
+
+.user-selector-toggle:hover,
+.user-selector-toggle:focus {
+  background: #fff;
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+}
+
+.user-selector-toggle.is-invalid {
+  border-color: #dc3545;
+}
+
+.user-selector .dropdown-menu {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.user-selector-options {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.user-selector-options .form-check {
+  padding: 8px 8px 8px 32px;
+  margin: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.user-selector-options .form-check:hover {
+  background: #f1f5f9;
+}
+
+.user-selector-options .form-check-input,
+.user-selector-options .form-check-label {
+  cursor: pointer;
+}
+
+.user-selector-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.user-selector-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.user-selector .user-selector-toggle {
+  background-color: #fff !important;
+  color: #212529 !important;
+  border: 1px solid #ced4da !important;
+  box-shadow: none !important;
+}
+
+.user-selector .user-selector-toggle:hover,
+.user-selector .user-selector-toggle:focus {
+  background-color: #fff !important;
+  border-color: #86b7fe !important;
+}
+
+.user-selector .user-selector-options .user-selector-option {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 10px 8px 32px !important;
+  margin: 0;
+  cursor: pointer;
+}
+
+.user-selector .user-selector-options .form-check-input {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+.user-selector .user-selector-options .form-check-label {
+  cursor: pointer;
+}
+
+/* Checkbox option styling */
+.user-selector .user-selector-options .user-selector-option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 12px 9px 36px !important;
+  margin: 3px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background-color: #f8fbff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.user-selector .user-selector-options .user-selector-option:hover {
+  background-color: #eaf3ff;
+  border-color: #b6d4fe;
+}
+
+.user-selector .user-selector-options .form-check-input {
+  margin-left: -24px;
+  margin-right: 10px;
+  border: 1.5px solid #6c8ebf;
+  cursor: pointer;
+}
+
+.user-selector .user-selector-options .form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.user-selector .user-selector-options .form-check-label {
+  padding-left: 5px;
+  cursor: pointer;
+  color: #344054;
+}
