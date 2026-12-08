@@ -92,7 +92,7 @@ export const createDonation = async (req, res) => {
         }
 
         if (
-          existingUser.role !== "member" ||
+          
           existingUser.status !== "active"
         ) {
           throw Object.assign(
@@ -179,42 +179,115 @@ export const createDonation = async (req, res) => {
 };
 
 // Update Donation
+
 export const updateDonation = async (req, res) => {
   try {
     const { id } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        message: "Invalid donation ID",
-      });
+      return res.status(400).json({ message: "Invalid donation ID" });
     }
 
-    const { amount, paymentMethod, donationDate } = req.body;
+    const {
+      donorType,
+      user,
+      organization,
+      amount,
+      paymentMethod,
+      donationDate,
+    } = req.body;
 
     const donation = await Donation.findById(id);
 
     if (!donation) {
-      return res.status(404).json({
-        message: "Donation not found",
-      });
+      return res.status(404).json({ message: "Donation not found" });
     }
 
+    // Update donor
+    const newDonorType = donorType ?? donation.donorType;
+
+    if (!["individual", "organization"].includes(newDonorType)) {
+      return res.status(400).json({ message: "Invalid donor type" });
+    }
+
+    if (newDonorType === "individual") {
+      if (!mongoose.Types.ObjectId.isValid(user || "")) {
+        return res.status(400).json({
+          message: "Please select a valid individual user",
+        });
+      }
+
+      const existingUser = await User.findById(user);
+
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (existingUser.status !== "active") {
+        return res.status(400).json({
+          message: "Please select an active user account",
+        });
+      }
+
+      donation.donorType = "individual";
+      donation.user = existingUser._id;
+      donation.organization = null;
+    }
+
+    if (newDonorType === "organization") {
+      if (!mongoose.Types.ObjectId.isValid(organization || "")) {
+        return res.status(400).json({
+          message: "Please select a valid organization",
+        });
+      }
+
+      const existingOrganization =
+        await Organization.findById(organization);
+
+      if (!existingOrganization) {
+        return res.status(404).json({
+          message: "Organization not found",
+        });
+      }
+
+      donation.donorType = "organization";
+      donation.organization = existingOrganization._id;
+      donation.user = null;
+    }
+
+    // Update amount
     if (amount !== undefined) {
-      if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      if (
+        amount === "" ||
+        !Number.isFinite(Number(amount)) ||
+        Number(amount) <= 0
+      ) {
         return res.status(400).json({
           message: "Please enter a valid donation amount",
         });
       }
 
-      const allocated = await activeAllocationTotal({ donation: donation._id });
+      const allocated = await activeAllocationTotal({
+        donation: donation._id,
+      });
+
       if (Number(amount) < Number(allocated.toFixed(2))) {
-        return res.status(409).json({ message: "Donation amount cannot be less than allocated funds" });
+        return res.status(409).json({
+          message: "Donation amount cannot be less than allocated funds",
+        });
       }
+
       donation.amount = Number(amount);
     }
 
+    // Update payment method
     if (paymentMethod !== undefined) {
-      const validPaymentMethods = ["cash", "upi", "bank_transfer", "cheque"];
+      const validPaymentMethods = [
+        "cash",
+        "upi",
+        "bank_transfer",
+        "cheque",
+      ];
 
       if (!validPaymentMethods.includes(paymentMethod)) {
         return res.status(400).json({
@@ -225,6 +298,7 @@ export const updateDonation = async (req, res) => {
       donation.paymentMethod = paymentMethod;
     }
 
+    // Update donation date
     if (donationDate !== undefined) {
       const parsedDate = new Date(donationDate);
 
@@ -248,7 +322,13 @@ export const updateDonation = async (req, res) => {
     }
 
     await donation.save();
-    await recordDonationChange("updated", donation, req.user._id, { receiptNumber: receipt.receiptNumber });
+
+    await recordDonationChange(
+      "updated",
+      donation,
+      req.user._id,
+      { receiptNumber: receipt.receiptNumber }
+    );
 
     return res.status(200).json({
       message: "Donation updated successfully",
@@ -257,14 +337,18 @@ export const updateDonation = async (req, res) => {
     });
   } catch (error) {
     if (error.name === "VersionError") {
-      return res.status(409).json({ message: "Donation changed while saving. Reload and try again." });
+      return res.status(409).json({
+        message: "Donation changed while saving. Reload and try again.",
+      });
     }
+
     return res.status(500).json({
       message: "Failed to update donation",
       error: error.message,
     });
   }
 };
+
 
 export const getDonations = async (req, res) => {
   try {

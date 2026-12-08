@@ -29,6 +29,7 @@ import {
 import STable from "../../../components/shared/Table/STable";
 import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import "./Donations.css";
+import UserSelector from "../../../components/shared/UserSelector";
 
 const emptyForm = {
   donorType: "individual",
@@ -681,22 +682,24 @@ const Donations = () => {
               <Form.Label className="donation-label">
                 Select Member <span className="required-star">*</span>
               </Form.Label>
-              <Form.Select
-                name="user"
-                value={formData.user}
-                onChange={handleInputChange}
-                onBlur={handleBlur}
-                isInvalid={!!validationErrors.user}
-                aria-invalid={!!validationErrors.user}
-                aria-describedby={validationErrors.user ? "donation-user-error" : undefined}
-              >
-                <option value="">Select individual donor</option>
-                {members.map((member) => (
-                  <option key={member._id} value={member.user?._id}>
-                    {member.user?.fullName} ({member.memberId})
-                  </option>
-                ))}
-              </Form.Select>
+             <UserSelector
+  options={members}
+  value={formData.user}
+  onChange={(selectedUserId) => {
+    setFormData((prev) => ({
+      ...prev,
+      user: selectedUserId,
+    }));
+  }}
+  placeholder="Select individual donor"
+  
+  isInvalid={!!validationErrors.user}
+  error={validationErrors.user}
+  getOptionLabel={(member) =>
+    `${member.user?.fullName || ""} (${member.memberId || ""})`
+  }
+  getOptionValue={(member) => member.user?._id || ""}
+/>
               {validationErrors.user && (
                 <Form.Control.Feedback type="invalid" id="donation-user-error">
                   {validationErrors.user}

@@ -26,11 +26,12 @@ import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModa
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 import STable from "../../../components/shared/Table/STable";
+import UserSelector from "../../../components/shared/UserSelector";
 
 import "./BloodDonations.css";
 
 const emptyForm = {
-  donor: "",
+  donors: "",
   beneficiaryName: "",
   units: "",
   donationDate: new Date().toISOString().slice(0, 10),
@@ -38,7 +39,7 @@ const emptyForm = {
   notes: "",
 };
 
-const requiredFields = ["donor", "beneficiaryName", "donationDate"];
+const requiredFields = ["donors", "beneficiaryName", "donationDate"];
 
 const BloodDonations = () => {
   const notify = useNotifications();
@@ -65,6 +66,8 @@ const BloodDonations = () => {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({ ...emptyForm });
   const [validationErrors, setValidationErrors] = useState({});
+  const [showDonorsModal, setShowDonorsModal] = useState(false);
+const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
   const [pendingAction, setPendingAction] = useState(null);
 
   const limit = 10;
@@ -150,8 +153,10 @@ const BloodDonations = () => {
     const text = String(value ?? "").trim();
 
     switch (name) {
-      case "donor":
-        return text ? "" : "Please select a donor.";
+     case "donors":
+  return Array.isArray(value) && value.length > 0
+    ? ""
+    : "Please select at least one donor.";
 
       case "beneficiaryName":
         return text ? "" : "Beneficiary name is required.";
@@ -174,16 +179,19 @@ const BloodDonations = () => {
   };
 
   const validateForm = () => {
-    const errors = {};
+  const errors = {};
 
-    [...requiredFields, "units"].forEach((field) => {
-      const message = validateField(field, formData[field]);
-      if (message) errors[field] = message;
-    });
+  requiredFields.forEach((field) => {
+    const message = validateField(field, formData[field]);
+    if (message) errors[field] = message;
+  });
 
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
+  const unitsError = validateField("units", formData.units);
+  if (unitsError) errors.units = unitsError;
+
+  setValidationErrors(errors);
+  return Object.keys(errors).length === 0;
+};
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -221,7 +229,7 @@ const BloodDonations = () => {
     setEditingId(donation._id);
 
     setFormData({
-      donor: donation.donor?._id || "",
+      donors: (donation.donors || []).map((donor) => donor._id),
       beneficiaryName: donation.beneficiaryName || "",
       units: donation.units == null ? "" : String(donation.units),
       donationDate: donation.donationDate
@@ -251,7 +259,7 @@ const BloodDonations = () => {
     if (!validateForm()) return;
 
     const donationData = {
-      donor: formData.donor,
+      donors: formData.donors,
       beneficiaryName: formData.beneficiaryName.trim(),
       donationDate: formData.donationDate,
       hospitalName: formData.hospitalName.trim(),
@@ -341,29 +349,62 @@ const BloodDonations = () => {
     donor?.user?.fullName || donor?.fullName || "N/A";
 
   const bloodDonationColumns = [
-    {
-      key: "donor",
-      label: "Donor",
-      render: (donation) => (
-        <div>
-          <strong className="blood-donor-name">
-            {getDonorName(donation.donor)}
-          </strong>
-          <small className="blood-donor-id">
-            {donation.donor?.memberId || ""}
-          </small>
-        </div>
-      ),
-    },
-    {
-      key: "bloodGroup",
-      label: "Blood Group",
-      render: (donation) => (
-        <Badge bg="" className="blood-group-badge">
-          {donation.donor?.bloodGroup || "N/A"}
-        </Badge>
-      ),
-    },
+  {
+  key: "donors",
+  label: "Donors",
+  render: (donation) => {
+    const donors = donation.donors || [];
+
+    if (donors.length === 0) return "N/A";
+
+    const firstDonor = donors[0];
+    const remainingCount = donors.length - 1;
+
+    return (
+      <div>
+        <strong className="blood-donor-name">
+          {getDonorName(firstDonor)}
+        </strong>
+
+        <small className="blood-donor-id d-block">
+          {firstDonor.memberId || ""}
+        </small>
+
+        {remainingCount > 0 && (
+          <button
+            type="button"
+            className="blood-donors-more-btn"
+            onClick={() => {
+              setSelectedDonorsForView(donors);
+              setShowDonorsModal(true);
+            }}
+          >
+            +{remainingCount} more
+          </button>
+        )}
+      </div>
+    );
+  },
+},
+{
+  key: "bloodGroup",
+  label: "Blood Group",
+  render: (donation) => (
+    <div className="d-flex flex-wrap gap-1">
+      {(donation.donors || []).length > 0
+        ? donation.donors.map((donor) => (
+            <Badge
+              key={donor._id}
+              bg=""
+              className="blood-group-badge"
+            >
+              {donor.bloodGroup || "N/A"}
+            </Badge>
+          ))
+        : "N/A"}
+    </div>
+  ),
+},
     {
       key: "beneficiaryName",
       label: "Beneficiary",
@@ -557,6 +598,50 @@ const BloodDonations = () => {
           itemLabel="blood donations"
         />
       </Card>
+      <Modal
+  show={showDonorsModal}
+  onHide={() => {
+    setShowDonorsModal(false);
+    setSelectedDonorsForView([]);
+  }}
+  centered
+>
+  <Modal.Header closeButton>
+    <Modal.Title>All Donors</Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body>
+    {selectedDonorsForView.map((donor) => (
+      <div
+        key={donor._id}
+        className="border rounded p-3 mb-2"
+      >
+        <strong>{getDonorName(donor)}</strong>
+
+        <div className="text-muted small mt-1">
+          Member ID: {donor.memberId || "N/A"}
+        </div>
+
+        <div className="text-muted small">
+          Email: {donor.user?.email || donor.email || "N/A"}
+        </div>
+      </div>
+    ))}
+  </Modal.Body>
+
+  <Modal.Footer>
+    <button
+      type="button"
+      className="btn btn-secondary"
+      onClick={() => {
+        setShowDonorsModal(false);
+        setSelectedDonorsForView([]);
+      }}
+    >
+      Close
+    </button>
+  </Modal.Footer>
+</Modal>
 
       {/* Add / Edit Modal */}
       <Modal
@@ -586,45 +671,44 @@ const BloodDonations = () => {
           onSubmit={handleSubmit}
           noValidate
         >
-          {/* Donor */}
-          <Form.Group className="mb-3">
-            <Form.Label className="donation-label">
-              Donor Name <span className="required-star">*</span>
-            </Form.Label>
+          {/* Donors */}
+<Form.Group className="mb-3">
+  <UserSelector
+    label="Donor Names *"
+    multiple={true}
+    options={members}
+    value={formData.donors}
+    onChange={(selectedDonors) => {
+      setFormData((prev) => ({
+        ...prev,
+        donors: selectedDonors,
+      }));
 
-            <Form.Select
-              name="donor"
-              value={formData.donor}
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              isInvalid={!!validationErrors.donor}
-              disabled={membersLoading}
-            >
-              <option value="">
-                {membersLoading ? "Loading members..." : "Select donor"}
-              </option>
+      setValidationErrors((prev) => ({
+        ...prev,
+        donors: validateField("donors", selectedDonors),
+      }));
+    }}
+    placeholder={membersLoading ? "Loading members..." : "Select donors"}
+    disabled={membersLoading}
+    isInvalid={!!validationErrors.donors}
+    error={validationErrors.donors}
+    getOptionLabel={(member) =>
+      `${member.user?.fullName || member.fullName || member.memberId || "Member"}${
+        member.memberId ? ` (${member.memberId})` : ""
+      }`
+    }
+    getOptionValue={(member) => member._id}
+  />
 
-              {members.map((member) => (
-                <option key={member._id} value={member._id}>
-                  {member.user?.fullName ||
-                    member.fullName ||
-                    member.memberId ||
-                    "Member"}{" "}
-                  {member.memberId ? `(${member.memberId})` : ""}
-                </option>
-              ))}
-            </Form.Select>
+  {!membersLoading && members.length === 0 && (
+    <p className="donation-hint">
+      No active members available to select as donors.
+    </p>
+  )}
+</Form.Group>
 
-            <Form.Control.Feedback type="invalid">
-              {validationErrors.donor}
-            </Form.Control.Feedback>
-
-            {!membersLoading && members.length === 0 && (
-              <p className="donation-hint">
-                No active members available to select as a donor.
-              </p>
-            )}
-          </Form.Group>
+            
 
           {/* Beneficiary */}
           <Form.Group className="mb-3">

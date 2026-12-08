@@ -6,7 +6,7 @@ import Program from "../models/Program.js";
 import ProgramBeneficiary from "../models/ProgramBeneficiary.js";
 import ExpenseTracker from "../models/ExpenseTracker.js";
 import ExpenseCategory from "../models/ExpenseCategory.js";
-
+import BloodDonation from "../models/BloodDonation.js";
 const IST_OFFSET_MINUTES = 330;
 
 function getDateRange(dateFrom, dateTo) {
@@ -82,6 +82,7 @@ export const getDashboardStats = async (req, res) => {
       completedPrograms,
       pendingPrograms,
       totalBeneficiaries,
+      totalBloodBeneficiaries,
     ] = await Promise.all([
       User.countDocuments({ ...userFilter, role: "admin" }),
       User.countDocuments({ ...userFilter, role: "member" }),
@@ -116,9 +117,15 @@ export const getDashboardStats = async (req, res) => {
         status: { $in: ["planned", "active"] },
       }),
       ProgramBeneficiary.countDocuments(beneficiaryFilter),
+      BloodDonation.countDocuments({
+  status: "active",
+  ...(dateRange ? { donationDate: dateRange } : {}),
+}),
     ]);
 
     const totalUsers = totalAdmins + totalMembers;
+    const totalBeneficiariesCount =
+  totalBeneficiaries + totalBloodBeneficiaries;
     const totalDonations = donationResult[0]?.totalDonations || 0;
     const amountUsed = allocationResult[0]?.totalUsed || 0;
 
@@ -282,7 +289,7 @@ export const getDashboardStats = async (req, res) => {
 
       programs: {
         totalPrograms,
-        totalBeneficiaries,
+        totalBeneficiaries: totalBeneficiariesCount,
         completedPrograms,
         pendingPrograms,
       },

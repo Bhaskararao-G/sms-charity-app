@@ -19,11 +19,17 @@ const labels = {
   "program.funded": "Program funding confirmed",
   "program.handover": "Beneficiary handover recorded",
   "program.closed": "Program closed",
+  "bloodDonation.recorded": "Blood donation recorded",
+"bloodDonation.updated": "Blood donation updated",
 };
 const modules = {
   member: { path: "/dashboard/members", icon: FaUsers },
   donation: { path: "/dashboard/donations", icon: FaHandHoldingHeart },
   program: { path: "/dashboard/programs", icon: FaFolderOpen },
+  bloodDonation: {
+  path: "/dashboard/blood-donations",
+  icon: FaHandHoldingHeart,
+},
 };
 const activityDate = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
