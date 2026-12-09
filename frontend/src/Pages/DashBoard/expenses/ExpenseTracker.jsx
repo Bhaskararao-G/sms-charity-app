@@ -785,7 +785,7 @@ const ExpenseTracker = () => {
       >
         <Modal.Header closeButton={!saving}>
           <div>
-            <Modal.Title as="h2" id="expense-form-title">
+            <Modal.Title as="h4" id="expense-form-title">
               {editingId ? "Edit Expense" : "Add New Expense"}
             </Modal.Title>
 

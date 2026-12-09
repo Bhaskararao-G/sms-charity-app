@@ -24,7 +24,7 @@ export default function MemberFormDialog({ model }) {
     >
       <Modal.Header closeButton={!saving}>
         <div>
-          <Modal.Title as="h2" id="member-form-title">
+          <Modal.Title as="h4" id="member-form-title">
             {editingId !== null ? "Edit Member" : "Add New Member"}
           </Modal.Title>
           <p id="member-form-description" className="mb-0 small text-muted">

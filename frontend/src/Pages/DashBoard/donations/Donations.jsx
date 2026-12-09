@@ -643,7 +643,7 @@ const Donations = () => {
       >
         <Modal.Header closeButton={!saving}>
           <div>
-            <Modal.Title as="h2" id="donation-form-title">
+            <Modal.Title as="h4" id="donation-form-title">
               {editingId ? "Edit Donation" : "Add New Donation"}
             </Modal.Title>
             <p id="donation-form-description" className="mb-0 small text-muted">

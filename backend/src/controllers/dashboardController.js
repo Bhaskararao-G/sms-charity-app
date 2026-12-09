@@ -290,6 +290,7 @@ export const getDashboardStats = async (req, res) => {
       programs: {
         totalPrograms,
         totalBeneficiaries: totalBeneficiariesCount,
+        totalBloodDonations: totalBloodBeneficiaries,
         completedPrograms,
         pendingPrograms,
       },

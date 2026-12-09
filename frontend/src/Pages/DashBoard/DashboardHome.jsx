@@ -105,7 +105,7 @@ function DonationChart({ fundBreakdown }) {
       className="overview-card h-100"
     >
       <Card.Body className="overview-chart">
-        <h2 id="overview-donation-title">Donation Fund Breakdown</h2>
+        <h2 id="overview-donation-title">Donations Fund Breakdown</h2>
 
         <p className="overview-chart-description">
           Donations, actual expenses and available balance
@@ -237,20 +237,53 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
 function DashboardMetrics({ stats, isFiltered }) {
   const { users, donations, programs } = stats;
   return (
-    <Row xs={1} sm={2} xl={4} className="g-3">
-      <Col>
-        <MetricCard label={isFiltered ? "Accounts created" : "Total members"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" />
-      </Col>
-      <Col>
-        <MetricCard label="Donations recorded" value={moneyFormat.format(donations.totalDonations)} icon={FaHandHoldingHeart} color="green" />
-      </Col>
-      <Col>
-        <MetricCard label={isFiltered ? "Programs started" : "Total programs"} value={countFormat.format(programs.totalPrograms)} icon={FaShoppingCart} color="purple" />
-      </Col>
-      <Col>
-        <MetricCard label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"} value={countFormat.format(programs.totalBeneficiaries)} icon={FaHeart} color="amber" />
-      </Col>
-    </Row>
+    <Row xs={1} sm={2} xl={5} className="g-7">
+  <Col xs={12} sm={12} xl={3}>
+    <MetricCard
+      label="Donations recorded"
+      value={moneyFormat.format(donations.totalDonations)}
+      icon={FaHandHoldingHeart}
+      color="green"
+    />
+  </Col>
+
+  <Col xs={6} xl={2}>
+    <MetricCard
+      label={isFiltered ? "Accounts created" : "Total members"}
+      value={countFormat.format(users.totalUsers)}
+      icon={FaUsers}
+      color="blue"
+    />
+  </Col>
+
+  <Col xs={6} xl={2}>
+    <MetricCard
+      label={isFiltered ? "Programs started" : "Total programs"}
+      value={countFormat.format(programs.totalPrograms)}
+      icon={FaShoppingCart}
+      color="purple"
+    />
+  </Col>
+
+  <Col xs={6} xl={2}>
+    <MetricCard
+      label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"}
+      value={countFormat.format(programs.totalBeneficiaries)}
+      icon={FaHeart}
+      color="amber"
+    />
+  </Col>
+
+  <Col xs={6} xl={2}>
+    <MetricCard
+      label="Blood Donations"
+      value={countFormat.format(programs.totalBloodDonations || 0)}
+      icon={FaHandHoldingHeart}
+      color="green"
+    />
+  </Col>
+</Row>
+    
   );
 }
 
@@ -259,7 +292,7 @@ function AccountRolesChart({ users, isFiltered }) {
     <BreakdownChart
       id="overview-accounts-title"
       title="Account roles"
-      description={isFiltered ? "Accounts created during this period" : "Includes archived accounts"}
+      description={isFiltered ? "Accounts created during this period" : "Includes inactive roles"}
       categories={[
         { label: "Members", count: users.totalMembers, color: "primary" },
         { label: "Admins", count: users.totalAdmins, color: "secondary" },
@@ -272,7 +305,7 @@ function ProgramStatusChart({ programs, isFiltered }) {
   const otherPrograms = programs.totalPrograms - programs.completedPrograms - programs.pendingPrograms;
   const categories = [
     { label: "Completed", count: programs.completedPrograms, color: "success" },
-    { label: "Pending (reported)", count: programs.pendingPrograms, color: "primary" },
+    { label: "Pending", count: programs.pendingPrograms, color: "primary" },
   ];
   if (otherPrograms > 0) {
     categories.push({ label: "Other statuses", count: otherPrograms, color: "secondary" });
@@ -282,7 +315,7 @@ function ProgramStatusChart({ programs, isFiltered }) {
     <BreakdownChart
       id="overview-programs-title"
       title="Program status"
-      description={isFiltered ? "Current status of programs started in this period" : "Current breakdown of non-archived programs"}
+      description={isFiltered ? "Current status of programs started in this period" : "Current breakdown of active programs"}
       categories={categories}
       donut
     />
@@ -332,8 +365,8 @@ export default function DashboardHome() {
     <div className="dashboard-overview">
       <header className="overview-header">
         <div>
-          <h1>Dashboard overview</h1>
-          <p>Track accounts, donations, programs, and beneficiaries by date.</p>
+          <h1>Dashboard</h1>
+          <p>Track members, donations, programs, blodd donations, expenses and beneficiaries by date.</p>
         </div>
         {DASHBOARD_USES_MOCK_DATA && <Badge bg="light" text="dark" className="overview-sample">Sample data</Badge>}
       </header>

@@ -1,0 +1,107 @@
+
+.member-view-modal {
+  max-width: 1100px;
+}
+
+.member-view-modal .modal-body {
+  overflow-y: visible;
+  padding: 22px 26px;
+}
+
+.member-view-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.member-view-column {
+  min-width: 0;
+}
+
+.member-view-column + .member-view-column {
+  border-left: 1px solid #e5e7eb;
+  padding-left: 18px;
+}
+
+.member-view-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.member-view-photo,
+.member-view-photo-placeholder {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-view-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.member-view-name {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.member-view-id {
+  font-size: 13px;
+  color: #6c757d;
+  overflow-wrap: anywhere;
+}
+
+.member-view-fields {
+  margin: 0;
+}
+
+.member-view-fields > div,
+.member-view-field {
+  margin-bottom: 13px;
+  min-width: 0;
+}
+
+.member-view-fields dt,
+.member-view-field dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 5px;
+}
+
+.member-view-fields dd,
+.member-view-field dd {
+  font-size: 14px;
+  color: #212529;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .member-view-modal .modal-body {
+    overflow-y: auto;
+    padding: 18px;
+  }
+
+  .member-view-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .member-view-column + .member-view-column {
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+    padding-left: 0;
+    padding-top: 18px;
+  }
+}

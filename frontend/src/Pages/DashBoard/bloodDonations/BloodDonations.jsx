@@ -655,7 +655,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
       >
         <Modal.Header closeButton={!saving}>
           <div>
-            <Modal.Title as="h2" id="blood-donation-form-title">
+            <Modal.Title as="h4" id="blood-donation-form-title">
               {editingId ? "Edit Blood Donation" : "Add Blood Donation"}
             </Modal.Title>
             <p className="mb-0 small text-muted">

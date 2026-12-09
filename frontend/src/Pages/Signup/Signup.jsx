@@ -166,7 +166,8 @@ const Signup = () => {
         },
       });
 
-      if (response.data.success) {
+      if (response.status === 201 && response.data.user) {
+        
         setShowSuccess(true);
         setShowError(false);
 
@@ -187,7 +188,7 @@ const Signup = () => {
 
         // Navigate to login
         setTimeout(() => {
-          navigate("/");
+          navigate("/login");
         }, 1500);
       } else {
         setShowError(true);
@@ -437,7 +438,7 @@ const Signup = () => {
         <div className="signup-login-section">
           <p className="signup-login-text">
             Already have an account?{" "}
-            <Link to="/" className="signup-login-link">
+            <Link to="/login" className="signup-login-link">
               Login
             </Link>
           </p>

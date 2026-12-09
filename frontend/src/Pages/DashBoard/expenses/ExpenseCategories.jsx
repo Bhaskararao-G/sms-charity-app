@@ -377,7 +377,7 @@ const ExpenseCategories = () => {
       >
         <Modal.Header closeButton={!saving}>
           <div>
-            <Modal.Title as="h2" id="expense-category-form-title">
+            <Modal.Title as="h4" id="expense-category-form-title">
               {editingId ? "Edit Expense Category" : "Add New Expense Category"}
             </Modal.Title>
             <p className="mb-0 small text-muted">

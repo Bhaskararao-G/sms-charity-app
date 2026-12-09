@@ -484,7 +484,7 @@ const Programs = () => {
       >
         <Modal.Header closeButton>
           <div>
-            <Modal.Title as="h2" id="program-form-title">
+            <Modal.Title as="h4" id="program-form-title">
               {editingId ? "Edit Program" : "Add New Program"}
             </Modal.Title>
             <p className="mb-0 small text-muted">

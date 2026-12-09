@@ -11,7 +11,7 @@ export default function ConfirmationModal({ title, message, action, onCancel, on
       aria-describedby="confirmation-message"
     >
       <Modal.Header closeButton>
-        <Modal.Title as="h2" id="confirmation-title">{title}</Modal.Title>
+        <Modal.Title as="h4" id="confirmation-title">{title}</Modal.Title>
       </Modal.Header>
       <Modal.Body id="confirmation-message">{message}</Modal.Body>
       <Modal.Footer>

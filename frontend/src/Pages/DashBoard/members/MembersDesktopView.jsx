@@ -8,6 +8,7 @@ import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
 import { formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 
+
 export default function MembersDesktopView({ model, onViewMember, highlightedId }) {
   const {
     members, loading, error, searchTerm, changeSearch, filters, handleFilterChange,
