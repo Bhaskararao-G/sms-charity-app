@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
 import {
@@ -9,6 +8,7 @@ import {
   FaSearch,
   FaTint,
   FaTrash,
+  FaUsers,
 } from "react-icons/fa";
 
 import { getMembers } from "../../../services/memberService";
@@ -27,7 +27,7 @@ import TablePagination from "../../../components/shared/Pagination/TablePaginati
 import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 import STable from "../../../components/shared/Table/STable";
 import UserSelector from "../../../components/shared/UserSelector";
-
+import StatsCards from "../../../components/shared/StatsCards/StatsCards";
 import "./BloodDonations.css";
 
 const emptyForm = {
@@ -67,7 +67,11 @@ const BloodDonations = () => {
   const [formData, setFormData] = useState({ ...emptyForm });
   const [validationErrors, setValidationErrors] = useState({});
   const [showDonorsModal, setShowDonorsModal] = useState(false);
-const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
+  const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
+  const [bloodDonationSummary, setBloodDonationSummary] = useState({
+    totalDonations: 0,
+    totalDonors: 0,
+  });
   const [pendingAction, setPendingAction] = useState(null);
 
   const limit = 10;
@@ -99,7 +103,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
         if (active) {
           notify(
             err.response?.data?.message || "Failed to load members.",
-            "danger"
+            "danger",
           );
         }
       } finally {
@@ -128,13 +132,19 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
       });
 
       setDonations(response.donations || []);
+      setBloodDonationSummary(
+        response.summary || {
+          totalDonations: 0,
+          totalDonors: 0,
+        },
+      );
       setTotalDonations(response.totalDonations || 0);
       setCurrentPage(response.currentPage || 1);
       setTotalPages(response.totalPages || 1);
     } catch (err) {
       console.error("Fetch Blood Donations Error:", err);
       setError(
-        err.response?.data?.message || "Failed to fetch blood donations."
+        err.response?.data?.message || "Failed to fetch blood donations.",
       );
     } finally {
       setLoading(false);
@@ -153,10 +163,10 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
     const text = String(value ?? "").trim();
 
     switch (name) {
-     case "donors":
-  return Array.isArray(value) && value.length > 0
-    ? ""
-    : "Please select at least one donor.";
+      case "donors":
+        return Array.isArray(value) && value.length > 0
+          ? ""
+          : "Please select at least one donor.";
 
       case "beneficiaryName":
         return text ? "" : "Beneficiary name is required.";
@@ -179,19 +189,19 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
   };
 
   const validateForm = () => {
-  const errors = {};
+    const errors = {};
 
-  requiredFields.forEach((field) => {
-    const message = validateField(field, formData[field]);
-    if (message) errors[field] = message;
-  });
+    requiredFields.forEach((field) => {
+      const message = validateField(field, formData[field]);
+      if (message) errors[field] = message;
+    });
 
-  const unitsError = validateField("units", formData.units);
-  if (unitsError) errors.units = unitsError;
+    const unitsError = validateField("units", formData.units);
+    if (unitsError) errors.units = unitsError;
 
-  setValidationErrors(errors);
-  return Object.keys(errors).length === 0;
-};
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -295,7 +305,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
       console.error("Save Blood Donation Error:", err);
       notify(
         err.response?.data?.message || "Failed to save blood donation.",
-        "danger"
+        "danger",
       );
     } finally {
       setSaving(false);
@@ -317,7 +327,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
     } catch (err) {
       notify(
         err.response?.data?.message || "Failed to update donation status.",
-        "danger"
+        "danger",
       );
     }
   };
@@ -331,7 +341,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
     } catch (err) {
       notify(
         err.response?.data?.message || "Failed to delete blood donation.",
-        "danger"
+        "danger",
       );
     }
   };
@@ -349,62 +359,58 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
     donor?.user?.fullName || donor?.fullName || "N/A";
 
   const bloodDonationColumns = [
-  {
-  key: "donors",
-  label: "Donors",
-  render: (donation) => {
-    const donors = donation.donors || [];
+    {
+      key: "donors",
+      label: "Donors",
+      render: (donation) => {
+        const donors = donation.donors || [];
 
-    if (donors.length === 0) return "N/A";
+        if (donors.length === 0) return "N/A";
 
-    const firstDonor = donors[0];
-    const remainingCount = donors.length - 1;
+        const firstDonor = donors[0];
+        const remainingCount = donors.length - 1;
 
-    return (
-      <div>
-        <strong className="blood-donor-name">
-          {getDonorName(firstDonor)}
-        </strong>
+        return (
+          <div>
+            <strong className="blood-donor-name">
+              {getDonorName(firstDonor)}
+            </strong>
 
-        <small className="blood-donor-id d-block">
-          {firstDonor.memberId || ""}
-        </small>
+            <small className="blood-donor-id d-block">
+              {firstDonor.memberId || ""}
+            </small>
 
-        {remainingCount > 0 && (
-          <button
-            type="button"
-            className="blood-donors-more-btn"
-            onClick={() => {
-              setSelectedDonorsForView(donors);
-              setShowDonorsModal(true);
-            }}
-          >
-            +{remainingCount} more
-          </button>
-        )}
-      </div>
-    );
-  },
-},
-{
-  key: "bloodGroup",
-  label: "Blood Group",
-  render: (donation) => (
-    <div className="d-flex flex-wrap gap-1">
-      {(donation.donors || []).length > 0
-        ? donation.donors.map((donor) => (
-            <Badge
-              key={donor._id}
-              bg=""
-              className="blood-group-badge"
-            >
-              {donor.bloodGroup || "N/A"}
-            </Badge>
-          ))
-        : "N/A"}
-    </div>
-  ),
-},
+            {remainingCount > 0 && (
+              <button
+                type="button"
+                className="blood-donors-more-btn"
+                onClick={() => {
+                  setSelectedDonorsForView(donors);
+                  setShowDonorsModal(true);
+                }}
+              >
+                +{remainingCount} more
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      key: "bloodGroup",
+      label: "Blood Group",
+      render: (donation) => (
+        <div className="d-flex flex-wrap gap-1">
+          {(donation.donors || []).length > 0
+            ? donation.donors.map((donor) => (
+                <Badge key={donor._id} bg="" className="blood-group-badge">
+                  {donor.bloodGroup || "N/A"}
+                </Badge>
+              ))
+            : "N/A"}
+        </div>
+      ),
+    },
     {
       key: "beneficiaryName",
       label: "Beneficiary",
@@ -433,9 +439,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
         <Badge
           bg=""
           className={`status-badge ${
-            donation.status === "active"
-              ? "status-active"
-              : "status-inactive"
+            donation.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
           {donation.status === "active"
@@ -470,9 +474,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
                 ? "Activate donation"
                 : "Archive donation"
             }
-            onClick={() =>
-              setPendingAction({ type: "status", donation })
-            }
+            onClick={() => setPendingAction({ type: "status", donation })}
           >
             {donation.status === "archived" ? (
               <FaTrashRestore />
@@ -485,9 +487,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
             variant="plain"
             className="blood-donation-delete-btn"
             title="Delete donation"
-            onClick={() =>
-              setPendingAction({ type: "delete", donation })
-            }
+            onClick={() => setPendingAction({ type: "delete", donation })}
           >
             <FaTrash />
           </SButton>
@@ -511,7 +511,22 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
           Add Blood Donation
         </SButton>
       </div>
-
+<StatsCards
+  label="Blood Donation Statistics"
+  items={[
+    {
+      label: "Total Donations",
+      value: bloodDonationSummary.totalDonations,
+      icon: FaTint,
+    },
+    {
+      label: "Total Donors",
+      value: bloodDonationSummary.totalDonors,
+      icon: FaUsers,
+      tone: "green",
+    },
+  ]}
+/>
       <Card className="donations-card">
         <div className="donation-toolbar">
           <h3 className="donation-section-title">All Blood Donations</h3>
@@ -535,9 +550,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
             <Form.Select
               className="donation-filter"
               value={filters.bloodGroup}
-              onChange={(e) =>
-                handleFilterChange("bloodGroup", e.target.value)
-              }
+              onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
               aria-label="Filter by blood group"
             >
               <option value="">All Blood Groups</option>
@@ -546,7 +559,7 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
                   <option key={group} value={group}>
                     {group}
                   </option>
-                )
+                ),
               )}
             </Form.Select>
 
@@ -565,7 +578,10 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
         </div>
 
         {loading && (
-          <p className="px-3 pt-3 d-flex align-items-center gap-2" role="status">
+          <p
+            className="px-3 pt-3 d-flex align-items-center gap-2"
+            role="status"
+          >
             <Spinner as="span" size="sm" />
             Loading blood donations...
           </p>
@@ -599,49 +615,46 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
         />
       </Card>
       <Modal
-  show={showDonorsModal}
-  onHide={() => {
-    setShowDonorsModal(false);
-    setSelectedDonorsForView([]);
-  }}
-  centered
->
-  <Modal.Header closeButton>
-    <Modal.Title>All Donors</Modal.Title>
-  </Modal.Header>
-
-  <Modal.Body>
-    {selectedDonorsForView.map((donor) => (
-      <div
-        key={donor._id}
-        className="border rounded p-3 mb-2"
+        show={showDonorsModal}
+        onHide={() => {
+          setShowDonorsModal(false);
+          setSelectedDonorsForView([]);
+        }}
+        centered
       >
-        <strong>{getDonorName(donor)}</strong>
+        <Modal.Header closeButton>
+          <Modal.Title>All Donors</Modal.Title>
+        </Modal.Header>
 
-        <div className="text-muted small mt-1">
-          Member ID: {donor.memberId || "N/A"}
-        </div>
+        <Modal.Body>
+          {selectedDonorsForView.map((donor) => (
+            <div key={donor._id} className="border rounded p-3 mb-2">
+              <strong>{getDonorName(donor)}</strong>
 
-        <div className="text-muted small">
-          Email: {donor.user?.email || donor.email || "N/A"}
-        </div>
-      </div>
-    ))}
-  </Modal.Body>
+              <div className="text-muted small mt-1">
+                Member ID: {donor.memberId || "N/A"}
+              </div>
 
-  <Modal.Footer>
-    <button
-      type="button"
-      className="btn btn-secondary"
-      onClick={() => {
-        setShowDonorsModal(false);
-        setSelectedDonorsForView([]);
-      }}
-    >
-      Close
-    </button>
-  </Modal.Footer>
-</Modal>
+              <div className="text-muted small">
+                Email: {donor.user?.email || donor.email || "N/A"}
+              </div>
+            </div>
+          ))}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setShowDonorsModal(false);
+              setSelectedDonorsForView([]);
+            }}
+          >
+            Close
+          </button>
+        </Modal.Footer>
+      </Modal>
 
       {/* Add / Edit Modal */}
       <Modal
@@ -672,43 +685,43 @@ const [selectedDonorsForView, setSelectedDonorsForView] = useState([]);
           noValidate
         >
           {/* Donors */}
-<Form.Group className="mb-3">
-  <UserSelector
-    label="Donor Names *"
-    multiple={true}
-    options={members}
-    value={formData.donors}
-    onChange={(selectedDonors) => {
-      setFormData((prev) => ({
-        ...prev,
-        donors: selectedDonors,
-      }));
+          <Form.Group className="mb-3">
+            <UserSelector
+              label="Donor Names *"
+              multiple={true}
+              options={members}
+              value={formData.donors}
+              onChange={(selectedDonors) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  donors: selectedDonors,
+                }));
 
-      setValidationErrors((prev) => ({
-        ...prev,
-        donors: validateField("donors", selectedDonors),
-      }));
-    }}
-    placeholder={membersLoading ? "Loading members..." : "Select donors"}
-    disabled={membersLoading}
-    isInvalid={!!validationErrors.donors}
-    error={validationErrors.donors}
-    getOptionLabel={(member) =>
-      `${member.user?.fullName || member.fullName || member.memberId || "Member"}${
-        member.memberId ? ` (${member.memberId})` : ""
-      }`
-    }
-    getOptionValue={(member) => member._id}
-  />
+                setValidationErrors((prev) => ({
+                  ...prev,
+                  donors: validateField("donors", selectedDonors),
+                }));
+              }}
+              placeholder={
+                membersLoading ? "Loading members..." : "Select donors"
+              }
+              disabled={membersLoading}
+              isInvalid={!!validationErrors.donors}
+              error={validationErrors.donors}
+              getOptionLabel={(member) =>
+                `${member.user?.fullName || member.fullName || member.memberId || "Member"}${
+                  member.memberId ? ` (${member.memberId})` : ""
+                }`
+              }
+              getOptionValue={(member) => member._id}
+            />
 
-  {!membersLoading && members.length === 0 && (
-    <p className="donation-hint">
-      No active members available to select as donors.
-    </p>
-  )}
-</Form.Group>
-
-            
+            {!membersLoading && members.length === 0 && (
+              <p className="donation-hint">
+                No active members available to select as donors.
+              </p>
+            )}
+          </Form.Group>
 
           {/* Beneficiary */}
           <Form.Group className="mb-3">

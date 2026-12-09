@@ -27,7 +27,7 @@ export default function Members() {
   const [viewedMember, setViewedMember] = useState(null);
   const isMobile = useSyncExternalStore(subscribeToMobileLayout, isMobileLayout);
   const { pendingStatusChange, setPendingStatusChange, handleArchiveToggle } = model;
-  const action = pendingStatusChange?.status === "archived" ? "Restore" : "Archive";
+  const action = pendingStatusChange?.status === "archived" ? "Restore" : "Delete";
 
   return (
     <>

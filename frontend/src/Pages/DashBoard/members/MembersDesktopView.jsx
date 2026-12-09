@@ -69,7 +69,9 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
             member.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
-          {formatMemberStatus(member.status)}
+          {member.status === "archived"
+  ? "Deleted"
+  : formatMemberStatus(member.status)}
         </Badge>
       ),
     },
@@ -121,9 +123,9 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
             }
             onClick={() => setPendingStatusChange(member)}
             title={
-              member.status === "archived" ? "Restore Member" : "Archive Member"
+              member.status === "archived" ? "Restore Member" : "Delete Member"
             }
-            aria-label={`${member.status === "archived" ? "Restore" : "Archive"} ${member.fullName}`}
+            aria-label={`${member.status === "archived" ? "Restore" : "Delete"} ${member.fullName}`}
           >
             {member.status === "archived" ? <FaTrashRestore /> : <FaArchive />}
           </SButton>

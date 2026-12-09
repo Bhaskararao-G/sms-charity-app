@@ -8,6 +8,13 @@ import { generateReceiptNumber } from "../utils/generateReceiptNumber.js";
 import PDFDocument from "pdfkit";
 import { activeAllocationTotal } from "../utils/donationFunding.js";
 import { recordDashboardActivity } from "../utils/dashboardActivity.js";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const logoPath = path.resolve(__dirname, "../../assets/sms-logo.png");
 
 async function recordDonationChange(action, donation, actor, { session, receiptNumber, donorName } = {}) {
   try {
@@ -761,20 +768,31 @@ export const downloadDonationReceipt = async (req, res) => {
     const contentWidth = right - left;
 
     // HEADER
-    doc.roundedRect(left, 25, contentWidth, 65, 8).fill("#1d4ed8");
-    doc
-      .fillColor("#ffffff")
-      .font("Helvetica-Bold")
-      .fontSize(21)
-      .text("SMS CHARITY", left, 39, {
-        width: contentWidth,
-        align: "center",
-      });
+    // HEADER
+doc.roundedRect(left, 25, contentWidth, 65, 8).fill("#eff6ff");
+
+const logoWidth = 48;
+const logoHeight = 48;
+const logoX = left + 95;
+const logoY = 33;
+
+doc.image(logoPath, logoX, logoY, {
+  fit: [logoWidth, logoHeight],
+});
+
+doc
+  .fillColor("#ffffff")
+  .font("Helvetica-Bold")
+  .fontSize(21)
+  .fillColor("#1e3a8a")
+  .text("SMS", logoX + 130, 39);
+
 
     doc
       .font("Helvetica")
-      .fontSize(9)
-      .text("Making a Difference Together", left, 66, {
+      .fontSize(14)
+      .fillColor("#1e3a8a")
+      .text("Special Message To Society", left, 66, {
         width: contentWidth,
         align: "center",
       });

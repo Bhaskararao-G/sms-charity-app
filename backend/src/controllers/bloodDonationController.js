@@ -14,9 +14,7 @@ const validateDonors = async (donors) => {
 
   const uniqueDonors = [...new Set(donors.map(String))];
 
-  if (
-    uniqueDonors.some((id) => !mongoose.Types.ObjectId.isValid(id))
-  ) {
+  if (uniqueDonors.some((id) => !mongoose.Types.ObjectId.isValid(id))) {
     return {
       valid: false,
       message: "One or more donor IDs are invalid",
@@ -101,9 +99,7 @@ export const createBloodDonation = async (req, res) => {
     const donation = await BloodDonation.create({
       donors: donorValidation.donors,
       beneficiaryName: beneficiaryName.trim(),
-      ...(units !== undefined && units !== ""
-        ? { units: Number(units) }
-        : {}),
+      ...(units !== undefined && units !== "" ? { units: Number(units) } : {}),
       donationDate: parsedDate,
       hospitalName: hospitalName || "",
       notes: notes || "",
@@ -111,15 +107,15 @@ export const createBloodDonation = async (req, res) => {
     });
 
     const populatedDonation = await populateBloodDonation(
-      BloodDonation.findById(donation._id)
+      BloodDonation.findById(donation._id),
     );
     await recordDashboardActivity({
-  type: "bloodDonation.recorded",
-  recordId: donation._id.toString(),
-  name: donation.beneficiaryName,
-  code: "Blood Donation",
-  actor: req.user._id,
-});
+      type: "bloodDonation.recorded",
+      recordId: donation._id.toString(),
+      name: donation.beneficiaryName,
+      code: "Blood Donation",
+      actor: req.user._id,
+    });
 
     return res.status(201).json({
       message: "Blood donation created successfully",
@@ -179,9 +175,7 @@ export const getBloodDonations = async (req, res) => {
 
       filter.donors = filter.donors
         ? {
-            $in: donorIds.filter(
-              (id) => String(id) === String(filter.donors)
-            ),
+            $in: donorIds.filter((id) => String(id) === String(filter.donors)),
           }
         : { $in: donorIds };
     }
@@ -213,7 +207,7 @@ export const getBloodDonations = async (req, res) => {
       BloodDonation.find(filter).sort({
         donationDate: -1,
         createdAt: -1,
-      })
+      }),
     );
 
     // Search donation and all populated donor details
@@ -234,12 +228,31 @@ export const getBloodDonations = async (req, res) => {
           item.hospitalName,
           item.notes,
           ...donorDetails,
-        ].some((value) =>
-          String(value).toLowerCase().includes(search)
-        );
+        ].some((value) => String(value).toLowerCase().includes(search));
       });
     }
+    // Blood donation summary - active records only
+    const summaryResult = await BloodDonation.aggregate([
+      {
+        $match: { status: "active" },
+      },
+      {
+        $group: {
+          _id: null,
+          totalDonations: { $sum: 1 },
+          totalDonors: {
+            $sum: {
+              $size: { $ifNull: ["$donors", []] },
+            },
+          },
+        },
+      },
+    ]);
 
+    const bloodDonationSummary = summaryResult[0] || {
+      totalDonations: 0,
+      totalDonors: 0,
+    };
     const totalDonations = donations.length;
     const totalPages = Math.ceil(totalDonations / pageSize);
     const startIndex = (currentPage - 1) * pageSize;
@@ -247,13 +260,14 @@ export const getBloodDonations = async (req, res) => {
     donations = donations.slice(startIndex, startIndex + pageSize);
 
     return res.status(200).json({
-      message: "Blood donations fetched successfully",
-      donations,
-      totalDonations,
-      currentPage,
-      totalPages,
-      limit: pageSize,
-    });
+  message: "Blood donations fetched successfully",
+  donations,
+  totalDonations,
+  summary: bloodDonationSummary,
+  currentPage,
+  totalPages,
+  limit: pageSize,
+});
   } catch (error) {
     console.error("Get blood donations error:", error);
 
@@ -274,7 +288,7 @@ export const getBloodDonationById = async (req, res) => {
     }
 
     const donation = await populateBloodDonation(
-      BloodDonation.findById(req.params.id)
+      BloodDonation.findById(req.params.id),
     );
 
     if (!donation) {
@@ -379,15 +393,15 @@ export const updateBloodDonation = async (req, res) => {
     }
 
     await donation.save();
-await recordDashboardActivity({
-  type: "bloodDonation.updated",
-  recordId: donation._id.toString(),
-  name: donation.beneficiaryName,
-  code: "Blood Donation",
-  actor: req.user._id,
-});
+    await recordDashboardActivity({
+      type: "bloodDonation.updated",
+      recordId: donation._id.toString(),
+      name: donation.beneficiaryName,
+      code: "Blood Donation",
+      actor: req.user._id,
+    });
     const updatedDonation = await populateBloodDonation(
-      BloodDonation.findById(donation._id)
+      BloodDonation.findById(donation._id),
     );
 
     return res.status(200).json({
@@ -446,7 +460,7 @@ export const archiveBloodDonation = async (req, res) => {
     const donation = await BloodDonation.findByIdAndUpdate(
       req.params.id,
       { status: "archived" },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!donation) {
@@ -481,7 +495,7 @@ export const activateBloodDonation = async (req, res) => {
     const donation = await BloodDonation.findByIdAndUpdate(
       req.params.id,
       { status: "active" },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!donation) {

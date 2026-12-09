@@ -272,6 +272,17 @@ const handlePhotoChange = (e) => {
   setSelectedPhoto(file);
   setPhotoPreview(URL.createObjectURL(file));
 };
+const handleRemovePhoto = () => {
+  setSelectedPhoto(null);
+  setPhotoPreview("");
+  setFormData((prev) => ({
+    ...prev,
+    photo: "",
+  }));
+
+  const fileInput = document.getElementById("member-photo");
+  if (fileInput) fileInput.value = "";
+};
 // =====================================
 // UPLOAD PHOTO TO CLOUDINARY
 // =====================================
@@ -437,11 +448,11 @@ if (selectedPhoto) {
       notify(
         isArchived
           ? "Member retrieved successfully"
-          : "Member archived successfully",
+          : "Member Deleted successfully",
         "success",
       );
     } catch (error) {
-      console.error("Archive/Retrieve Error:", error);
+      console.error("Deleted/Retrieve Error:", error);
 
       notify(error.response?.data?.message || "Failed to update member status", "danger");
     }
@@ -472,6 +483,7 @@ if (selectedPhoto) {
     selectedPhoto,
 photoPreview,
 handlePhotoChange,
+handleRemovePhoto,
     handleSubmit,
     openAddModal,
     openEditModal,
