@@ -1,10 +1,9 @@
-
 import mongoose from "mongoose";
 import ExpenseTracker from "../models/ExpenseTracker.js";
 import ExpenseCategory from "../models/ExpenseCategory.js";
 import Program from "../models/Program.js";
 import ProgramBeneficiary from "../models/ProgramBeneficiary.js";
-
+import { recordDashboardActivity } from "../utils/dashboardActivity.js";
 // Escape special characters in search text.
 const escapeRegex = (value = "") =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -64,9 +63,16 @@ export const createExpense = async (req, res) => {
       description: description || "",
       createdBy: req.user._id,
     });
-
+    await recordDashboardActivity({
+      type: "expense.created",
+      recordId: expense._id.toString(),
+      name: categoryExists.categoryName,
+      code: "Expense",
+      amount: expense.amount,
+      actor: req.user._id,
+    });
     const populatedExpense = await populateExpense(
-      ExpenseTracker.findById(expense._id)
+      ExpenseTracker.findById(expense._id),
     );
 
     return res.status(201).json({
@@ -153,7 +159,7 @@ export const getExpenses = async (req, res) => {
       sourceType === "program"
         ? []
         : await populateExpense(
-            ExpenseTracker.find(manualFilter).sort({ date: -1 })
+            ExpenseTracker.find(manualFilter).sort({ date: -1 }),
           );
 
     const manualRows = manualExpenses.map((expense) => ({
@@ -183,10 +189,7 @@ export const getExpenses = async (req, res) => {
       };
 
       if (regex) {
-        programFilter.$or = [
-          { programName: regex },
-          { programId: regex },
-        ];
+        programFilter.$or = [{ programName: regex }, { programId: regex }];
       }
 
       const programs = await Program.find(programFilter)
@@ -216,7 +219,7 @@ export const getExpenses = async (req, res) => {
         ]);
 
         const handoverMap = new Map(
-          handovers.map((item) => [String(item._id), item])
+          handovers.map((item) => [String(item._id), item]),
         );
 
         programRows = programs
@@ -242,7 +245,8 @@ export const getExpenses = async (req, res) => {
               categoryName: "Program",
               description: program.programName,
               amount: totals.totalAmount,
-              date: program.endDate || totals.lastHandoverDate || program.updatedAt,
+              date:
+                program.endDate || totals.lastHandoverDate || program.updatedAt,
               paymentMethod: displayMethod,
               status: "active",
               createdBy: program.createdBy,
@@ -256,7 +260,7 @@ export const getExpenses = async (req, res) => {
 
         if (paymentMethod) {
           programRows = programRows.filter(
-            (row) => row.paymentMethod === paymentMethod
+            (row) => row.paymentMethod === paymentMethod,
           );
         }
 
@@ -264,7 +268,7 @@ export const getExpenses = async (req, res) => {
           const from = new Date(dateFrom);
           if (!Number.isNaN(from.getTime())) {
             programRows = programRows.filter(
-              (row) => new Date(row.date) >= from
+              (row) => new Date(row.date) >= from,
             );
           }
         }
@@ -273,9 +277,7 @@ export const getExpenses = async (req, res) => {
           const to = new Date(dateTo);
           if (!Number.isNaN(to.getTime())) {
             to.setHours(23, 59, 59, 999);
-            programRows = programRows.filter(
-              (row) => new Date(row.date) <= to
-            );
+            programRows = programRows.filter((row) => new Date(row.date) <= to);
           }
         }
       }
@@ -285,7 +287,7 @@ export const getExpenses = async (req, res) => {
     const combinedRows = [...manualRows, ...programRows];
 
     combinedRows.sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
 
     const totalExpenses = combinedRows.length;
@@ -294,36 +296,28 @@ export const getExpenses = async (req, res) => {
     const expenses = combinedRows.slice(startIndex, startIndex + pageSize);
 
     const summary = {
-  // Active manual expenses + closed program expenses only
-  totalAmount: [
-    ...manualRows.filter((item) => item.status === "active"),
-    ...programRows,
-  ].reduce(
-    (sum, item) => sum + Number(item.amount || 0),
-    0
-  ),
+      // Active manual expenses + closed program expenses only
+      totalAmount: [
+        ...manualRows.filter((item) => item.status === "active"),
+        ...programRows,
+      ].reduce((sum, item) => sum + Number(item.amount || 0), 0),
 
-  // Active manual expense amount only
-  manualAmount: manualRows
-    .filter((item) => item.status === "active")
-    .reduce(
-      (sum, item) => sum + Number(item.amount || 0),
-      0
-    ),
+      // Active manual expense amount only
+      manualAmount: manualRows
+        .filter((item) => item.status === "active")
+        .reduce((sum, item) => sum + Number(item.amount || 0), 0),
 
-  // Closed program expense amount
-  programAmount: programRows.reduce(
-    (sum, item) => sum + Number(item.amount || 0),
-    0
-  ),
+      // Closed program expense amount
+      programAmount: programRows.reduce(
+        (sum, item) => sum + Number(item.amount || 0),
+        0,
+      ),
 
-  // Counts
-  manualCount: manualRows.filter(
-    (item) => item.status === "active"
-  ).length,
+      // Counts
+      manualCount: manualRows.filter((item) => item.status === "active").length,
 
-  programCount: programRows.length,
-};
+      programCount: programRows.length,
+    };
 
     return res.status(200).json({
       message: "Expenses fetched successfully",
@@ -351,7 +345,7 @@ export const getExpenseById = async (req, res) => {
     }
 
     const expense = await populateExpense(
-      ExpenseTracker.findById(req.params.id)
+      ExpenseTracker.findById(req.params.id),
     );
 
     if (!expense) {
@@ -422,9 +416,17 @@ export const updateExpense = async (req, res) => {
     if (description !== undefined) expense.description = description;
 
     await expense.save();
+    await recordDashboardActivity({
+      type: "expense.updated",
+      recordId: expense._id.toString(),
+      name: "Expense",
+      code: "Expense",
+      amount: expense.amount,
+      actor: req.user._id,
+    });
 
     const updatedExpense = await populateExpense(
-      ExpenseTracker.findById(expense._id)
+      ExpenseTracker.findById(expense._id),
     );
 
     return res.status(200).json({
@@ -451,6 +453,14 @@ export const deleteExpense = async (req, res) => {
         message: "Expense not found",
       });
     }
+    await recordDashboardActivity({
+      type: "expense.deleted",
+      recordId: expense._id.toString(),
+      name: "Expense",
+      code: "Expense",
+      amount: expense.amount,
+      actor: req.user._id,
+    });
 
     return res.status(200).json({
       message: "Expense deleted successfully",
@@ -471,7 +481,7 @@ export const archiveExpense = async (req, res) => {
     const expense = await ExpenseTracker.findByIdAndUpdate(
       req.params.id,
       { status: "archived" },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!expense) {
@@ -479,6 +489,14 @@ export const archiveExpense = async (req, res) => {
         message: "Expense not found",
       });
     }
+    await recordDashboardActivity({
+      type: "expense.archived",
+      recordId: expense._id.toString(),
+      name: "Expense",
+      code: "Expense",
+      amount: expense.amount,
+      actor: req.user._id,
+    });
 
     return res.status(200).json({
       message: "Expense archived successfully",
@@ -500,7 +518,7 @@ export const activateExpense = async (req, res) => {
     const expense = await ExpenseTracker.findByIdAndUpdate(
       req.params.id,
       { status: "active" },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!expense) {
@@ -508,6 +526,14 @@ export const activateExpense = async (req, res) => {
         message: "Expense not found",
       });
     }
+    await recordDashboardActivity({
+      type: "expense.activated",
+      recordId: expense._id.toString(),
+      name: "Expense",
+      code: "Expense",
+      amount: expense.amount,
+      actor: req.user._id,
+    });
 
     return res.status(200).json({
       message: "Expense activated successfully",
