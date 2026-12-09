@@ -281,24 +281,32 @@
   @apply py-10 text-center text-sm font-medium text-gray-400;
 }
 .member-table-avatar {
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .member-table-photo,
 .member-table-photo-placeholder {
-  width: 100px;
-  height: 100px;
-}
-
-.member-table-photo-placeholder {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.member-table-photo-placeholder {
   background: #e9ecef;
   color: #495057;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
 }
 .member-view-profile {

@@ -15,6 +15,7 @@ import {
 } from "../../../services/donationService";
 import { getMembers } from "../../../services/memberService";
 import { getOrganizations } from "../../../services/organizationService";
+import OrganizationSelector from "./OrganizationSelector";
 import {
   FaPlus,
   FaEdit,
@@ -42,7 +43,11 @@ const emptyForm = {
 };
 
 const requiredFields = ["donorType", "amount", "paymentMethod", "donationDate"];
-const emptyDonationSummary = { totalAmount: 0, individualAmount: 0, organizationAmount: 0 };
+const emptyDonationSummary = {
+  totalAmount: 0,
+  individualAmount: 0,
+  organizationAmount: 0,
+};
 
 const Donations = () => {
   const notify = useNotifications();
@@ -57,7 +62,9 @@ const Donations = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") ?? "");
+  const [searchTerm, setSearchTerm] = useState(
+    () => searchParams.get("q") ?? "",
+  );
   const [filters, setFilters] = useState({
     status: "",
     donorType: "",
@@ -328,7 +335,10 @@ const Donations = () => {
       });
     } catch (err) {
       console.error("Save Donation Error:", err);
-      notify(err.response?.data?.message || "Failed to save donation.", "danger");
+      notify(
+        err.response?.data?.message || "Failed to save donation.",
+        "danger",
+      );
     } finally {
       setSaving(false);
     }
@@ -362,12 +372,15 @@ const Donations = () => {
       notify(
         isArchived
           ? "Donation activated successfully."
-          : "Donation archived successfully.",
+          : "Donation Deleted successfully.",
         "success",
       );
     } catch (err) {
-      console.error("Archive Donation Error:", err);
-      notify(err.response?.data?.message || "Failed to update donation status.", "danger");
+      console.error("Delete Donation Error:", err);
+      notify(
+        err.response?.data?.message || "Failed to update donation status.",
+        "danger",
+      );
     }
   };
   const handleDownloadReceipt = async (donation) => {
@@ -392,7 +405,10 @@ const Donations = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Download Receipt Error:", err);
-      notify(err.response?.data?.message || "Failed to download receipt.", "danger");
+      notify(
+        err.response?.data?.message || "Failed to download receipt.",
+        "danger",
+      );
     }
   };
 
@@ -425,7 +441,9 @@ const Donations = () => {
       render: (donation) => (
         <>
           <span className="donor-name">{donation.donorName}</span>
-          <small className="dashboard-record-subtitle">{donation.donorType}</small>
+          <small className="dashboard-record-subtitle">
+            {donation.donorType}
+          </small>
         </>
       ),
     },
@@ -443,7 +461,11 @@ const Donations = () => {
       label: "Payment",
       render: (donation) => (
         <Badge bg="" className="payment-badge">
-          {(donation.paymentMethod || "").replace("_", " ")}
+          {donation.paymentMethod === "upi"
+            ? "UPI"
+            : (donation.paymentMethod || "")
+                .replace("_", " ")
+                .replace(/\b\w/g, (char) => char.toUpperCase())}
         </Badge>
       ),
     },
@@ -461,12 +483,17 @@ const Donations = () => {
       key: "status",
       label: "Status",
       render: (donation) => (
-        <Badge bg=""
+        <Badge
+          bg=""
           className={`status-badge ${
             donation.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
-          {donation.status ? donation.status[0].toUpperCase() + donation.status.slice(1) : "N/A"}
+          {donation.status === "archived"
+            ? "Deleted"
+            : donation.status === "active"
+              ? "Active"
+              : "N/A"}
         </Badge>
       ),
     },
@@ -505,7 +532,7 @@ const Donations = () => {
             title={
               donation.status === "archived"
                 ? "Activate donation"
-                : "Archive donation"
+                : "Delete donation"
             }
           >
             {donation.status === "archived" ? (
@@ -535,11 +562,28 @@ const Donations = () => {
         </SButton>
       </div>
 
-      <StatsCards label="Donation statistics" items={[
-        { label: "Total Donations", value: formatAmount(donationSummary.totalAmount), icon: FaHandHoldingHeart },
-        { label: "Individual Donations", value: formatAmount(donationSummary.individualAmount), icon: FaUser, tone: "green" },
-        { label: "Organization Donations", value: formatAmount(donationSummary.organizationAmount), icon: FaBuilding, tone: "violet" },
-      ]} />
+      <StatsCards
+        label="Donation statistics"
+        items={[
+          {
+            label: "Total Donations",
+            value: formatAmount(donationSummary.totalAmount),
+            icon: FaHandHoldingHeart,
+          },
+          {
+            label: "Individual Donations",
+            value: formatAmount(donationSummary.individualAmount),
+            icon: FaUser,
+            tone: "green",
+          },
+          {
+            label: "Organization Donations",
+            value: formatAmount(donationSummary.organizationAmount),
+            icon: FaBuilding,
+            tone: "violet",
+          },
+        ]}
+      />
 
       <Card className="donations-card">
         <div className="donation-toolbar">
@@ -569,7 +613,7 @@ const Donations = () => {
             >
               <option value="">All Status</option>
               <option value="active">Active</option>
-              <option value="archived">Archived</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
 
             <Form.Select
@@ -601,17 +645,29 @@ const Donations = () => {
         </div>
 
         {loading && (
-          <p className="px-3 pt-3 d-flex align-items-center gap-2" role="status">
-            <Spinner as="span" size="sm" aria-hidden="true" /> Loading donations...
+          <p
+            className="px-3 pt-3 d-flex align-items-center gap-2"
+            role="status"
+          >
+            <Spinner as="span" size="sm" aria-hidden="true" /> Loading
+            donations...
           </p>
         )}
-        {error && <Alert variant="danger" className="mx-3 mt-3">{error}</Alert>}
+        {error && (
+          <Alert variant="danger" className="mx-3 mt-3">
+            {error}
+          </Alert>
+        )}
 
         <STable
           columns={donationColumns}
           data={donations}
           rowKey="id"
-          getRowClassName={(donation) => donation.id === highlightedId ? "activity-record-highlight" : undefined}
+          getRowClassName={(donation) =>
+            donation.id === highlightedId
+              ? "activity-record-highlight"
+              : undefined
+          }
           className="donations-table"
           emptyMessage="No donations found."
           emptyClassName="donations-empty"
@@ -643,7 +699,7 @@ const Donations = () => {
       >
         <Modal.Header closeButton={!saving}>
           <div>
-            <Modal.Title as="h2" id="donation-form-title">
+            <Modal.Title as="h4" id="donation-form-title">
               {editingId ? "Edit Donation" : "Add New Donation"}
             </Modal.Title>
             <p id="donation-form-description" className="mb-0 small text-muted">
@@ -651,7 +707,13 @@ const Donations = () => {
             </p>
           </div>
         </Modal.Header>
-        <Modal.Body as={Form} id="donation-form" className="dashboard-form" onSubmit={handleSubmit} noValidate>
+        <Modal.Body
+          as={Form}
+          id="donation-form"
+          className="dashboard-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
           {/* DONOR TYPE */}
           <Form.Group className="donation-field" controlId="donation-donorType">
             <Form.Label className="donation-label">
@@ -664,13 +726,20 @@ const Donations = () => {
               onBlur={handleBlur}
               isInvalid={!!validationErrors.donorType}
               aria-invalid={!!validationErrors.donorType}
-              aria-describedby={validationErrors.donorType ? "donation-donorType-error" : undefined}
+              aria-describedby={
+                validationErrors.donorType
+                  ? "donation-donorType-error"
+                  : undefined
+              }
             >
               <option value="individual">Individual</option>
               <option value="organization">Organization</option>
             </Form.Select>
             {validationErrors.donorType && (
-              <Form.Control.Feedback type="invalid" id="donation-donorType-error">
+              <Form.Control.Feedback
+                type="invalid"
+                id="donation-donorType-error"
+              >
                 {validationErrors.donorType}
               </Form.Control.Feedback>
             )}
@@ -682,73 +751,70 @@ const Donations = () => {
               <Form.Label className="donation-label">
                 Select Member <span className="required-star">*</span>
               </Form.Label>
-             <UserSelector
-  options={members}
-  value={formData.user}
-  onChange={(selectedUserId) => {
-    setFormData((prev) => ({
-      ...prev,
-      user: selectedUserId,
-    }));
-  }}
-  placeholder="Select individual donor"
-  
-  isInvalid={!!validationErrors.user}
-  error={validationErrors.user}
-  getOptionLabel={(member) =>
-    `${member.user?.fullName || ""} (${member.memberId || ""})`
-  }
-  getOptionValue={(member) => member.user?._id || ""}
-/>
+              <UserSelector
+                options={members}
+                value={formData.user}
+                onChange={(selectedUserId) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    user: selectedUserId,
+                  }));
+                }}
+                placeholder="Select individual donor"
+                isInvalid={!!validationErrors.user}
+                error={validationErrors.user}
+                getOptionLabel={(member) =>
+                  `${member.user?.fullName || ""} (${member.memberId || ""})`
+                }
+                getOptionValue={(member) => member.user?._id || ""}
+              />
               {validationErrors.user && (
                 <Form.Control.Feedback type="invalid" id="donation-user-error">
                   {validationErrors.user}
                 </Form.Control.Feedback>
               )}
               {!members.length && (
-                <p className="donation-hint">
-                  No active members available.
-                </p>
+                <p className="donation-hint">No active members available.</p>
               )}
             </Form.Group>
           )}
 
           {/* ORGANIZATION */}
           {formData.donorType === "organization" && (
-            <Form.Group className="donation-field" controlId="donation-organization">
+            <Form.Group
+              className="donation-field"
+              controlId="donation-organization"
+            >
               <Form.Label className="donation-label">
-                Select Organization{" "}
-                <span className="required-star">*</span>
+                Select Organization <span className="required-star">*</span>
               </Form.Label>
-              <Form.Select
-                name="organization"
+
+              <OrganizationSelector
+                organizations={organizations}
                 value={formData.organization}
-                onChange={handleInputChange}
-                onBlur={handleBlur}
+                onChange={(selectedId) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    organization: selectedId,
+                  }));
+
+                  setValidationErrors((prev) => ({
+                    ...prev,
+                    organization: "",
+                  }));
+                }}
+                onOrganizationsChange={setOrganizations}
                 isInvalid={!!validationErrors.organization}
-                aria-invalid={!!validationErrors.organization}
-                aria-describedby={validationErrors.organization ? "donation-organization-error" : undefined}
-              >
-                <option value="">Select organization</option>
-                {organizations.map((organization) => (
-                  <option key={organization._id} value={organization._id}>
-                    {organization.name}
-                  </option>
-                ))}
-              </Form.Select>
-              {validationErrors.organization && (
-                <Form.Control.Feedback type="invalid" id="donation-organization-error">
-                  {validationErrors.organization}
-                </Form.Control.Feedback>
-              )}
+                error={validationErrors.organization}
+              />
+
               {!organizations.length && (
                 <p className="donation-hint">
-                  No active organizations available.
+                  No active organizations available. Add a new organization.
                 </p>
               )}
             </Form.Group>
           )}
-
           {/* AMOUNT */}
           <Form.Group className="donation-field" controlId="donation-amount">
             <Form.Label className="donation-label">
@@ -765,7 +831,9 @@ const Donations = () => {
               step="0.01"
               isInvalid={!!validationErrors.amount}
               aria-invalid={!!validationErrors.amount}
-              aria-describedby={validationErrors.amount ? "donation-amount-error" : undefined}
+              aria-describedby={
+                validationErrors.amount ? "donation-amount-error" : undefined
+              }
             />
             {validationErrors.amount && (
               <Form.Control.Feedback type="invalid" id="donation-amount-error">
@@ -775,7 +843,10 @@ const Donations = () => {
           </Form.Group>
 
           {/* PAYMENT METHOD */}
-          <Form.Group className="donation-field" controlId="donation-paymentMethod">
+          <Form.Group
+            className="donation-field"
+            controlId="donation-paymentMethod"
+          >
             <Form.Label className="donation-label">
               Payment Method <span className="required-star">*</span>
             </Form.Label>
@@ -786,7 +857,11 @@ const Donations = () => {
               onBlur={handleBlur}
               isInvalid={!!validationErrors.paymentMethod}
               aria-invalid={!!validationErrors.paymentMethod}
-              aria-describedby={validationErrors.paymentMethod ? "donation-paymentMethod-error" : undefined}
+              aria-describedby={
+                validationErrors.paymentMethod
+                  ? "donation-paymentMethod-error"
+                  : undefined
+              }
             >
               <option value="">Select payment method</option>
               <option value="cash">Cash</option>
@@ -795,14 +870,20 @@ const Donations = () => {
               <option value="cheque">Cheque</option>
             </Form.Select>
             {validationErrors.paymentMethod && (
-              <Form.Control.Feedback type="invalid" id="donation-paymentMethod-error">
+              <Form.Control.Feedback
+                type="invalid"
+                id="donation-paymentMethod-error"
+              >
                 {validationErrors.paymentMethod}
               </Form.Control.Feedback>
             )}
           </Form.Group>
 
           {/* DONATION DATE */}
-          <Form.Group className="donation-field" controlId="donation-donationDate">
+          <Form.Group
+            className="donation-field"
+            controlId="donation-donationDate"
+          >
             <Form.Label className="donation-label">
               Donation Date <span className="required-star">*</span>
             </Form.Label>
@@ -814,19 +895,30 @@ const Donations = () => {
               onBlur={handleBlur}
               isInvalid={!!validationErrors.donationDate}
               aria-invalid={!!validationErrors.donationDate}
-              aria-describedby={validationErrors.donationDate ? "donation-donationDate-error" : undefined}
+              aria-describedby={
+                validationErrors.donationDate
+                  ? "donation-donationDate-error"
+                  : undefined
+              }
             />
             {validationErrors.donationDate && (
-              <Form.Control.Feedback type="invalid" id="donation-donationDate-error">
+              <Form.Control.Feedback
+                type="invalid"
+                id="donation-donationDate-error"
+              >
                 {validationErrors.donationDate}
               </Form.Control.Feedback>
             )}
           </Form.Group>
 
           {/* PURPOSE */}
-          <Form.Group className="dashboard-form-full-width" controlId="donation-purpose">
+          <Form.Group
+            className="dashboard-form-full-width"
+            controlId="donation-purpose"
+          >
             <Form.Label className="donation-label">Purpose</Form.Label>
-            <Form.Control as="textarea"
+            <Form.Control
+              as="textarea"
               name="purpose"
               value={formData.purpose}
               onChange={handleInputChange}
@@ -837,7 +929,12 @@ const Donations = () => {
           </Form.Group>
         </Modal.Body>
         <Modal.Footer>
-          <SButton variant="outline-secondary" label="Cancel" onClick={closeModal} disabled={saving} />
+          <SButton
+            variant="outline-secondary"
+            label="Cancel"
+            onClick={closeModal}
+            disabled={saving}
+          />
           <SButton
             type="submit"
             form="donation-form"
@@ -847,11 +944,19 @@ const Donations = () => {
         </Modal.Footer>
       </Modal>
       <ConfirmationModal
-        title={(pendingStatusChange?.status === "archived" ? "Activate" : "Archive") + " donation"}
-        message={pendingStatusChange?.status === "archived"
-          ? "Are you sure you want to activate this donation?"
-          : "Are you sure you want to archive this donation?"}
-        action={pendingStatusChange && (pendingStatusChange?.status === "archived" ? "Activate" : "Archive")}
+        title={
+          (pendingStatusChange?.status === "archived" ? "Activate" : "Delete") +
+          " donation"
+        }
+        message={
+          pendingStatusChange?.status === "archived"
+            ? "Are you sure you want to activate this donation?"
+            : "Are you sure you want to delete this donation?"
+        }
+        action={
+          pendingStatusChange &&
+          (pendingStatusChange?.status === "archived" ? "Activate" : "Delete")
+        }
         onCancel={() => setPendingStatusChange(null)}
         onConfirm={() => {
           setPendingStatusChange(null);

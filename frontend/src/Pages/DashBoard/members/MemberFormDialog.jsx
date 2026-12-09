@@ -1,6 +1,7 @@
 import { Form, Modal } from "react-bootstrap";
 import SButton from "../../../components/shared/Button/Button";
 import { bloodGroups } from "./memberOptions";
+import { FaTimes } from "react-icons/fa";
 
 export default function MemberFormDialog({ model }) {
   const {
@@ -8,6 +9,7 @@ export default function MemberFormDialog({ model }) {
     handleInputChange, handleBlur, handleSubmit,selectedPhoto,
   photoPreview,
   handlePhotoChange,
+  handleRemovePhoto,
   } = model;
 
   return (
@@ -24,7 +26,7 @@ export default function MemberFormDialog({ model }) {
     >
       <Modal.Header closeButton={!saving}>
         <div>
-          <Modal.Title as="h2" id="member-form-title">
+          <Modal.Title as="h4" id="member-form-title">
             {editingId !== null ? "Edit Member" : "Add New Member"}
           </Modal.Title>
           <p id="member-form-description" className="mb-0 small text-muted">
@@ -236,20 +238,25 @@ export default function MemberFormDialog({ model }) {
   </Form.Label>
 
   {photoPreview && (
-    <div className="mb-3">
-      <img
-        src={photoPreview}
-        alt="Member preview"
-        style={{
-          width: "110px",
-          height: "110px",
-          objectFit: "cover",
-          borderRadius: "50%",
-          border: "2px solid #dee2e6",
-        }}
-      />
-    </div>
-  )}
+  <div className="member-photo-preview">
+    <img
+      src={photoPreview}
+      alt="Member preview"
+      className="member-form-photo"
+    />
+
+    <button
+      type="button"
+      className="member-photo-remove"
+      onClick={handleRemovePhoto}
+      disabled={saving}
+      aria-label="Remove member photo"
+      title="Remove photo"
+    >
+      <FaTimes />
+    </button>
+  </div>
+)}
 
   <Form.Control
     type="file"

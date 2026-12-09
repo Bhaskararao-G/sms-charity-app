@@ -1,0 +1,119 @@
+
+.organization-selector {
+  width: 100%;
+}
+
+.organization-selector-toggle {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  color: #212529;
+}
+
+.organization-selector-toggle:hover,
+.organization-selector-toggle:focus {
+  background: #fff;
+  border-color: #86b7fe;
+  color: #212529;
+}
+
+.organization-selector.is-invalid .organization-selector-toggle {
+  border-color: #dc3545;
+}
+
+.organization-selector-menu {
+  width: 100%;
+  padding: 8px;
+  max-height: 320px;
+  overflow: visible;
+}
+
+.organization-selector-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 10px;
+  color: #6c757d;
+}
+
+.organization-selector-search .form-control {
+  min-width: 0;
+}
+
+.organization-selector-list {
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.organization-selector-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 6px;
+}
+
+.organization-selector-item:hover,
+.organization-selector-item.selected {
+  background: #f1f5f9;
+}
+
+.organization-selector-name {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 5px;
+  color: #212529;
+  overflow-wrap: anywhere;
+}
+
+.organization-selector-edit {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  padding: 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.organization-selector-edit:hover {
+  color: #0d6efd;
+  background: #e2e8f0;
+}
+
+.organization-selector-add {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #198754;
+  text-align: left;
+  padding: 9px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.organization-selector-add:hover {
+  background: #eaf7ef;
+}
+
+.organization-selector-empty {
+  text-align: center;
+  color: #6c757d;
+  font-size: 13px;
+  padding: 12px 5px;
+  margin: 0;
+}
+
+.organization-selector-error {
+  color: #dc3545;
+  font-size: 0.875em;
+  margin-top: 4px;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Spinner } from "react-bootstrap";
-import { FaFolderOpen, FaHandHoldingHeart, FaUsers } from "react-icons/fa";
+import { FaFolderOpen, FaHandHoldingHeart, FaUsers ,FaMoneyBillWave,} from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { getDashboardActivities } from "../../services/dashboardService";
 import "./RecentActivities.css";
@@ -21,6 +21,12 @@ const labels = {
   "program.closed": "Program closed",
   "bloodDonation.recorded": "Blood donation recorded",
 "bloodDonation.updated": "Blood donation updated",
+"expense.created": "Expense created",
+"expense.updated": "Expense updated",
+"expense.archived": "Expense archived",
+"expense.activated": "Expense activated",
+"expense.deleted": "Expense deleted",
+
 };
 const modules = {
   member: { path: "/dashboard/members", icon: FaUsers },
@@ -30,6 +36,10 @@ const modules = {
   path: "/dashboard/blood-donations",
   icon: FaHandHoldingHeart,
 },
+expense: {
+  path: "/dashboard/expenses",
+  icon: FaMoneyBillWave,
+},
 };
 const activityDate = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
@@ -37,6 +47,16 @@ const activityDate = new Intl.DateTimeFormat("en-IN", {
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
+const getRelativeTime = (dateValue) => {
+  const date = new Date(dateValue);
+  const diffMs = Date.now() - date.getTime();
+  const minutes = Math.floor(diffMs / 60000);
+
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} mins ago`;
+
+  return activityDate.format(date);
+};
 
 export default function RecentActivities({ paired = false }) {
   const [result, setResult] = useState(null);
@@ -83,16 +103,30 @@ export default function RecentActivities({ paired = false }) {
               const detail = [activity.amount == null ? null : inr.format(activity.amount), activity.code].filter(Boolean).join(" · ");
               return (
                 <li key={activity._id}>
-                  <span className={`recent-activity-icon recent-activity-icon--${module}`} aria-hidden="true"><Icon /></span>
-                  <div className="recent-activity-details">
-                    <Link to={to} className="recent-activity-link">{title} <span>{activity.name}</span></Link>
-                    {detail && <p>{detail}</p>}
-                  </div>
-                  <div className="recent-activity-time">
-                    <time dateTime={activity.occurredAt}>{activityDate.format(new Date(activity.occurredAt))}</time>
-                    {activity.actor?.fullName && <span>{activity.actor.fullName}</span>}
-                  </div>
-                </li>
+  <span
+    className={`recent-activity-icon recent-activity-icon--${module}`}
+    aria-hidden="true"
+  >
+    <Icon />
+  </span>
+
+  <div className="recent-activity-details">
+    <Link to={to} className="recent-activity-link">
+      {title} <span>{activity.name}</span>
+    </Link>
+    {detail && <p>{detail}</p>}
+  </div>
+
+  <div className="recent-activity-time">
+    <time dateTime={activity.occurredAt}>
+      {getRelativeTime(activity.occurredAt)}
+    </time>
+  </div>
+
+  <div className="recent-activity-person">
+    {activity.actor?.fullName || "Unknown"}
+  </div>
+</li>
               );
             })}
           </ol>

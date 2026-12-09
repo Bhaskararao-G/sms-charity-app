@@ -25,12 +25,18 @@
 
 .recent-activities-list > li {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-columns: 2.25rem minmax(0, 1fr) minmax(100px, auto) minmax(110px, auto);
+  align-items: center;
   gap: 0.65rem;
   padding-block: 0.65rem;
   border-top: 1px solid #edf1f6;
   overflow-wrap: anywhere;
+}
+
+.recent-activity-person {
+  color: #4b5563;
+  font-size: 0.82rem;
+  text-align: right;
 }
 
 .recent-activity-icon {
@@ -61,12 +67,16 @@
 }
 
 .recent-activity-time span { display: block; }
-
 @media (max-width: 575px) {
   .recent-activities-list > li {
     grid-template-columns: 2.25rem minmax(0, 1fr);
-    row-gap: 0.2rem;
+    row-gap: 0.35rem;
   }
 
-  .recent-activity-time { grid-column: 2; }
+  .recent-activity-time,
+  .recent-activity-person {
+    grid-column: 2;
+  }
 }
+
+ 

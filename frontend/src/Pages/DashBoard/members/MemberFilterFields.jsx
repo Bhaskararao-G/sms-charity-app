@@ -4,7 +4,7 @@ import { bloodGroups } from "./memberOptions";
 
 export default function MemberFilterFields({ filters, onChange, showLabels = false }) {
   const fields = [
-    { name: "status", label: "Status", all: "All Status", options: [["active", "Active"], ["archived", "Archived"]] },
+    { name: "status", label: "Status", all: "All Status", options: [["active", "Active"], ["archived", "Deleted"]] },
     { name: "role", label: "Role", all: "All Roles", options: [["admin", "Admin"], ["member", "Member"]] },
     { name: "bloodGroup", label: "Blood Group", all: "All Blood Groups", options: bloodGroups.map((group) => [group, group]) },
     {
