@@ -19,7 +19,7 @@ import OrganizationSelector from "./OrganizationSelector";
 import {
   FaPlus,
   FaEdit,
-  FaArchive,
+  FaTrash,
   FaTrashRestore,
   FaSearch,
   FaHandHoldingHeart,
@@ -526,7 +526,7 @@ const Donations = () => {
           <SButton
             variant="plain"
             className={
-              donation.status === "archived" ? "retrieve-btn" : "archive-btn"
+              donation.status === "archived" ? "retrieve-btn" : "delete-btn"
             }
             onClick={() => setPendingStatusChange(donation)}
             title={
@@ -538,7 +538,7 @@ const Donations = () => {
             {donation.status === "archived" ? (
               <FaTrashRestore />
             ) : (
-              <FaArchive />
+              <FaTrash />
             )}
           </SButton>
         </div>

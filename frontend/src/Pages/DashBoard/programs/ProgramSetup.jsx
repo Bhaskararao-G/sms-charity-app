@@ -6,10 +6,11 @@ import {
   saveProgramSetup,
 } from "../../../services/programService";
 import { getUsers } from "../../../services/userService";
-import ProgramMediaInput, { MediaCaptionFields } from "./ProgramMediaInput";
+import ProgramMediaInput from "./ProgramMediaInput";
 import { programError } from "./programWorkflowUi";
 import "./ProgramWorkflow.css";
 import UserSelector from "../../../components/shared/UserSelector";
+import { FaArrowLeft } from "react-icons/fa";
 const programsPath = "/dashboard/programs";
 const emptyFields = {
   programName: "",
@@ -302,8 +303,9 @@ function ProgramSetupForm({ programId }) {
   return (
     <div className="program-workflow">
       <header>
-        <Link to={cancelPath}>
-          ← Back to {programId ? "program" : "programs"}
+        <Link to={cancelPath} className="program-back-button">
+          <FaArrowLeft />
+          Back to {programId ? "Program" : "Programs"}
         </Link>
         <h1>{programId ? "Edit program" : "Create program"}</h1>
       </header>
@@ -448,40 +450,48 @@ function ProgramSetupForm({ programId }) {
                   setMediaError(error);
                 }}
               />
+
               {workflow?.media.map((file) => {
-                const caption = mediaEdits[file._id] ?? {
-                  title: file.title,
-                  description: file.description,
-                };
                 const removed = removeMediaIds.includes(file._id);
+
                 return (
-                  <fieldset key={file._id} className="program-workflow-record">
-                    <legend>{file.fileName}</legend>
-                    {!removed && (
-                      <MediaCaptionFields
-                        id={`caption-${file._id}`}
-                        {...caption}
-                        onChange={(name, value) =>
-                          setMediaEdits((current) => ({
-                            ...current,
-                            [file._id]: { ...caption, [name]: value },
-                          }))
+                  <div key={file._id} className="program-media-selected-item">
+                    <span
+                      className="program-media-file-name"
+                      style={{
+                        textDecoration: removed ? "line-through" : "none",
+                        opacity: removed ? 0.5 : 1,
+                      }}
+                    >
+                      {file.fileName}
+                    </span>
+
+                    {removed ? (
+                      <button
+                        type="button"
+                        className="program-media-undo"
+                        onClick={() =>
+                          setRemoveMediaIds((current) =>
+                            current.filter((id) => id !== file._id),
+                          )
                         }
-                      />
+                      >
+                        Undo
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="program-media-remove"
+                        onClick={() =>
+                          setRemoveMediaIds((current) => [...current, file._id])
+                        }
+                        aria-label={`Remove ${file.fileName}`}
+                        title="Remove file"
+                      >
+                        ×
+                      </button>
                     )}
-                    <Form.Check
-                      id={`media-${file._id}`}
-                      label={`Remove ${file.fileName}`}
-                      checked={removed}
-                      onChange={(event) =>
-                        setRemoveMediaIds((current) =>
-                          event.target.checked
-                            ? [...current, file._id]
-                            : current.filter((id) => id !== file._id),
-                        )
-                      }
-                    />
-                  </fieldset>
+                  </div>
                 );
               })}
             </section>

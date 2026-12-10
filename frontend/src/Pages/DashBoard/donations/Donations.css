@@ -195,3 +195,15 @@
     min-width: 0;
   }
 }
+.delete-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-red-50 text-red-600 transition-all duration-200;
+}
+
+.delete-btn:hover {
+  @apply bg-red-600 text-white;
+}
+
+.delete-btn svg {
+  color: inherit;
+}

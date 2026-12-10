@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Alert, Badge, Card, Spinner } from "react-bootstrap";
@@ -40,8 +39,7 @@ const ProgramDetails = () => {
       } catch (err) {
         console.error("Fetch Program Details Error:", err);
         setError(
-          err.response?.data?.message ||
-            "Failed to load program details."
+          err.response?.data?.message || "Failed to load program details.",
         );
       } finally {
         setLoading(false);
@@ -73,21 +71,24 @@ const ProgramDetails = () => {
   if (error || !program) {
     return (
       <div className="program-details-page">
-        <Alert variant="danger">
-          {error || "Program not found."}
-        </Alert>
+        <Alert variant="danger">{error || "Program not found."}</Alert>
         <SButton
-          variant="outline-secondary"
-          onClick={() => navigate("/dashboard/programs")}
-        >
-          <FaArrowLeft /> Back to Programs
-        </SButton>
+  className="program-back-button"
+  onClick={() => navigate("/dashboard/programs")}
+>
+  <FaArrowLeft /> Back to Programs
+</SButton>
       </div>
     );
   }
 
   if (program.workflowState) {
-    return <ProgramWorkflowDetails key={program.programId} programId={program.programId} />;
+    return (
+      <ProgramWorkflowDetails
+        key={program.programId}
+        programId={program.programId}
+      />
+    );
   }
 
   const allocated = Number(program.allocatedAmount || 0);
@@ -99,16 +100,13 @@ const ProgramDetails = () => {
       <div className="program-details-header">
         <div>
           <SButton
-            variant="plain"
             className="program-back-button"
             onClick={() => navigate("/dashboard/programs")}
           >
             <FaArrowLeft /> Back to Programs
           </SButton>
 
-          <h2 className="program-details-title">
-            {program.programName}
-          </h2>
+          <h2 className="program-details-title">{program.programName}</h2>
 
           <p className="program-details-subtitle">
             Program ID: {program.programId}
@@ -124,11 +122,29 @@ const ProgramDetails = () => {
       </div>
 
       <div className="program-details-summary">
-        <StatsCards label="Program budget statistics" items={[
-          { label: "Total Budget", value: formatCurrency(budget), icon: FaWallet, tone: "violet" },
-          { label: "Allocated Amount", value: formatCurrency(allocated), icon: FaCoins, tone: "amber" },
-          { label: "Remaining Budget", value: formatCurrency(remaining), icon: FaRupeeSign, tone: "green" },
-        ]} />
+        <StatsCards
+          label="Program budget statistics"
+          items={[
+            {
+              label: "Total Budget",
+              value: formatCurrency(budget),
+              icon: FaWallet,
+              tone: "violet",
+            },
+            {
+              label: "Allocated Amount",
+              value: formatCurrency(allocated),
+              icon: FaCoins,
+              tone: "amber",
+            },
+            {
+              label: "Remaining Budget",
+              value: formatCurrency(remaining),
+              icon: FaRupeeSign,
+              tone: "green",
+            },
+          ]}
+        />
       </div>
 
       <Card className="program-details-card">
@@ -149,17 +165,23 @@ const ProgramDetails = () => {
             </div>
 
             <div className="program-detail-field">
-              <span><FaMapMarkerAlt /> Location</span>
+              <span>
+                <FaMapMarkerAlt /> Location
+              </span>
               <strong>{program.location || "—"}</strong>
             </div>
 
             <div className="program-detail-field">
-              <span><FaCalendarAlt /> Start Date</span>
+              <span>
+                <FaCalendarAlt /> Start Date
+              </span>
               <strong>{formatDate(program.startDate)}</strong>
             </div>
 
             <div className="program-detail-field">
-              <span><FaCalendarAlt /> End Date</span>
+              <span>
+                <FaCalendarAlt /> End Date
+              </span>
               <strong>{formatDate(program.endDate)}</strong>
             </div>
 
@@ -175,7 +197,9 @@ const ProgramDetails = () => {
           </div>
 
           <div className="program-detail-section">
-            <h4><FaBullseye /> Objectives</h4>
+            <h4>
+              <FaBullseye /> Objectives
+            </h4>
 
             {Array.isArray(program.objectives) &&
             program.objectives.length > 0 ? (
@@ -190,11 +214,12 @@ const ProgramDetails = () => {
           </div>
         </Card.Body>
       </Card>
-      <ProgramSubmodules key={program.programId} programId={program.programId} />
+      <ProgramSubmodules
+        key={program.programId}
+        programId={program.programId}
+      />
     </div>
-    
   );
- 
 };
 
 export default ProgramDetails;

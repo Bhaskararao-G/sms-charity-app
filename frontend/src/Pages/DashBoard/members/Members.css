@@ -209,8 +209,8 @@
 
 .archive-btn {
   @apply flex h-9 w-9 items-center justify-center rounded-lg
-  bg-orange-50 text-orange-600 transition-all duration-200
-  hover:bg-orange-600 hover:text-white;
+  bg-red-50 text-red-600 transition-all duration-200
+  hover:bg-red-600 hover:text-white;
 }
 
 .retrieve-btn {
@@ -282,7 +282,7 @@
 }
 .member-table-avatar {
   width: 44px;
-  height: 44px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,11 +291,11 @@
 
 .member-table-photo,
 .member-table-photo-placeholder {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border-radius: 50%;
-  aspect-ratio: 1 / 1;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  border-radius: 4px;
+  aspect-ratio: auto;
   object-fit: cover;
   display: flex;
   align-items: center;
@@ -333,4 +333,18 @@
   color: #495057;
   font-size: 40px;
   font-weight: 600;
+}
+
+
+.delete-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-red-50 text-red-600 transition-all duration-200;
+}
+
+.delete-btn:hover {
+  @apply bg-red-600 text-white;
+}
+
+.delete-btn svg {
+  color: inherit;
 }

@@ -28,7 +28,6 @@ import {
   getExpenses,
   createExpense,
   updateExpense,
-  deleteExpense,
   archiveExpense,
   activateExpense,
 } from "../../../services/expenseTrackerService";
@@ -399,8 +398,8 @@ const ExpenseTracker = () => {
 
       notify(
         isArchived
-          ? "Expense activated successfully."
-          : "Expense archived successfully.",
+          ? "Expense restored successfully."
+          : "Expense deleted successfully.",
         "success",
       );
 
@@ -408,24 +407,6 @@ const ExpenseTracker = () => {
     } catch (err) {
       notify(
         err.response?.data?.message || "Failed to update expense status.",
-        "danger",
-      );
-    }
-  };
-
-  // Delete
-  const handleDelete = async (expense) => {
-    if (!expense || expense.sourceType === "program") return;
-
-    try {
-      await deleteExpense(expense.id);
-
-      notify("Expense deleted successfully.", "success");
-
-      await fetchExpenses();
-    } catch (err) {
-      notify(
-        err.response?.data?.message || "Failed to delete expense.",
         "danger",
       );
     }
@@ -541,7 +522,7 @@ const ExpenseTracker = () => {
               expense.status === "active" ? "status-active" : "status-inactive"
             }`}
           >
-            {expense.status === "active" ? "Active" : "Archived"}
+            {expense.status === "active" ? "Active" : "Deleted"}
           </Badge>
         );
       },
@@ -585,8 +566,8 @@ const ExpenseTracker = () => {
               }
               title={
                 expense.status === "archived"
-                  ? "Activate expense"
-                  : "Archive expense"
+                  ? "Restore expense"
+                  : "Delete expense"
               }
               onClick={() =>
                 setPendingAction({
@@ -595,25 +576,7 @@ const ExpenseTracker = () => {
                 })
               }
             >
-              {expense.status === "archived" ? (
-                <FaTrashRestore />
-              ) : (
-                <FaArchive />
-              )}
-            </SButton>
-
-            <SButton
-              variant="plain"
-              className="expense-delete-btn"
-              title="Delete expense"
-              onClick={() =>
-                setPendingAction({
-                  type: "delete",
-                  expense,
-                })
-              }
-            >
-              <FaTrash />
+              {expense.status === "archived" ? <FaTrashRestore /> : <FaTrash />}
             </SButton>
           </div>
         ),
@@ -710,7 +673,7 @@ const ExpenseTracker = () => {
             >
               <option value="">All Status</option>
               <option value="active">Active</option>
-              <option value="archived">Archived</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
 
             {/* Payment Filter */}
@@ -941,27 +904,23 @@ const ExpenseTracker = () => {
       {/* Confirmation Modal */}
       <ConfirmationModal
         title={
-          pendingAction?.type === "delete"
-            ? "Delete expense"
-            : pendingAction?.expense?.status === "archived"
-              ? "Activate expense"
-              : "Archive expense"
+          !pendingAction
+            ? ""
+            : pendingAction.expense?.status === "archived"
+              ? "Restore expense"
+              : "Delete expense"
         }
         message={
-          pendingAction?.type === "delete"
-            ? "Are you sure you want to permanently delete this expense?"
-            : pendingAction?.expense?.status === "archived"
-              ? "Are you sure you want to activate this expense?"
-              : "Are you sure you want to archive this expense?"
+          pendingAction?.expense?.status === "archived"
+            ? "Are you sure you want to restore this expense?"
+            : "Are you sure you want to delete this expense?"
         }
         action={
           !pendingAction
             ? ""
-            : pendingAction.type === "delete"
-              ? "Delete"
-              : pendingAction.expense?.status === "archived"
-                ? "Activate"
-                : "Archive"
+            : pendingAction.expense?.status === "archived"
+              ? "Restore"
+              : "Delete"
         }
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {
@@ -970,12 +929,7 @@ const ExpenseTracker = () => {
           if (!action) return;
 
           setPendingAction(null);
-
-          if (action.type === "delete") {
-            await handleDelete(action.expense);
-          } else {
-            await handleStatusToggle(action.expense);
-          }
+          await handleStatusToggle(action.expense);
         }}
       />
     </div>

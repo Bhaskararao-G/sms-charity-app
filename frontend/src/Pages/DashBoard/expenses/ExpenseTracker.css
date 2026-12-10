@@ -99,3 +99,14 @@
   background: #dbeafe;
   color: #1d4ed8;
 }
+.archive-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-red-50 text-red-600 transition-all duration-200
+  hover:bg-red-600 hover:text-white;
+}
+
+.retrieve-btn {
+  @apply flex h-9 w-9 items-center justify-center rounded-lg
+  bg-green-50 text-green-600 transition-all duration-200
+  hover:bg-green-600 hover:text-white;
+}
