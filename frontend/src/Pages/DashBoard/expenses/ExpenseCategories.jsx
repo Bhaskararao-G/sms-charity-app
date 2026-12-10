@@ -3,7 +3,7 @@ import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
-  FaArchive,
+  FaTrash,
   FaTrashRestore,
   FaSearch,
 } from "react-icons/fa";
@@ -189,8 +189,8 @@ const ExpenseCategories = () => {
 
       notify(
         isInactive
-          ? "Expense category activated successfully."
-          : "Expense category archived successfully.",
+          ? "Expense category restored successfully."
+          : "Expense category deletde successfully.",
         "success",
       );
 
@@ -235,7 +235,7 @@ const ExpenseCategories = () => {
             category.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
-          {category.status === "active" ? "Active" : "Inactive"}
+          {category.status === "active" ? "Active" : "Deleted"}
         </Badge>
       ),
     },
@@ -261,20 +261,18 @@ const ExpenseCategories = () => {
           <SButton
             variant="plain"
             className={
-              category.status === "inactive" ? "retrieve-btn" : "archive-btn"
+              category.status === "inactive"
+                ? "retrieve-btn"
+                : "category-delete-btn"
             }
             title={
               category.status === "inactive"
-                ? "Activate category"
-                : "Archive category"
+                ? "Restore category"
+                : "Delete category"
             }
             onClick={() => setPendingStatusChange(category)}
           >
-            {category.status === "inactive" ? (
-              <FaTrashRestore />
-            ) : (
-              <FaArchive />
-            )}
+            {category.status === "inactive" ? <FaTrashRestore /> : <FaTrash />}
           </SButton>
         </div>
       ),
@@ -326,7 +324,7 @@ const ExpenseCategories = () => {
             >
               <option value="">All Status</option>
               <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="inactive">Deleted</option>
             </Form.Select>
           </div>
         </div>
@@ -449,21 +447,23 @@ const ExpenseCategories = () => {
 
       <ConfirmationModal
         title={
-          (pendingStatusChange?.status === "inactive"
-            ? "Activate"
-            : "Archive") + " expense category"
+          !pendingStatusChange
+            ? ""
+            : pendingStatusChange.status === "inactive"
+              ? "Restore expense category"
+              : "Delete expense category"
         }
         message={
           pendingStatusChange?.status === "inactive"
-            ? `Are you sure you want to activate "${pendingStatusChange.categoryName}"?`
-            : `Are you sure you want to archive "${pendingStatusChange?.categoryName}"?`
+            ? `Are you sure you want to restore "${pendingStatusChange.categoryName}"?`
+            : `Are you sure you want to delete "${pendingStatusChange?.categoryName}"?`
         }
         action={
-          pendingStatusChange
-            ? pendingStatusChange.status === "inactive"
-              ? "Activate"
-              : "Archive"
-            : ""
+          !pendingStatusChange
+            ? ""
+            : pendingStatusChange.status === "inactive"
+              ? "Restore"
+              : "Delete"
         }
         onCancel={() => setPendingStatusChange(null)}
         onConfirm={() => {

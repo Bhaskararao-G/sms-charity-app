@@ -3,7 +3,6 @@ import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
-  FaArchive,
   FaTrashRestore,
   FaSearch,
   FaTint,
@@ -16,7 +15,6 @@ import {
   getBloodDonations,
   createBloodDonation,
   updateBloodDonation,
-  deleteBloodDonation,
   archiveBloodDonation,
   activateBloodDonation,
 } from "../../../services/bloodDonationService";
@@ -332,20 +330,6 @@ const BloodDonations = () => {
     }
   };
 
-  // Delete
-  const handleDelete = async (donation) => {
-    try {
-      await deleteBloodDonation(donation._id);
-      notify("Blood donation deleted successfully.", "success");
-      await fetchBloodDonations();
-    } catch (err) {
-      notify(
-        err.response?.data?.message || "Failed to delete blood donation.",
-        "danger",
-      );
-    }
-  };
-
   const formatDate = (date) => {
     if (!date) return "N/A";
 
@@ -445,7 +429,7 @@ const BloodDonations = () => {
           {donation.status === "active"
             ? "Active"
             : donation.status === "archived"
-              ? "Archived"
+              ? "Deleted"
               : "Cancelled"}
         </Badge>
       ),
@@ -467,29 +451,18 @@ const BloodDonations = () => {
           <SButton
             variant="plain"
             className={
-              donation.status === "archived" ? "retrieve-btn" : "archive-btn"
+              donation.status === "archived"
+                ? "retrieve-btn"
+                : "blood-donation-delete-btn"
             }
             title={
               donation.status === "archived"
-                ? "Activate donation"
-                : "Archive donation"
+                ? "Restore blood donation"
+                : "Delete blood donation"
             }
             onClick={() => setPendingAction({ type: "status", donation })}
           >
-            {donation.status === "archived" ? (
-              <FaTrashRestore />
-            ) : (
-              <FaArchive />
-            )}
-          </SButton>
-
-          <SButton
-            variant="plain"
-            className="blood-donation-delete-btn"
-            title="Delete donation"
-            onClick={() => setPendingAction({ type: "delete", donation })}
-          >
-            <FaTrash />
+            {donation.status === "archived" ? <FaTrashRestore /> : <FaTrash />}
           </SButton>
         </div>
       ),
@@ -511,22 +484,22 @@ const BloodDonations = () => {
           Add Blood Donation
         </SButton>
       </div>
-<StatsCards
-  label="Blood Donation Statistics"
-  items={[
-    {
-      label: "Total Donations",
-      value: bloodDonationSummary.totalDonations,
-      icon: FaTint,
-    },
-    {
-      label: "Total Donors",
-      value: bloodDonationSummary.totalDonors,
-      icon: FaUsers,
-      tone: "green",
-    },
-  ]}
-/>
+      <StatsCards
+        label="Blood Donation Statistics"
+        items={[
+          {
+            label: "Total Donations",
+            value: bloodDonationSummary.totalDonations,
+            icon: FaTint,
+          },
+          {
+            label: "Total Donors",
+            value: bloodDonationSummary.totalDonors,
+            icon: FaUsers,
+            tone: "green",
+          },
+        ]}
+      />
       <Card className="donations-card">
         <div className="donation-toolbar">
           <h3 className="donation-section-title">All Blood Donations</h3>
@@ -571,8 +544,7 @@ const BloodDonations = () => {
             >
               <option value="">All Status</option>
               <option value="active">Active</option>
-              <option value="archived">Archived</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
           </div>
         </div>
@@ -825,27 +797,21 @@ const BloodDonations = () => {
       {/* Confirmation */}
       <ConfirmationModal
         title={
-          pendingAction?.type === "delete"
-            ? "Delete blood donation"
-            : pendingAction?.donation?.status === "archived"
-              ? "Activate blood donation"
-              : "Archive blood donation"
+          pendingAction?.donation?.status === "archived"
+            ? "Restore blood donation"
+            : "Delete blood donation"
         }
         message={
-          pendingAction?.type === "delete"
-            ? "Are you sure you want to permanently delete this blood donation?"
-            : pendingAction?.donation?.status === "archived"
-              ? "Are you sure you want to activate this blood donation?"
-              : "Are you sure you want to archive this blood donation?"
+          pendingAction?.donation?.status === "archived"
+            ? "Are you sure you want to restore this blood donation?"
+            : "Are you sure you want to delete this blood donation?"
         }
         action={
           !pendingAction
             ? ""
-            : pendingAction.type === "delete"
-              ? "Delete"
-              : pendingAction.donation?.status === "archived"
-                ? "Activate"
-                : "Archive"
+            : pendingAction.donation?.status === "archived"
+              ? "Restore"
+              : "Delete"
         }
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {
@@ -853,12 +819,7 @@ const BloodDonations = () => {
           if (!action) return;
 
           setPendingAction(null);
-
-          if (action.type === "delete") {
-            await handleDelete(action.donation);
-          } else {
-            await handleStatusToggle(action.donation);
-          }
+          await handleStatusToggle(action.donation);
         }}
       />
     </div>

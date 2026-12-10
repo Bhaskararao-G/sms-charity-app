@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   FaPlus,
   FaEdit,
-  FaArchive,
+  FaTrash,
   FaTrashRestore,
   FaSearch,
   FaFolderOpen,
@@ -29,7 +29,10 @@ import {
 } from "../../../services/programService";
 
 import "./Programs.css";
-import { formatProgramAmount as formatCurrency, workflowLabels } from "./programWorkflowUi";
+import {
+  formatProgramAmount as formatCurrency,
+  workflowLabels,
+} from "./programWorkflowUi";
 
 const emptyForm = {
   programName: "",
@@ -51,7 +54,7 @@ const requiredFields = [
 ];
 
 const limit = 5;
-const emptySummary = {totalAllocatedAmount: 0 };
+const emptySummary = { totalAllocatedAmount: 0 };
 
 const Programs = () => {
   const navigate = useNavigate();
@@ -70,22 +73,46 @@ const Programs = () => {
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
 
   const query = searchTerm.trim();
-  const queryKey = JSON.stringify([query, statusFilter, currentPage, listRevision]);
+  const queryKey = JSON.stringify([
+    query,
+    statusFilter,
+    currentPage,
+    listRevision,
+  ]);
   useEffect(() => {
     let ignore = false;
     getPrograms({
-      q: query, status: statusFilter, page: currentPage, limit, sortBy: "createdAt", sortOrder: "desc",
-    }).then((data) => {
-      if (!ignore) setResult({ queryKey, data, error: "" });
-    }).catch((failure) => {
-      if (!ignore) setResult({ queryKey, error: failure.response?.data?.message || "Failed to fetch programs." });
-    });
-    return () => { ignore = true; };
+      q: query,
+      status: statusFilter,
+      page: currentPage,
+      limit,
+      sortBy: "createdAt",
+      sortOrder: "desc",
+    })
+      .then((data) => {
+        if (!ignore) setResult({ queryKey, data, error: "" });
+      })
+      .catch((failure) => {
+        if (!ignore)
+          setResult({
+            queryKey,
+            error:
+              failure.response?.data?.message || "Failed to fetch programs.",
+          });
+      });
+    return () => {
+      ignore = true;
+    };
   }, [query, statusFilter, currentPage, queryKey]);
 
   const loading = result?.queryKey !== queryKey;
   const error = loading ? "" : result.error;
-  const { programs = [], totalPrograms = 0, totalPages = 0, summary = emptySummary } = result?.data ?? {};
+  const {
+    programs = [],
+    totalPrograms = 0,
+    totalPages = 0,
+    summary = emptySummary,
+  } = result?.data ?? {};
 
   // =====================================
   // FORMAT CURRENCY
@@ -262,7 +289,7 @@ const Programs = () => {
       notify(
         isArchived
           ? "Program restored successfully!"
-          : "Program archived successfully!",
+          : "Program deleted successfully!",
         "success",
       );
 
@@ -291,7 +318,9 @@ const Programs = () => {
     {
       key: "programName",
       label: "Program Name",
-      render: (program) => <span className="program-full-name">{program.programName}</span>,
+      render: (program) => (
+        <span className="program-full-name">{program.programName}</span>
+      ),
     },
     {
       key: "location",
@@ -312,7 +341,11 @@ const Programs = () => {
     {
       key: "budget",
       label: "Budget",
-      render: (program) => <strong className="dashboard-record-amount">{formatCurrency(program.budget)}</strong>,
+      render: (program) => (
+        <strong className="dashboard-record-amount">
+          {formatCurrency(program.budget)}
+        </strong>
+      ),
     },
     {
       key: "status",
@@ -322,7 +355,9 @@ const Programs = () => {
           bg=""
           className={`program-status-badge status-${program.status}`}
         >
-          {program.status === "archived" ? "archived" : workflowLabels[program.workflowState] || program.status}
+          {program.status === "archived"
+            ? "Deleted"
+            : workflowLabels[program.workflowState] || program.status}
         </Badge>
       ),
     },
@@ -344,10 +379,15 @@ const Programs = () => {
             variant="plain"
             className="edit-btn"
             title="Edit program"
-            disabled={program.status === "archived" || program.workflowState === "closed"}
-            onClick={() => program.workflowState
-              ? navigate(`/dashboard/programs/${program.programId}/edit`)
-              : openEditModal(program)}
+            disabled={
+              program.status === "archived" ||
+              program.workflowState === "closed"
+            }
+            onClick={() =>
+              program.workflowState
+                ? navigate(`/dashboard/programs/${program.programId}/edit`)
+                : openEditModal(program)
+            }
           >
             <FaEdit />
           </SButton>
@@ -360,11 +400,11 @@ const Programs = () => {
             title={
               program.status === "archived"
                 ? "Restore program"
-                : "Archive program"
+                : "Delete program"
             }
             onClick={() => setPendingStatusChange(program)}
           >
-            {program.status === "archived" ? <FaTrashRestore /> : <FaArchive />}
+            {program.status === "archived" ? <FaTrashRestore /> : <FaTrash />}
           </SButton>
         </div>
       ),
@@ -386,18 +426,28 @@ const Programs = () => {
           </p>
         </div>
 
-        <SButton variant="primary-action" onClick={() => navigate("/dashboard/programs/new")}>
+        <SButton
+          variant="primary-action"
+          onClick={() => navigate("/dashboard/programs/new")}
+        >
           <FaPlus aria-hidden="true" />
           Add New Program
         </SButton>
       </div>
 
-      <StatsCards label="Program statistics" items={[
-        { label: "Total Programs", value: totalPrograms, icon: FaFolderOpen },
-        
-        { label: "Allocated Amount", value: formatCurrency(summary.totalAllocatedAmount), icon: FaCoins, tone: "amber" },
-        
-      ]} />
+      <StatsCards
+        label="Program statistics"
+        items={[
+          { label: "Total Programs", value: totalPrograms, icon: FaFolderOpen },
+
+          {
+            label: "Allocated Amount",
+            value: formatCurrency(summary.totalAllocatedAmount),
+            icon: FaCoins,
+            tone: "amber",
+          },
+        ]}
+      />
 
       {/* PROGRAMS TABLE */}
       <Card className="programs-card">
@@ -433,7 +483,7 @@ const Programs = () => {
               <option value="planned">Under verification or planned</option>
               <option value="active">Verified or active</option>
               <option value="completed">Closed or completed</option>
-              <option value="archived">Archived</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
           </div>
         </div>
@@ -634,20 +684,23 @@ const Programs = () => {
       {/* ARCHIVE / RESTORE CONFIRMATION */}
       <ConfirmationModal
         title={
-          (pendingStatusChange?.status === "archived" ? "Restore" : "Archive") +
-          " program"
+          !pendingStatusChange
+            ? ""
+            : pendingStatusChange.status === "archived"
+              ? "Restore program"
+              : "Delete program"
         }
         message={
           pendingStatusChange?.status === "archived"
             ? "Are you sure you want to restore this program?"
-            : "Are you sure you want to archive this program?"
+            : "Are you sure you want to delete this program?"
         }
         action={
-          pendingStatusChange
-            ? pendingStatusChange.status === "archived"
+          !pendingStatusChange
+            ? ""
+            : pendingStatusChange.status === "archived"
               ? "Restore"
-              : "Archive"
-            : ""
+              : "Delete"
         }
         onCancel={() => setPendingStatusChange(null)}
         onConfirm={() => {

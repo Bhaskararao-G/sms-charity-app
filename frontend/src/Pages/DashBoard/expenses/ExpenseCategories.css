@@ -163,3 +163,10 @@
   width: 100% !important;
   flex: 0 0 100% !important;
 }
+.category-delete-btn {
+  color: #dc3545 !important;
+}
+
+.category-delete-btn:hover {
+  color: #bb2d3b !important;
+}

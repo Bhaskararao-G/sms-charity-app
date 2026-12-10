@@ -117,3 +117,54 @@
   font-size: 0.875em;
   margin-top: 4px;
 }
+
+/* INLINE ADD ORGANIZATION */
+
+.organization-selector-add-form {
+  padding: 8px 6px;
+}
+
+.organization-selector-add-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 7px;
+}
+
+.organization-selector-add-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.organization-selector-add-actions button {
+  min-width: 75px;
+}
+
+.organization-selector-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: #212529;
+  font-size: 14px;
+}
+
+.organization-selector-item.selected {
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+.organization-selector-error {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 6px;
+}
+

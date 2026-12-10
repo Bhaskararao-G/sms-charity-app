@@ -1,5 +1,13 @@
 import { Alert, Badge, Card, Form, Spinner } from "react-bootstrap";
-import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch, FaEye ,FaUser} from "react-icons/fa";
+import {
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaTrashRestore,
+  FaSearch,
+  FaEye,
+  FaUser,
+} from "react-icons/fa";
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import STable from "../../../components/shared/Table/STable";
@@ -8,46 +16,66 @@ import MembersStats from "./MembersStats";
 import PermanentIdStatus from "./PermanentIdStatus";
 import { formatMemberStatus, formatYearlyDonation } from "./memberOptions";
 
-
-export default function MembersDesktopView({ model, onViewMember, highlightedId }) {
+export default function MembersDesktopView({
+  model,
+  onViewMember,
+  highlightedId,
+}) {
   const {
-    members, loading, error, searchTerm, changeSearch, filters, handleFilterChange,
-    currentPage, setCurrentPage, totalPages, totalMembers, openAddModal,
-    openEditModal, setPendingStatusChange, contributionYear, permanentIdsCompletedCount,
+    members,
+    loading,
+    error,
+    searchTerm,
+    changeSearch,
+    filters,
+    handleFilterChange,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    totalMembers,
+    openAddModal,
+    openEditModal,
+    setPendingStatusChange,
+    contributionYear,
+    permanentIdsCompletedCount,
   } = model;
 
   const memberColumns = [
     {
       key: "memberId",
       label: "Member ID",
-      render: (member) => <span className="dashboard-record-id">{member.memberId || "N/A"}</span>,
+      render: (member) => (
+        <span className="dashboard-record-id">{member.memberId || "N/A"}</span>
+      ),
     },
     {
-  key: "photo",
-  label: "Photo",
-  render: (member) => (
-    <div className="member-table-avatar">
-      {member.photo ? (
-        <img
-          src={member.photo}
-          alt={`${member.fullName} profile`}
-          className="member-table-photo"
-        />
-      ) : (
-        <div className="member-table-photo-placeholder">
-          {member.fullName?.charAt(0)?.toUpperCase() || <FaUser />}
+      key: "photo",
+      label: "Photo",
+      render: (member) => (
+        <div className="member-table-avatar">
+          {member.photo ? (
+            <img
+              src={member.photo}
+              alt={`${member.fullName} profile`}
+              className="member-table-photo"
+            />
+          ) : (
+            <div className="member-table-photo-placeholder">
+              {member.fullName?.charAt(0)?.toUpperCase() || <FaUser />}
+            </div>
+          )}
         </div>
-      )}
-    </div>
-  ),
-},
+      ),
+    },
     {
       key: "fullName",
       label: "Member",
       render: (member) => (
         <>
           <span className="member-full-name">{member.fullName}</span>
-          {member.role && <small className="dashboard-record-subtitle">{member.role}</small>}
+          {member.role && (
+            <small className="dashboard-record-subtitle">{member.role}</small>
+          )}
         </>
       ),
     },
@@ -57,21 +85,24 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
       key: "bloodGroup",
       label: "Blood Group",
       render: (member) => (
-        <Badge bg="" className="blood-group-badge">{member.bloodGroup || "N/A"}</Badge>
+        <Badge bg="" className="blood-group-badge">
+          {member.bloodGroup || "N/A"}
+        </Badge>
       ),
     },
     {
       key: "status",
       label: "Status",
       render: (member) => (
-        <Badge bg=""
+        <Badge
+          bg=""
           className={`status-badge ${
             member.status === "active" ? "status-active" : "status-inactive"
           }`}
         >
           {member.status === "archived"
-  ? "Deleted"
-  : formatMemberStatus(member.status)}
+            ? "Deleted"
+            : formatMemberStatus(member.status)}
         </Badge>
       ),
     },
@@ -89,21 +120,29 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
       key: "yearlyDonatedAmount",
       label: `Yearly donated amount (${contributionYear})`,
       render: (member) => (
-        <strong className="dashboard-record-amount">{formatYearlyDonation(member.yearlyDonatedAmount)}</strong>
+        <strong className="dashboard-record-amount">
+          {formatYearlyDonation(member.yearlyDonatedAmount)}
+        </strong>
       ),
     },
     {
       key: "permanentIdCompleted",
       label: `Permanent ID status (${contributionYear})`,
-      render: (member) => <PermanentIdStatus completed={member.permanentIdCompleted} />,
+      render: (member) => (
+        <PermanentIdStatus completed={member.permanentIdCompleted} />
+      ),
     },
     {
       key: "actions",
       label: "Actions",
       render: (member) => (
         <div className="action-buttons">
-          <SButton variant="plain" className="member-view-btn" onClick={() => onViewMember(member)}
-            title="View member" aria-label={`View ${member.fullName}`}
+          <SButton
+            variant="plain"
+            className="member-view-btn"
+            onClick={() => onViewMember(member)}
+            title="View member"
+            aria-label={`View ${member.fullName}`}
           >
             <FaEye aria-hidden="true" />
           </SButton>
@@ -119,7 +158,7 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
           <SButton
             variant="plain"
             className={
-              member.status === "archived" ? "retrieve-btn" : "archive-btn"
+              member.status === "archived" ? "retrieve-btn" : "delete-btn"
             }
             onClick={() => setPendingStatusChange(member)}
             title={
@@ -127,7 +166,7 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
             }
             aria-label={`${member.status === "archived" ? "Restore" : "Delete"} ${member.fullName}`}
           >
-            {member.status === "archived" ? <FaTrashRestore /> : <FaArchive />}
+            {member.status === "archived" ? <FaTrashRestore /> : <FaTrash />}
           </SButton>
         </div>
       ),
@@ -152,8 +191,11 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
         </SButton>
       </div>
 
-      <MembersStats totalMembers={totalMembers} permanentIdsCompletedCount={permanentIdsCompletedCount}
-        contributionYear={contributionYear} />
+      <MembersStats
+        totalMembers={totalMembers}
+        permanentIdsCompletedCount={permanentIdsCompletedCount}
+        contributionYear={contributionYear}
+      />
 
       {/* MEMBERS TABLE */}
       <Card className="members-card">
@@ -174,22 +216,37 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
               />
             </div>
 
-            <MemberFilterFields filters={filters} onChange={handleFilterChange} />
+            <MemberFilterFields
+              filters={filters}
+              onChange={handleFilterChange}
+            />
           </div>
         </div>
 
         {loading && (
-          <p className="px-3 pt-3 d-flex align-items-center gap-2" role="status">
-            <Spinner as="span" size="sm" aria-hidden="true" /> Loading members...
+          <p
+            className="px-3 pt-3 d-flex align-items-center gap-2"
+            role="status"
+          >
+            <Spinner as="span" size="sm" aria-hidden="true" /> Loading
+            members...
           </p>
         )}
 
-        {error && <Alert variant="danger" className="mx-3 mt-3">{error}</Alert>}
+        {error && (
+          <Alert variant="danger" className="mx-3 mt-3">
+            {error}
+          </Alert>
+        )}
         <STable
           columns={memberColumns}
           data={members}
           rowKey="id"
-          getRowClassName={(member) => member.id === highlightedId ? "activity-record-highlight" : undefined}
+          getRowClassName={(member) =>
+            member.id === highlightedId
+              ? "activity-record-highlight"
+              : undefined
+          }
           className="members-table"
           emptyMessage="No members found."
           emptyClassName="members-empty"
@@ -206,7 +263,6 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
           itemLabel="members"
         />
       </Card>
-
     </div>
   );
 }

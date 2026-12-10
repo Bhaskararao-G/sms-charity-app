@@ -237,8 +237,8 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
 function DashboardMetrics({ stats, isFiltered }) {
   const { users, donations, programs } = stats;
   return (
-    <Row xs={1} sm={2} xl={5} className="g-7">
-  <Col xs={12} sm={12} xl={3}>
+    <Row className="overview-metrics-row">
+  <Col className="overview-metric-first">
     <MetricCard
       label="Donations recorded"
       value={moneyFormat.format(donations.totalDonations)}
@@ -247,41 +247,10 @@ function DashboardMetrics({ stats, isFiltered }) {
     />
   </Col>
 
-  <Col xs={6} xl={2}>
-    <MetricCard
-      label={isFiltered ? "Accounts created" : "Total members"}
-      value={countFormat.format(users.totalUsers)}
-      icon={FaUsers}
-      color="blue"
-    />
-  </Col>
-
-  <Col xs={6} xl={2}>
-    <MetricCard
-      label={isFiltered ? "Programs started" : "Total programs"}
-      value={countFormat.format(programs.totalPrograms)}
-      icon={FaShoppingCart}
-      color="purple"
-    />
-  </Col>
-
-  <Col xs={6} xl={2}>
-    <MetricCard
-      label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"}
-      value={countFormat.format(programs.totalBeneficiaries)}
-      icon={FaHeart}
-      color="amber"
-    />
-  </Col>
-
-  <Col xs={6} xl={2}>
-    <MetricCard
-      label="Blood Donations"
-      value={countFormat.format(programs.totalBloodDonations || 0)}
-      icon={FaHandHoldingHeart}
-      color="green"
-    />
-  </Col>
+  <Col><MetricCard label={isFiltered ? "Accounts created" : "Total members"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" /></Col>
+  <Col><MetricCard label={isFiltered ? "Programs started" : "Total programs"} value={countFormat.format(programs.totalPrograms)} icon={FaShoppingCart} color="purple" /></Col>
+  <Col><MetricCard label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"} value={countFormat.format(programs.totalBeneficiaries)} icon={FaHeart} color="amber" /></Col>
+  <Col><MetricCard label="Blood Donations" value={countFormat.format(programs.totalBloodDonations || 0)} icon={FaHandHoldingHeart} color="green" /></Col>
 </Row>
     
   );

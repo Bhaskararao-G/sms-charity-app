@@ -165,7 +165,24 @@
 ======================================== */
 
 .action-buttons {
-  @apply flex items-center justify-center gap-2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.action-buttons .view-btn,
+.action-buttons .edit-btn,
+.action-buttons .archive-btn,
+.action-buttons .retrieve-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .view-btn {
@@ -245,3 +262,7 @@
     @apply w-full min-w-0;
   }
 }
+
+
+
+
