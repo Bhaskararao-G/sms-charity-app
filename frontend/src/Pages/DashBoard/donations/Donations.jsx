@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
 import { useSearchParams } from "react-router-dom";
 import SButton from "../../../components/shared/Button/Button";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
@@ -58,7 +58,6 @@ const Donations = () => {
   const [members, setMembers] = useState([]);
   const [organizations, setOrganizations] = useState([]);
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -91,7 +90,6 @@ const Donations = () => {
   useEffect(() => {
     const fetchDonations = async () => {
       try {
-        setLoading(true);
         setError("");
 
         const response = await getDonations({
@@ -127,8 +125,6 @@ const Donations = () => {
       } catch (err) {
         console.error("Fetch Donations Error:", err);
         setError(err.response?.data?.message || "Failed to fetch donations.");
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -535,11 +531,7 @@ const Donations = () => {
                 : "Delete donation"
             }
           >
-            {donation.status === "archived" ? (
-              <FaTrashRestore />
-            ) : (
-              <FaTrash />
-            )}
+            {donation.status === "archived" ? <FaTrashRestore /> : <FaTrash />}
           </SButton>
         </div>
       ),
@@ -644,15 +636,6 @@ const Donations = () => {
           </div>
         </div>
 
-        {loading && (
-          <p
-            className="px-3 pt-3 d-flex align-items-center gap-2"
-            role="status"
-          >
-            <Spinner as="span" size="sm" aria-hidden="true" /> Loading
-            donations...
-          </p>
-        )}
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
             {error}
@@ -677,7 +660,6 @@ const Donations = () => {
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
           onPageChange={setCurrentPage}
           label="Donations pagination"
           itemsShown={donations.length}
@@ -938,7 +920,6 @@ const Donations = () => {
           <SButton
             type="submit"
             form="donation-form"
-            loading={saving}
             label={editingId ? "Update Donation" : "Save Donation"}
           />
         </Modal.Footer>

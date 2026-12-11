@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Spinner } from "react-bootstrap";
+import { Alert, Button, Card } from "react-bootstrap";
 import { FaFolderOpen, FaHandHoldingHeart, FaUsers ,FaMoneyBillWave,} from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { getDashboardActivities } from "../../services/dashboardService";
@@ -78,7 +78,7 @@ export default function RecentActivities({ paired = false }) {
     >
       <Card.Body className="overview-chart">
         <h2 id="recent-activities-title">Recent Activities</h2>
-        {!result && <p role="status"><Spinner as="span" size="sm" aria-hidden="true" /> Loading recent activities…</p>}
+       
         {result?.error && (
           <Alert variant="danger" className="mb-0">
             Recent activities could not be loaded.{" "}

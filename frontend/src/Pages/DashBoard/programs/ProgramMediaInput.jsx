@@ -1,80 +1,48 @@
 
-
-import { useRef } from "react";
-import { Form } from "react-bootstrap";
+import { useMemo } from "react";
+import MediaUploader from "../../../components/shared/MediaUploader/MediaUploader";
 import {
   programMediaAccept,
   programMediaTypes,
 } from "./programWorkflowUi";
 
-// Existing uploaded media captions editing kosam
-export function MediaCaptionFields({
-  id,
-  title,
-  description,
-  onChange,
-}) {
-  return (
-    <div className="program-workflow-grid">
-      <Form.Group controlId={`${id}-title`}>
-        <Form.Label>Title</Form.Label>
-        <Form.Control
-          value={title ?? ""}
-          placeholder="Enter a title for this file"
-          maxLength={120}
-          onChange={(event) =>
-            onChange("title", event.target.value)
-          }
-        />
-      </Form.Group>
-
-      <Form.Group controlId={`${id}-description`}>
-        <Form.Label>Description</Form.Label>
-        <Form.Control
-          as="textarea"
-          rows={2}
-          value={description ?? ""}
-          placeholder="Describe what this file shows"
-          maxLength={500}
-          onChange={(event) =>
-            onChange("description", event.target.value)
-          }
-        />
-      </Form.Group>
-    </div>
-  );
-}
-
-// New image/video selection
 export default function ProgramMediaInput({
   id,
-  files,
+  files = [],
   error,
   onChange,
 }) {
-  const inputRef = useRef(null);
+  // Keep selected file references stable between renders.
+  const selectedFiles = useMemo(
+    () => files.map(({ file }) => file),
+    [files]
+  );
 
   const handleFileChange = (event) => {
-    const selectedFiles = Array.from(event.target.files);
+    const newlySelectedFiles = Array.from(event.target.files || []);
 
     const invalid =
-      selectedFiles.length > 10 ||
-      selectedFiles.some(
+      files.length + newlySelectedFiles.length > 10 ||
+      newlySelectedFiles.some(
         (file) =>
           !programMediaTypes.includes(file.type) ||
           file.size > 50 * 1024 * 1024
       );
 
-    onChange(
-      invalid
-        ? []
-        : selectedFiles.map((file) => ({ file })),
-      invalid
-        ? "Choose up to 10 supported image or video files, each at most 50 MB."
-        : ""
-    );
+    if (invalid) {
+      onChange(
+        files,
+        "Choose up to 10 supported image or video files, each at most 50 MB."
+      );
+      return;
+    }
 
-    event.target.value = "";
+    const updatedFiles = [
+      ...files,
+      ...newlySelectedFiles.map((file) => ({ file })),
+    ];
+
+    onChange(updatedFiles, "");
   };
 
   const handleRemove = (index) => {
@@ -83,64 +51,19 @@ export default function ProgramMediaInput({
     );
 
     onChange(updatedFiles, "");
-
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
   };
 
   return (
-    <Form.Group controlId={id}>
-      <Form.Label>Attach images or videos</Form.Label>
-
-      <Form.Control
-        ref={inputRef}
-        type="file"
-        accept={programMediaAccept}
-        multiple
-        aria-describedby={`${id}-help${error ? ` ${id}-error` : ""}`}
-        isInvalid={Boolean(error)}
-        onChange={handleFileChange}
-      />
-
-      <Form.Text id={`${id}-help`}>
-        JPEG, PNG, GIF, WebP, MP4, WebM or MOV.
-        Up to 10 files, 50 MB per file.
-      </Form.Text>
-
-      {error && (
-        <Form.Control.Feedback
-          id={`${id}-error`}
-          type="invalid"
-        >
-          {error}
-        </Form.Control.Feedback>
-      )}
-
-      {files.length > 0 && (
-        <div className="program-media-selected-list">
-          {files.map(({ file }, index) => (
-            <div
-              key={`${file.name}-${file.size}-${file.lastModified}`}
-              className="program-media-selected-item"
-            >
-              <span className="program-media-file-name">
-                {file.name}
-              </span>
-
-              <button
-                type="button"
-                className="program-media-remove"
-                onClick={() => handleRemove(index)}
-                aria-label={`Remove ${file.name}`}
-                title="Remove file"
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-    </Form.Group>
+    <MediaUploader
+      id={id}
+      label="Attach Program Photos / Videos"
+      accept={programMediaAccept}
+      multiple={true}
+      selectedFiles={selectedFiles}
+      error={error}
+      helperText="JPEG, PNG, GIF, WebP, MP4, WebM or MOV. Up to 10 files, 50 MB per file."
+      onChange={handleFileChange}
+      onRemove={handleRemove}
+    />
   );
 }

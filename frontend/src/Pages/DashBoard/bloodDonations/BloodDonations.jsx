@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
@@ -45,8 +45,6 @@ const BloodDonations = () => {
   const [donations, setDonations] = useState([]);
   const [members, setMembers] = useState([]);
 
-  const [loading, setLoading] = useState(true);
-  const [membersLoading, setMembersLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -85,8 +83,6 @@ const BloodDonations = () => {
 
     const fetchMembers = async () => {
       try {
-        setMembersLoading(true);
-
         const response = await getMembers({
           page: 1,
           limit: 1000,
@@ -104,8 +100,6 @@ const BloodDonations = () => {
             "danger",
           );
         }
-      } finally {
-        if (active) setMembersLoading(false);
       }
     };
 
@@ -119,7 +113,6 @@ const BloodDonations = () => {
   // Fetch blood donations
   const fetchBloodDonations = useCallback(async () => {
     try {
-      setLoading(true);
       setError("");
 
       const response = await getBloodDonations({
@@ -144,8 +137,6 @@ const BloodDonations = () => {
       setError(
         err.response?.data?.message || "Failed to fetch blood donations.",
       );
-    } finally {
-      setLoading(false);
     }
   }, [searchTerm, filters, currentPage]);
 
@@ -549,16 +540,6 @@ const BloodDonations = () => {
           </div>
         </div>
 
-        {loading && (
-          <p
-            className="px-3 pt-3 d-flex align-items-center gap-2"
-            role="status"
-          >
-            <Spinner as="span" size="sm" />
-            Loading blood donations...
-          </p>
-        )}
-
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
             {error}
@@ -578,7 +559,6 @@ const BloodDonations = () => {
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
           onPageChange={setCurrentPage}
           label="Blood donation pagination"
           itemsShown={donations.length}
@@ -674,10 +654,8 @@ const BloodDonations = () => {
                   donors: validateField("donors", selectedDonors),
                 }));
               }}
-              placeholder={
-                membersLoading ? "Loading members..." : "Select donors"
-              }
-              disabled={membersLoading}
+              placeholder="Select donors"
+              disabled={false}
               isInvalid={!!validationErrors.donors}
               error={validationErrors.donors}
               getOptionLabel={(member) =>
@@ -688,7 +666,7 @@ const BloodDonations = () => {
               getOptionValue={(member) => member._id}
             />
 
-            {!membersLoading && members.length === 0 && (
+            {members.length === 0 && (
               <p className="donation-hint">
                 No active members available to select as donors.
               </p>
@@ -788,7 +766,6 @@ const BloodDonations = () => {
           <SButton
             type="submit"
             form="blood-donation-form"
-            loading={saving}
             label={editingId ? "Update Donation" : "Save Donation"}
           />
         </Modal.Footer>

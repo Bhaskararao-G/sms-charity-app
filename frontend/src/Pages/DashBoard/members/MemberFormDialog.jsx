@@ -1,15 +1,22 @@
 import { Form, Modal } from "react-bootstrap";
 import SButton from "../../../components/shared/Button/Button";
 import { bloodGroups } from "./memberOptions";
-import { FaTimes } from "react-icons/fa";
-
+import MediaUploader from "../../../components/shared/MediaUploader/MediaUploader";
 export default function MemberFormDialog({ model }) {
   const {
-    isModalOpen, closeModal, saving, editingId, formData, validationErrors,
-    handleInputChange, handleBlur, handleSubmit,selectedPhoto,
-  photoPreview,
-  handlePhotoChange,
-  handleRemovePhoto,
+    isModalOpen,
+    closeModal,
+    saving,
+    editingId,
+    formData,
+    validationErrors,
+    handleInputChange,
+    handleBlur,
+    handleSubmit,
+    selectedPhoto,
+    photoPreview,
+    handlePhotoChange,
+    handleRemovePhoto,
   } = model;
 
   return (
@@ -30,13 +37,18 @@ export default function MemberFormDialog({ model }) {
             {editingId !== null ? "Edit Member" : "Add New Member"}
           </Modal.Title>
           <p id="member-form-description" className="mb-0 small text-muted">
-            Enter the details to{" "}
-            {editingId !== null ? "update" : "create"} a member.
+            Enter the details to {editingId !== null ? "update" : "create"} a
+            member.
           </p>
         </div>
       </Modal.Header>
-      <Modal.Body as={Form} id="member-form" className="dashboard-form" onSubmit={handleSubmit} noValidate>
-       
+      <Modal.Body
+        as={Form}
+        id="member-form"
+        className="dashboard-form"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {/* FULL NAME */}
         <Form.Group className="modal-field" controlId="member-fullName">
           <Form.Label className="modal-label">
@@ -52,7 +64,9 @@ export default function MemberFormDialog({ model }) {
             placeholder="Enter full name"
             isInvalid={!!validationErrors.fullName}
             aria-invalid={!!validationErrors.fullName}
-            aria-describedby={validationErrors.fullName ? "member-fullName-error" : undefined}
+            aria-describedby={
+              validationErrors.fullName ? "member-fullName-error" : undefined
+            }
           />
 
           {validationErrors.fullName && (
@@ -77,11 +91,15 @@ export default function MemberFormDialog({ model }) {
             placeholder="Enter email address"
             isInvalid={!!validationErrors.email}
             aria-invalid={!!validationErrors.email}
-            aria-describedby={validationErrors.email ? "member-email-error" : undefined}
+            aria-describedby={
+              validationErrors.email ? "member-email-error" : undefined
+            }
           />
 
           {validationErrors.email && (
-            <Form.Control.Feedback type="invalid" id="member-email-error">{validationErrors.email}</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid" id="member-email-error">
+              {validationErrors.email}
+            </Form.Control.Feedback>
           )}
         </Form.Group>
 
@@ -102,7 +120,11 @@ export default function MemberFormDialog({ model }) {
             inputMode="numeric"
             isInvalid={!!validationErrors.phoneNumber}
             aria-invalid={!!validationErrors.phoneNumber}
-            aria-describedby={validationErrors.phoneNumber ? "member-phoneNumber-error" : undefined}
+            aria-describedby={
+              validationErrors.phoneNumber
+                ? "member-phoneNumber-error"
+                : undefined
+            }
           />
 
           {validationErrors.phoneNumber && (
@@ -125,10 +147,18 @@ export default function MemberFormDialog({ model }) {
             onBlur={handleBlur}
             isInvalid={!!validationErrors.bloodGroup}
             aria-invalid={!!validationErrors.bloodGroup}
-            aria-describedby={validationErrors.bloodGroup ? "member-bloodGroup-error" : undefined}
+            aria-describedby={
+              validationErrors.bloodGroup
+                ? "member-bloodGroup-error"
+                : undefined
+            }
           >
             <option value="">Select blood group</option>
-            {bloodGroups.map((group) => <option key={group} value={group}>{group}</option>)}
+            {bloodGroups.map((group) => (
+              <option key={group} value={group}>
+                {group}
+              </option>
+            ))}
           </Form.Select>
 
           {validationErrors.bloodGroup && (
@@ -231,53 +261,33 @@ export default function MemberFormDialog({ model }) {
             maxLength={6}
           />
         </Form.Group>
-         {/* MEMBER PHOTO */}
-<Form.Group className="modal-field dashboard-form-full-width" controlId="member-photo">
-  <Form.Label className="modal-label">
-    Member Photo <span className="text-muted">(Optional)</span>
-  </Form.Label>
 
-  {photoPreview && (
-  <div className="member-photo-preview">
-    <img
-      src={photoPreview}
-      alt="Member preview"
-      className="member-form-photo"
-    />
-
-    <button
-      type="button"
-      className="member-photo-remove"
-      onClick={handleRemovePhoto}
-      disabled={saving}
-      aria-label="Remove member photo"
-      title="Remove photo"
-    >
-      <FaTimes />
-    </button>
-  </div>
-)}
-
-  <Form.Control
-    type="file"
-    accept="image/jpeg,image/png,image/webp"
-    onChange={handlePhotoChange}
-    disabled={saving}
-  />
-
-  <Form.Text className="text-muted">
-    JPG, PNG or WEBP. Maximum file size: 10 MB.
-  </Form.Text>
-
-  {selectedPhoto && (
-    <div className="small text-muted mt-1">
-      Selected: {selectedPhoto.name}
-    </div>
-  )}
-</Form.Group>
+        <div className="modal-field dashboard-form-full-width">
+          <MediaUploader
+            id="member-photo-upload"
+            label={
+              <>
+                Member Photo <span className="text-muted">(Optional)</span>
+              </>
+            }
+            accept="image/jpeg,image/png,image/webp"
+            multiple={false}
+            previewUrl={photoPreview}
+            selectedFiles={selectedPhoto ? [selectedPhoto] : []}
+            helperText="JPG, PNG or WEBP. Maximum file size: 10 MB."
+            disabled={saving}
+            onChange={handlePhotoChange}
+            onRemove={handleRemovePhoto}
+          />
+        </div>
       </Modal.Body>
       <Modal.Footer>
-        <SButton variant="outline-secondary" label="Cancel" onClick={closeModal} disabled={saving} />
+        <SButton
+          variant="outline-secondary"
+          label="Cancel"
+          onClick={closeModal}
+          disabled={saving}
+        />
         <SButton
           type="submit"
           form="member-form"

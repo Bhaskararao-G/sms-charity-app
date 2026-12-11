@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Card, Col, ProgressBar, Row, Spinner } from "react-bootstrap";
-import { FaHandHoldingHeart, FaHeart, FaShoppingCart, FaUsers } from "react-icons/fa";
+import { Alert, Badge, Card, Col, ProgressBar, Row } from "react-bootstrap";
+import {
+  FaHandHoldingHeart,
+  FaHeart,
+  FaShoppingCart,
+  FaUsers,
+} from "react-icons/fa";
 import { useSearchParams } from "react-router-dom";
 import SButton from "../../components/shared/Button/Button";
 import { getDashboardDateFilter } from "../../services/dashboardDates";
-import { DASHBOARD_USES_MOCK_DATA, getDashboardStats } from "../../services/dashboardService";
+import {
+  DASHBOARD_USES_MOCK_DATA,
+  getDashboardStats,
+} from "../../services/dashboardService";
 import DashboardDateFilter from "./DashboardDateFilter";
 import RecentActivities from "./RecentActivities";
 import "./DashboardHome.css";
@@ -26,7 +34,9 @@ const axisMoneyFormat = new Intl.NumberFormat("en-IN", {
 function getDonationAxis(maxAmount) {
   const minimumStep = Math.max(maxAmount / 3, 1);
   const magnitude = 10 ** Math.floor(Math.log10(minimumStep));
-  const step = [1, 2, 2.5, 5, 10].find((multiple) => multiple * magnitude >= minimumStep) * magnitude;
+  const step =
+    [1, 2, 2.5, 5, 10].find((multiple) => multiple * magnitude >= minimumStep) *
+    magnitude;
   return [step * 3, step * 2, step, 0];
 }
 
@@ -34,12 +44,14 @@ function getDonutFill(categories, total) {
   if (!total) return undefined;
 
   let cumulativeCount = 0;
-  const segments = categories.filter(({ count }) => count > 0).map(({ count, color }) => {
-    const start = (cumulativeCount / total) * 100;
-    cumulativeCount += count;
-    const end = (cumulativeCount / total) * 100;
-    return `var(--bs-${color}) ${start}% ${end}%`;
-  });
+  const segments = categories
+    .filter(({ count }) => count > 0)
+    .map(({ count, color }) => {
+      const start = (cumulativeCount / total) * 100;
+      cumulativeCount += count;
+      const end = (cumulativeCount / total) * 100;
+      return `var(--bs-${color}) ${start}% ${end}%`;
+    });
   return `conic-gradient(${segments.join(", ")})`;
 }
 
@@ -51,7 +63,10 @@ function MetricCard({ label, value, icon: Icon, color }) {
           <h2>{label}</h2>
           <p>{value}</p>
         </div>
-        <span className={`overview-metric-icon overview-tone-${color}`} aria-hidden="true">
+        <span
+          className={`overview-metric-icon overview-tone-${color}`}
+          aria-hidden="true"
+        >
           <Icon />
         </span>
       </Card.Body>
@@ -74,9 +89,7 @@ function getFundDonutFill(categories, total) {
       return `${item.color} ${start}% ${end}%`;
     });
 
-  return segments.length
-    ? `conic-gradient(${segments.join(", ")})`
-    : "#edf1f5";
+  return segments.length ? `conic-gradient(${segments.join(", ")})` : "#edf1f5";
 }
 
 function DonationChart({ fundBreakdown }) {
@@ -87,13 +100,11 @@ function DonationChart({ fundBreakdown }) {
     categories = [],
   } = fundBreakdown || {};
 
-  const chartCategories = categories.filter(
-    (item) => Number(item.amount) > 0
-  );
+  const chartCategories = categories.filter((item) => Number(item.amount) > 0);
 
   const chartTotal = chartCategories.reduce(
     (sum, item) => sum + Number(item.amount || 0),
-    0
+    0,
   );
 
   const hasDeficit = availableBalance < 0;
@@ -115,10 +126,7 @@ function DonationChart({ fundBreakdown }) {
           <div
             className="overview-donut overview-fund-donut"
             style={{
-              backgroundImage: getFundDonutFill(
-                chartCategories,
-                chartTotal
-              ),
+              backgroundImage: getFundDonutFill(chartCategories, chartTotal),
             }}
             role="img"
             aria-label="Donation fund breakdown chart"
@@ -133,9 +141,7 @@ function DonationChart({ fundBreakdown }) {
             {chartCategories.map((item) => {
               const amount = Number(item.amount || 0);
               const percentage =
-                chartTotal > 0
-                  ? (amount / chartTotal) * 100
-                  : 0;
+                chartTotal > 0 ? (amount / chartTotal) * 100 : 0;
 
               return (
                 <div key={item.key || item.label}>
@@ -201,9 +207,17 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
         <h2 id={id}>{title}</h2>
         <p className="overview-chart-description">{description}</p>
 
-        <div className={donut ? "overview-donut-layout" : "overview-breakdown-layout"}>
+        <div
+          className={
+            donut ? "overview-donut-layout" : "overview-breakdown-layout"
+          }
+        >
           {donut ? (
-            <div className="overview-donut" style={{ backgroundImage: getDonutFill(categories, total) }} aria-hidden="true">
+            <div
+              className="overview-donut"
+              style={{ backgroundImage: getDonutFill(categories, total) }}
+              aria-hidden="true"
+            >
               <div className="overview-donut-center">
                 <strong>{countFormat.format(total)}</strong>
                 <span>Programs</span>
@@ -212,7 +226,12 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
           ) : (
             <ProgressBar className="overview-breakdown-bar" aria-hidden="true">
               {categories.map(({ label, count, color }) => (
-                <ProgressBar key={label} now={count} max={total || 1} variant={color} />
+                <ProgressBar
+                  key={label}
+                  now={count}
+                  max={total || 1}
+                  variant={color}
+                />
               ))}
             </ProgressBar>
           )}
@@ -221,7 +240,10 @@ function BreakdownChart({ id, title, description, categories, donut = false }) {
             {categories.map(({ label, count, color }) => (
               <div key={label}>
                 <dt>
-                  <span className={`overview-legend-dot bg-${color}`} aria-hidden="true" />
+                  <span
+                    className={`overview-legend-dot bg-${color}`}
+                    aria-hidden="true"
+                  />
                   {label}
                 </dt>
                 <dd>{countFormat.format(count)}</dd>
@@ -238,21 +260,48 @@ function DashboardMetrics({ stats, isFiltered }) {
   const { users, donations, programs } = stats;
   return (
     <Row className="overview-metrics-row">
-  <Col className="overview-metric-first">
-    <MetricCard
-      label="Donations recorded"
-      value={moneyFormat.format(donations.totalDonations)}
-      icon={FaHandHoldingHeart}
-      color="green"
-    />
-  </Col>
+      <Col className="overview-metric-first">
+        <MetricCard
+          label="Donations recorded"
+          value={moneyFormat.format(donations.totalDonations)}
+          icon={FaHandHoldingHeart}
+          color="green"
+        />
+      </Col>
 
-  <Col><MetricCard label={isFiltered ? "Accounts created" : "Total members"} value={countFormat.format(users.totalUsers)} icon={FaUsers} color="blue" /></Col>
-  <Col><MetricCard label={isFiltered ? "Programs started" : "Total programs"} value={countFormat.format(programs.totalPrograms)} icon={FaShoppingCart} color="purple" /></Col>
-  <Col><MetricCard label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"} value={countFormat.format(programs.totalBeneficiaries)} icon={FaHeart} color="amber" /></Col>
-  <Col><MetricCard label="Blood Donations" value={countFormat.format(programs.totalBloodDonations || 0)} icon={FaHandHoldingHeart} color="green" /></Col>
-</Row>
-    
+      <Col>
+        <MetricCard
+          label={isFiltered ? "Accounts created" : "Total members"}
+          value={countFormat.format(users.totalUsers)}
+          icon={FaUsers}
+          color="blue"
+        />
+      </Col>
+      <Col>
+        <MetricCard
+          label={isFiltered ? "Programs started" : "Total programs"}
+          value={countFormat.format(programs.totalPrograms)}
+          icon={FaShoppingCart}
+          color="purple"
+        />
+      </Col>
+      <Col>
+        <MetricCard
+          label={isFiltered ? "Beneficiaries added" : "Total beneficiaries"}
+          value={countFormat.format(programs.totalBeneficiaries)}
+          icon={FaHeart}
+          color="amber"
+        />
+      </Col>
+      <Col>
+        <MetricCard
+          label="Blood Donations"
+          value={countFormat.format(programs.totalBloodDonations || 0)}
+          icon={FaHandHoldingHeart}
+          color="green"
+        />
+      </Col>
+    </Row>
   );
 }
 
@@ -261,7 +310,11 @@ function AccountRolesChart({ users, isFiltered }) {
     <BreakdownChart
       id="overview-accounts-title"
       title="Account roles"
-      description={isFiltered ? "Accounts created during this period" : "Includes inactive roles"}
+      description={
+        isFiltered
+          ? "Accounts created during this period"
+          : "Includes inactive roles"
+      }
       categories={[
         { label: "Members", count: users.totalMembers, color: "primary" },
         { label: "Admins", count: users.totalAdmins, color: "secondary" },
@@ -271,20 +324,31 @@ function AccountRolesChart({ users, isFiltered }) {
 }
 
 function ProgramStatusChart({ programs, isFiltered }) {
-  const otherPrograms = programs.totalPrograms - programs.completedPrograms - programs.pendingPrograms;
+  const otherPrograms =
+    programs.totalPrograms -
+    programs.completedPrograms -
+    programs.pendingPrograms;
   const categories = [
     { label: "Completed", count: programs.completedPrograms, color: "success" },
     { label: "Pending", count: programs.pendingPrograms, color: "primary" },
   ];
   if (otherPrograms > 0) {
-    categories.push({ label: "Other statuses", count: otherPrograms, color: "secondary" });
+    categories.push({
+      label: "Other statuses",
+      count: otherPrograms,
+      color: "secondary",
+    });
   }
 
   return (
     <BreakdownChart
       id="overview-programs-title"
       title="Program status"
-      description={isFiltered ? "Current status of programs started in this period" : "Current breakdown of active programs"}
+      description={
+        isFiltered
+          ? "Current status of programs started in this period"
+          : "Current breakdown of active programs"
+      }
       categories={categories}
       donut
     />
@@ -296,14 +360,18 @@ export default function DashboardHome() {
   const { period, dateFrom, dateTo } = getDashboardDateFilter(searchParams);
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const currentResult = result?.dateFrom === dateFrom && result?.dateTo === dateTo ? result : null;
+  const currentResult =
+    result?.dateFrom === dateFrom && result?.dateTo === dateTo ? result : null;
   const stats = currentResult?.stats;
   const isFiltered = period !== "all";
 
   useEffect(() => {
     let active = true;
 
-    getDashboardStats({ dateFrom: dateFrom || undefined, dateTo: dateTo || undefined })
+    getDashboardStats({
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+    })
       .then((stats) => {
         if (active) setResult({ stats, dateFrom, dateTo });
       })
@@ -335,21 +403,30 @@ export default function DashboardHome() {
       <header className="overview-header">
         <div>
           <h1>Dashboard</h1>
-          <p>Track members, donations, programs, blodd donations, expenses and beneficiaries by date.</p>
+          <p>
+            Track members, donations, programs, blodd donations, expenses and
+            beneficiaries by date.
+          </p>
         </div>
-        {DASHBOARD_USES_MOCK_DATA && <Badge bg="light" text="dark" className="overview-sample">Sample data</Badge>}
+        {DASHBOARD_USES_MOCK_DATA && (
+          <Badge bg="light" text="dark" className="overview-sample">
+            Sample data
+          </Badge>
+        )}
       </header>
 
-      <DashboardDateFilter period={period} dateFrom={dateFrom} dateTo={dateTo} onChange={handlePeriodChange} />
-
-      {!currentResult && (
-        <p className="d-flex align-items-center gap-2" role="status">
-          <Spinner as="span" size="sm" aria-hidden="true" /> Loading dashboard statistics…
-        </p>
-      )}
+      <DashboardDateFilter
+        period={period}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
+        onChange={handlePeriodChange}
+      />
 
       {currentResult?.error && (
-        <Alert variant="danger" className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <Alert
+          variant="danger"
+          className="d-flex flex-wrap align-items-center justify-content-between gap-2"
+        >
           <span>Dashboard statistics could not be loaded.</span>
           <SButton
             label="Retry"
@@ -371,7 +448,7 @@ export default function DashboardHome() {
         </Col>
         {stats && (
           <Col xs={12} md={6}>
-           <DonationChart fundBreakdown={stats.fundBreakdown} />
+            <DonationChart fundBreakdown={stats.fundBreakdown} />
           </Col>
         )}
       </Row>
@@ -379,7 +456,10 @@ export default function DashboardHome() {
       {stats && (
         <Row className="g-3">
           <Col xs={12} md={6}>
-            <ProgramStatusChart programs={stats.programs} isFiltered={isFiltered} />
+            <ProgramStatusChart
+              programs={stats.programs}
+              isFiltered={isFiltered}
+            />
           </Col>
           <Col xs={12} md={6}>
             <AccountRolesChart users={stats.users} isFiltered={isFiltered} />
