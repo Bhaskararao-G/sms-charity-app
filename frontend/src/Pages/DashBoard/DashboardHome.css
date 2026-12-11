@@ -120,10 +120,22 @@
   font-size: 1rem;
 }
 
-.overview-tone-blue { background: #eff6ff; color: #1d4ed8; }
-.overview-tone-green { background: #ecfdf5; color: #047857; }
-.overview-tone-purple { background: #f5f3ff; color: #6d28d9; }
-.overview-tone-amber { background: #fffbeb; color: #a16207; }
+.overview-tone-blue {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.overview-tone-green {
+  background: #ecfdf5;
+  color: #047857;
+}
+.overview-tone-purple {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+.overview-tone-amber {
+  background: #fffbeb;
+  color: #a16207;
+}
 
 .overview-chart {
   display: flex;
@@ -184,7 +196,11 @@
 .overview-fund-bars {
   align-items: end;
   border-block: 1px solid #e5e7eb;
-  background: repeating-linear-gradient(to top, transparent 0 calc(100% / 3 - 1px), #e5e7eb calc(100% / 3 - 1px) calc(100% / 3));
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(100% / 3 - 1px),
+    #e5e7eb calc(100% / 3 - 1px) calc(100% / 3)
+  );
 }
 
 .overview-fund-bar {

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
@@ -28,7 +28,7 @@ const ExpenseCategories = () => {
   const notify = useNotifications();
 
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -52,7 +52,6 @@ const ExpenseCategories = () => {
   const fetchCategories = useCallback(
     async (params = {}) => {
       try {
-        setLoading(true);
         setError("");
 
         const response = await getExpenseCategories({
@@ -70,8 +69,6 @@ const ExpenseCategories = () => {
         setError(
           err.response?.data?.message || "Failed to fetch expense categories.",
         );
-      } finally {
-        setLoading(false);
       }
     },
     [searchTerm, statusFilter, currentPage],
@@ -329,13 +326,6 @@ const ExpenseCategories = () => {
           </div>
         </div>
 
-        {loading && (
-          <p className="px-3 pt-3 d-flex align-items-center gap-2">
-            <Spinner as="span" size="sm" />
-            Loading expense categories...
-          </p>
-        )}
-
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
             {error}
@@ -355,7 +345,6 @@ const ExpenseCategories = () => {
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
           onPageChange={(newPage) => setCurrentPage(newPage)}
           label="Expense categories pagination"
           itemsShown={categories.length}
@@ -439,7 +428,6 @@ const ExpenseCategories = () => {
           <SButton
             type="submit"
             form="expense-category-form"
-            loading={saving}
             label={editingId ? "Update Category" : "Save Category"}
           />
         </Modal.Footer>

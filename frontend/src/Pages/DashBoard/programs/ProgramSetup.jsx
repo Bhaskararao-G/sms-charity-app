@@ -451,49 +451,70 @@ function ProgramSetupForm({ programId }) {
                 }}
               />
 
-              {workflow?.media.map((file) => {
-                const removed = removeMediaIds.includes(file._id);
+              {workflow?.media?.length > 0 && (
+                <div className="program-media-grid program-media-edit-grid">
+                  {workflow.media.map((file) => {
+                    const removed = removeMediaIds.includes(file._id);
+                    const isVideo =
+                      file.resourceType === "video" ||
+                      file.mimeType?.startsWith("video/");
 
-                return (
-                  <div key={file._id} className="program-media-selected-item">
-                    <span
-                      className="program-media-file-name"
-                      style={{
-                        textDecoration: removed ? "line-through" : "none",
-                        opacity: removed ? 0.5 : 1,
-                      }}
-                    >
-                      {file.fileName}
-                    </span>
+                    return (
+                      <div
+                        key={file._id}
+                        className="program-media-card"
+                        style={{ opacity: removed ? 0.5 : 1 }}
+                      >
+                        <div className="program-media-preview">
+                          {isVideo ? (
+                            <video
+                              src={file.fileUrl}
+                              controls
+                              playsInline
+                              preload="metadata"
+                            />
+                          ) : (
+                            <img src={file.fileUrl} alt={file.fileName} />
+                          )}
+                        </div>
 
-                    {removed ? (
-                      <button
-                        type="button"
-                        className="program-media-undo"
-                        onClick={() =>
-                          setRemoveMediaIds((current) =>
-                            current.filter((id) => id !== file._id),
-                          )
-                        }
-                      >
-                        Undo
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="program-media-remove"
-                        onClick={() =>
-                          setRemoveMediaIds((current) => [...current, file._id])
-                        }
-                        aria-label={`Remove ${file.fileName}`}
-                        title="Remove file"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                        <div className="program-media-body">
+                          <h3>{file.title || file.fileName}</h3>
+
+                          {removed ? (
+                            <button
+                              type="button"
+                              className="program-media-undo"
+                              onClick={() =>
+                                setRemoveMediaIds((current) =>
+                                  current.filter((id) => id !== file._id),
+                                )
+                              }
+                            >
+                              Undo
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="program-media-remove"
+                              onClick={() =>
+                                setRemoveMediaIds((current) => [
+                                  ...current,
+                                  file._id,
+                                ])
+                              }
+                              aria-label={`Remove ${file.fileName}`}
+                              title="Remove media"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
 
             {workflow?.program.pendingAllocations?.length > 0 && (

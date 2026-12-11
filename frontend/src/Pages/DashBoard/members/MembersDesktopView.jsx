@@ -1,4 +1,4 @@
-import { Alert, Badge, Card, Form, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form} from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
@@ -23,7 +23,7 @@ export default function MembersDesktopView({
 }) {
   const {
     members,
-    loading,
+    
     error,
     searchTerm,
     changeSearch,
@@ -223,15 +223,7 @@ export default function MembersDesktopView({
           </div>
         </div>
 
-        {loading && (
-          <p
-            className="px-3 pt-3 d-flex align-items-center gap-2"
-            role="status"
-          >
-            <Spinner as="span" size="sm" aria-hidden="true" /> Loading
-            members...
-          </p>
-        )}
+        
 
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
@@ -255,7 +247,7 @@ export default function MembersDesktopView({
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
+          
           onPageChange={setCurrentPage}
           label="Members pagination"
           itemsShown={members.length}

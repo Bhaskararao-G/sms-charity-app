@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import {
   FaPlus,
@@ -488,13 +488,6 @@ const Programs = () => {
           </div>
         </div>
 
-        {loading && (
-          <div className="px-3 pt-3 d-flex align-items-center gap-2">
-            <Spinner size="sm" />
-            ...
-          </div>
-        )}
-
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
             {error}
@@ -514,7 +507,6 @@ const Programs = () => {
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
           onPageChange={setCurrentPage}
           label="Programs pagination"
           itemsShown={programs.length}

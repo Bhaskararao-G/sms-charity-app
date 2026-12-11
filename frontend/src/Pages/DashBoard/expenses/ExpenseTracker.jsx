@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -59,7 +59,6 @@ const ExpenseTracker = () => {
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -121,7 +120,6 @@ const ExpenseTracker = () => {
   // Fetch expenses
   const fetchExpenses = useCallback(async () => {
     try {
-      setLoading(true);
       setError("");
 
       const response = await getExpenses({
@@ -183,8 +181,6 @@ const ExpenseTracker = () => {
       console.error("Fetch Expenses Error:", err);
 
       setError(err.response?.data?.message || "Failed to fetch expenses.");
-    } finally {
-      setLoading(false);
     }
   }, [searchTerm, filters, currentPage]);
 
@@ -694,17 +690,6 @@ const ExpenseTracker = () => {
           </div>
         </div>
 
-        {/* Loading */}
-        {loading && (
-          <p
-            className="px-3 pt-3 d-flex align-items-center gap-2"
-            role="status"
-          >
-            <Spinner as="span" size="sm" />
-            Loading expenses...
-          </p>
-        )}
-
         {/* Error */}
         {error && (
           <Alert variant="danger" className="mx-3 mt-3">
@@ -727,7 +712,6 @@ const ExpenseTracker = () => {
         <TablePagination
           page={currentPage}
           totalPages={totalPages}
-          loading={loading}
           onPageChange={setCurrentPage}
           label="Expense pagination"
           itemsShown={expenses.length}
@@ -895,7 +879,6 @@ const ExpenseTracker = () => {
           <SButton
             type="submit"
             form="expense-form"
-            loading={saving}
             label={editingId ? "Update Expense" : "Save Expense"}
           />
         </Modal.Footer>
