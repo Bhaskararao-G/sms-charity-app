@@ -1,0 +1,263 @@
+.blood-mobile-view {
+  width: 100%;
+  min-width: 0;
+}
+
+.blood-mobile-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+}
+
+.blood-mobile-search {
+  position: relative;
+  min-width: 0;
+}
+
+.blood-mobile-search > svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.85rem;
+  color: #6c757d;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.blood-mobile-search .form-control {
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 2.5rem;
+  border-radius: 0.6rem;
+}
+
+.blood-mobile-filter-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  border-radius: 0.6rem;
+}
+
+.blood-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #0d6efd;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.blood-mobile-filter-sheet {
+  height: auto !important;
+  max-height: min(78vh, 620px);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.blood-mobile-filter-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.blood-mobile-filter-actions .btn {
+  min-height: 44px;
+}
+
+.blood-mobile-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.blood-mobile-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+}
+
+.blood-mobile-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.blood-mobile-beneficiary {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.blood-mobile-beneficiary strong,
+.blood-mobile-detail strong {
+  overflow-wrap: anywhere;
+  color: #212529;
+  font-size: 0.9rem;
+}
+
+.blood-mobile-eyebrow,
+.blood-mobile-field-label {
+  color: #6c757d;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.blood-mobile-status {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+
+.blood-mobile-status.is-active {
+  background: #e8f7ee;
+  color: #187a3d;
+}
+
+.blood-mobile-status.is-archived {
+  background: #f1f3f5;
+  color: #5c636a;
+}
+
+.blood-mobile-donors {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 0;
+}
+
+.blood-mobile-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.blood-mobile-donor-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  color: #212529;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.blood-mobile-more {
+  min-height: 32px;
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: #eaf3ff;
+  color: #0d6efd;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.blood-mobile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 0.65rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid #eef0f2;
+}
+
+.blood-mobile-detail {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.blood-mobile-detail strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.blood-mobile-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.blood-mobile-groups .blood-group-badge {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.7rem;
+}
+
+.blood-mobile-muted {
+  color: #6c757d;
+  font-size: 0.82rem;
+}
+
+.blood-mobile-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef0f2;
+}
+
+.blood-mobile-action {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+}
+
+.blood-mobile-action.edit {
+  color: #0d6efd;
+  background: #edf4ff;
+}
+
+.blood-mobile-action.archive {
+  color: #dc3545;
+  background: #fff0f1;
+}
+
+.blood-mobile-action.restore {
+  color: #198754;
+  background: #eaf7ef;
+}
+
+.blood-mobile-state {
+  display: flex;
+  min-height: 130px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  color: #6c757d;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .blood-mobile-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blood-mobile-filter-button {
+    width: 100%;
+  }
+
+  .blood-mobile-card {
+    padding: 0.85rem;
+  }
+}

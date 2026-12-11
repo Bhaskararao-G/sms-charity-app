@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
+import { Alert, Badge, Card, Form, Modal, Spinner } from "react-bootstrap";
 import {
   FaPlus,
   FaEdit,
@@ -26,6 +26,7 @@ import { useNotifications } from "../../../components/shared/Toast/useNotificati
 import STable from "../../../components/shared/Table/STable";
 import UserSelector from "../../../components/shared/UserSelector";
 import StatsCards from "../../../components/shared/StatsCards/StatsCards";
+import BloodDonationsMobileView from "./BloodDonationsMobileView";
 import "./BloodDonations.css";
 
 const emptyForm = {
@@ -39,6 +40,8 @@ const emptyForm = {
 
 const requiredFields = ["donors", "beneficiaryName", "donationDate"];
 
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
 const BloodDonations = () => {
   const notify = useNotifications();
 
@@ -46,6 +49,8 @@ const BloodDonations = () => {
   const [members, setMembers] = useState([]);
 
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -77,7 +82,7 @@ const BloodDonations = () => {
     setCurrentPage(1);
   };
 
-  // Fetch members for donor dropdown
+  // Fetch active members for the donor selector.
   useEffect(() => {
     let active = true;
 
@@ -110,9 +115,10 @@ const BloodDonations = () => {
     };
   }, []);
 
-  // Fetch blood donations
+  // Fetch blood donations.
   const fetchBloodDonations = useCallback(async () => {
     try {
+      setLoading(true);
       setError("");
 
       const response = await getBloodDonations({
@@ -137,8 +143,10 @@ const BloodDonations = () => {
       setError(
         err.response?.data?.message || "Failed to fetch blood donations.",
       );
+    } finally {
+      setLoading(false);
     }
-  }, [searchTerm, filters, currentPage]);
+  }, [searchTerm, filters, currentPage, refreshKey]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -251,7 +259,7 @@ const BloodDonations = () => {
     setValidationErrors({});
   };
 
-  // Create / Update
+  // Create / Update.
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -288,8 +296,8 @@ const BloodDonations = () => {
       setCurrentPage(1);
       setSearchTerm("");
       setFilters({ status: "", bloodGroup: "" });
-
-      await fetchBloodDonations();
+      // Ensure a fresh fetch even when the search/filter state was already empty.
+      setRefreshKey((prev) => prev + 1);
     } catch (err) {
       console.error("Save Blood Donation Error:", err);
       notify(
@@ -301,12 +309,12 @@ const BloodDonations = () => {
     }
   };
 
-  // Archive / Activate
+  // Archive / Restore. Both desktop and mobile use the same confirmation modal.
   const handleStatusToggle = async (donation) => {
     try {
       if (donation.status === "archived") {
         await activateBloodDonation(donation._id);
-        notify("Blood donation activated successfully.", "success");
+        notify("Blood donation restored successfully.", "success");
       } else {
         await archiveBloodDonation(donation._id);
         notify("Blood donation archived successfully.", "success");
@@ -332,6 +340,16 @@ const BloodDonations = () => {
 
   const getDonorName = (donor) =>
     donor?.user?.fullName || donor?.fullName || "N/A";
+
+  const openDonorsModal = (donors) => {
+    setSelectedDonorsForView(donors || []);
+    setShowDonorsModal(true);
+  };
+
+  const closeDonorsModal = () => {
+    setShowDonorsModal(false);
+    setSelectedDonorsForView([]);
+  };
 
   const bloodDonationColumns = [
     {
@@ -359,10 +377,7 @@ const BloodDonations = () => {
               <button
                 type="button"
                 className="blood-donors-more-btn"
-                onClick={() => {
-                  setSelectedDonorsForView(donors);
-                  setShowDonorsModal(true);
-                }}
+                onClick={() => openDonorsModal(donors)}
               >
                 +{remainingCount} more
               </button>
@@ -377,8 +392,12 @@ const BloodDonations = () => {
       render: (donation) => (
         <div className="d-flex flex-wrap gap-1">
           {(donation.donors || []).length > 0
-            ? donation.donors.map((donor) => (
-                <Badge key={donor._id} bg="" className="blood-group-badge">
+            ? donation.donors.map((donor, index) => (
+                <Badge
+                  key={donor._id || `${donation._id}-group-${index}`}
+                  bg=""
+                  className="blood-group-badge"
+                >
                   {donor.bloodGroup || "N/A"}
                 </Badge>
               ))
@@ -420,7 +439,7 @@ const BloodDonations = () => {
           {donation.status === "active"
             ? "Active"
             : donation.status === "archived"
-              ? "Deleted"
+              ? "Archived"
               : "Cancelled"}
         </Badge>
       ),
@@ -431,15 +450,18 @@ const BloodDonations = () => {
       render: (donation) => (
         <div className="action-buttons">
           <SButton
+            type="button"
             variant="plain"
             className="edit-btn"
             title="Edit blood donation"
+            aria-label="Edit blood donation"
             onClick={() => openEditModal(donation)}
           >
             <FaEdit />
           </SButton>
 
           <SButton
+            type="button"
             variant="plain"
             className={
               donation.status === "archived"
@@ -449,7 +471,12 @@ const BloodDonations = () => {
             title={
               donation.status === "archived"
                 ? "Restore blood donation"
-                : "Delete blood donation"
+                : "Archive blood donation"
+            }
+            aria-label={
+              donation.status === "archived"
+                ? "Restore blood donation"
+                : "Archive blood donation"
             }
             onClick={() => setPendingAction({ type: "status", donation })}
           >
@@ -475,6 +502,7 @@ const BloodDonations = () => {
           Add Blood Donation
         </SButton>
       </div>
+
       <StatsCards
         label="Blood Donation Statistics"
         items={[
@@ -491,8 +519,9 @@ const BloodDonations = () => {
           },
         ]}
       />
+
       <Card className="donations-card">
-        <div className="donation-toolbar">
+        <div className="donation-toolbar donation-toolbar-desktop d-none d-md-flex">
           <h3 className="donation-section-title">All Blood Donations</h3>
 
           <div className="donation-toolbar-actions">
@@ -514,17 +543,17 @@ const BloodDonations = () => {
             <Form.Select
               className="donation-filter"
               value={filters.bloodGroup}
-              onChange={(e) => handleFilterChange("bloodGroup", e.target.value)}
+              onChange={(e) =>
+                handleFilterChange("bloodGroup", e.target.value)
+              }
               aria-label="Filter by blood group"
             >
               <option value="">All Blood Groups</option>
-              {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-                (group) => (
-                  <option key={group} value={group}>
-                    {group}
-                  </option>
-                ),
-              )}
+              {BLOOD_GROUPS.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
             </Form.Select>
 
             <Form.Select
@@ -533,9 +562,9 @@ const BloodDonations = () => {
               onChange={(e) => handleFilterChange("status", e.target.value)}
               aria-label="Filter by status"
             >
-              <option value="">All Status</option>
+              <option value="">All Statuses</option>
               <option value="active">Active</option>
-              <option value="archived">Deleted</option>
+              <option value="archived">Archived</option>
             </Form.Select>
           </div>
         </div>
@@ -546,15 +575,43 @@ const BloodDonations = () => {
           </Alert>
         )}
 
-        <STable
-          columns={bloodDonationColumns}
-          data={donations}
-          rowKey="_id"
-          className="blood-donations-table"
-          emptyMessage="No blood donations found."
-          emptyClassName="donations-empty"
-          aria-label="Blood Donations"
-        />
+        <div className="blood-donations-desktop-view d-none d-md-block">
+          {loading && donations.length === 0 ? (
+            <div className="blood-donations-loading" role="status">
+              <Spinner animation="border" size="sm" />
+              <span>Loading blood donations...</span>
+            </div>
+          ) : (
+            <STable
+              columns={bloodDonationColumns}
+              data={donations}
+              rowKey="_id"
+              className="blood-donations-table"
+              emptyMessage="No blood donations found."
+              emptyClassName="donations-empty"
+              aria-label="Blood Donations"
+            />
+          )}
+        </div>
+
+        <div className="blood-donations-mobile-view d-md-none">
+          <BloodDonationsMobileView
+            donations={donations}
+            loading={loading}
+            searchTerm={searchTerm}
+            onSearchChange={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onEdit={openEditModal}
+            onStatusToggle={(donation) =>
+              setPendingAction({ type: "status", donation })
+            }
+            onShowDonors={openDonorsModal}
+          />
+        </div>
 
         <TablePagination
           page={currentPage}
@@ -566,21 +623,26 @@ const BloodDonations = () => {
           itemLabel="blood donations"
         />
       </Card>
+
+      {/* All donors modal */}
       <Modal
         show={showDonorsModal}
-        onHide={() => {
-          setShowDonorsModal(false);
-          setSelectedDonorsForView([]);
-        }}
+        onHide={closeDonorsModal}
         centered
+        fullscreen="md-down"
+        scrollable
+        aria-labelledby="blood-donors-modal-title"
       >
         <Modal.Header closeButton>
-          <Modal.Title>All Donors</Modal.Title>
+          <Modal.Title id="blood-donors-modal-title">All Donors</Modal.Title>
         </Modal.Header>
 
         <Modal.Body>
-          {selectedDonorsForView.map((donor) => (
-            <div key={donor._id} className="border rounded p-3 mb-2">
+          {selectedDonorsForView.map((donor, index) => (
+            <div
+              key={donor._id || `selected-donor-${index}`}
+              className="border rounded p-3 mb-2"
+            >
               <strong>{getDonorName(donor)}</strong>
 
               <div className="text-muted small mt-1">
@@ -598,17 +660,14 @@ const BloodDonations = () => {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => {
-              setShowDonorsModal(false);
-              setSelectedDonorsForView([]);
-            }}
+            onClick={closeDonorsModal}
           >
             Close
           </button>
         </Modal.Footer>
       </Modal>
 
-      {/* Add / Edit Modal */}
+      {/* Add / Edit modal */}
       <Modal
         show={isModalOpen}
         onHide={closeModal}
@@ -616,6 +675,7 @@ const BloodDonations = () => {
         keyboard={!saving}
         centered
         scrollable
+        fullscreen="md-down"
         aria-labelledby="blood-donation-form-title"
       >
         <Modal.Header closeButton={!saving}>
@@ -636,7 +696,6 @@ const BloodDonations = () => {
           onSubmit={handleSubmit}
           noValidate
         >
-          {/* Donors */}
           <Form.Group className="mb-3">
             <UserSelector
               label="Donor Names *"
@@ -673,7 +732,6 @@ const BloodDonations = () => {
             )}
           </Form.Group>
 
-          {/* Beneficiary */}
           <Form.Group className="mb-3">
             <Form.Label className="donation-label">
               Beneficiary Name <span className="required-star">*</span>
@@ -692,7 +750,6 @@ const BloodDonations = () => {
             </Form.Control.Feedback>
           </Form.Group>
 
-          {/* Units */}
           <Form.Group className="mb-3">
             <Form.Label className="donation-label">Units (Optional)</Form.Label>
             <Form.Control
@@ -711,7 +768,6 @@ const BloodDonations = () => {
             </Form.Control.Feedback>
           </Form.Group>
 
-          {/* Donation Date */}
           <Form.Group className="mb-3">
             <Form.Label className="donation-label">
               Donation Date <span className="required-star">*</span>
@@ -729,7 +785,6 @@ const BloodDonations = () => {
             </Form.Control.Feedback>
           </Form.Group>
 
-          {/* Hospital */}
           <Form.Group className="mb-3">
             <Form.Label className="donation-label">Hospital Name</Form.Label>
             <Form.Control
@@ -741,7 +796,6 @@ const BloodDonations = () => {
             />
           </Form.Group>
 
-          {/* Notes */}
           <Form.Group className="dashboard-form-full-width">
             <Form.Label className="donation-label">Notes</Form.Label>
             <Form.Control
@@ -767,28 +821,29 @@ const BloodDonations = () => {
             type="submit"
             form="blood-donation-form"
             label={editingId ? "Update Donation" : "Save Donation"}
+            disabled={saving}
           />
         </Modal.Footer>
       </Modal>
 
-      {/* Confirmation */}
+      {/* Archive / Restore confirmation */}
       <ConfirmationModal
         title={
           pendingAction?.donation?.status === "archived"
             ? "Restore blood donation"
-            : "Delete blood donation"
+            : "Archive blood donation"
         }
         message={
           pendingAction?.donation?.status === "archived"
             ? "Are you sure you want to restore this blood donation?"
-            : "Are you sure you want to delete this blood donation?"
+            : "Are you sure you want to archive this blood donation?"
         }
         action={
           !pendingAction
             ? ""
             : pendingAction.donation?.status === "archived"
               ? "Restore"
-              : "Delete"
+              : "Archive"
         }
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {
