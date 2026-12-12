@@ -1,8 +1,8 @@
-
 @import "tailwindcss";
 
 .blood-donations-page {
   @apply space-y-6;
+  min-width: 0;
 }
 
 .blood-donations-table {
@@ -38,15 +38,6 @@
   @apply flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white;
 }
 
-@media (max-width: 640px) {
-  .blood-donations-page {
-    @apply space-y-5;
-  }
-
-  .blood-donations-table {
-    @apply min-w-[1100px];
-  }
-}
 .blood-donors-more-btn {
   border: none;
   background: #eaf3ff;
@@ -62,4 +53,72 @@
 .blood-donors-more-btn:hover {
   background: #d6e8ff;
   color: #084298;
+}
+
+/* Keep the desktop table intact and allow it to scroll inside its own region. */
+.blood-donations-desktop-view {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blood-donations-table {
+  width: 100%;
+  min-width: 1100px;
+}
+
+.blood-donations-loading {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #6c757d;
+}
+
+.donation-toolbar-desktop {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.donation-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .blood-donations-page {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .donations-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .donations-header > button {
+    width: 100%;
+  }
+
+  .donations-card {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .blood-donations-mobile-view {
+    padding: 0.85rem;
+  }
+
+  .blood-donations-desktop-view {
+    display: none;
+  }
 }
