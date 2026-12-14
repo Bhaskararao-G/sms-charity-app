@@ -110,3 +110,52 @@
   bg-green-50 text-green-600 transition-all duration-200
   hover:bg-green-600 hover:text-white;
 }
+
+/* Blood Donations-style responsive layout: Expense Tracker */
+.expense-tracker-desktop-view {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+  .expense-tracker-page {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .expense-tracker-page .donations-header {
+    align-items: stretch;
+  }
+
+  .expense-tracker-page .donations-header .primary-action,
+  .expense-tracker-page .donations-header button {
+    min-height: 44px;
+  }
+
+  .expense-tracker-stats .dashboard-stat-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .expense-tracker-page .donation-toolbar-desktop,
+  .expense-tracker-page .expense-tracker-desktop-view {
+    display: none !important;
+  }
+
+  .expense-tracker-page .donations-card {
+    min-width: 0;
+  }
+
+  .expense-tracker-page .expense-tracker-mobile-view {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .expense-tracker-mobile-view {
+    display: none !important;
+  }
+}
