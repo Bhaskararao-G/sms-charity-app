@@ -118,7 +118,7 @@ const BloodDonationsMobileView = ({
             >
               <option value="">All Statuses</option>
               <option value="active">Active</option>
-              <option value="archived">Archived</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
           </Form.Group>
 
@@ -170,7 +170,7 @@ const BloodDonationsMobileView = ({
                       isArchived ? "is-archived" : "is-active"
                     }`}
                   >
-                    {isArchived ? "Archived" : "Active"}
+                    {isArchived ? "Deleted" : "Active"}
                   </Badge>
                 </div>
 
@@ -249,23 +249,23 @@ const BloodDonationsMobileView = ({
                   <SButton
                     type="button"
                     variant="plain"
-                    className={`blood-mobile-action ${
-                      isArchived ? "restore" : "archive"
+                    className={`blood-mobile-action archive ${
+                      isArchived ? "restore" : "Delete"
                     }`}
                     title={
                       isArchived
                         ? "Restore blood donation"
-                        : "Archive blood donation"
+                        : "Delete blood donation"
                     }
                     aria-label={
                       isArchived
                         ? "Restore blood donation"
-                        : "Archive blood donation"
+                        : "Delete blood donation"
                     }
                     onClick={() => onStatusToggle(donation)}
                   >
                     {isArchived ? <FaTrashRestore /> : <FaTrash />}
-                    <span>{isArchived ? "Restore" : "Archive"}</span>
+                    <span>{isArchived ? "Restore" : "Delete"}</span>
                   </SButton>
                 </div>
               </article>

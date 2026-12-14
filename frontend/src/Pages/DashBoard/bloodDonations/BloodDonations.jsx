@@ -317,7 +317,7 @@ const BloodDonations = () => {
         notify("Blood donation restored successfully.", "success");
       } else {
         await archiveBloodDonation(donation._id);
-        notify("Blood donation archived successfully.", "success");
+        notify("Blood donation deleted successfully.", "success");
       }
 
       await fetchBloodDonations();
@@ -439,7 +439,7 @@ const BloodDonations = () => {
           {donation.status === "active"
             ? "Active"
             : donation.status === "archived"
-              ? "Archived"
+              ? "Deleted"
               : "Cancelled"}
         </Badge>
       ),
@@ -471,12 +471,12 @@ const BloodDonations = () => {
             title={
               donation.status === "archived"
                 ? "Restore blood donation"
-                : "Archive blood donation"
+                : "Delete blood donation"
             }
             aria-label={
               donation.status === "archived"
                 ? "Restore blood donation"
-                : "Archive blood donation"
+                : "Delete blood donation"
             }
             onClick={() => setPendingAction({ type: "status", donation })}
           >
@@ -564,7 +564,7 @@ const BloodDonations = () => {
             >
               <option value="">All Statuses</option>
               <option value="active">Active</option>
-              <option value="archived">Archived</option>
+              <option value="archived">Deleted</option>
             </Form.Select>
           </div>
         </div>
@@ -831,19 +831,19 @@ const BloodDonations = () => {
         title={
           pendingAction?.donation?.status === "archived"
             ? "Restore blood donation"
-            : "Archive blood donation"
+            : "Delete blood donation"
         }
         message={
           pendingAction?.donation?.status === "archived"
             ? "Are you sure you want to restore this blood donation?"
-            : "Are you sure you want to archive this blood donation?"
+            : "Are you sure you want to Delete this blood donation?"
         }
         action={
           !pendingAction
             ? ""
             : pendingAction.donation?.status === "archived"
               ? "Restore"
-              : "Archive"
+              : "Delete"
         }
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {
