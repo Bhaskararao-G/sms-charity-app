@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import { Alert, Badge, Card, Form, Modal } from "react-bootstrap";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Badge, Form, Modal } from "react-bootstrap";
 import { useSearchParams } from "react-router-dom";
 import SButton from "../../../components/shared/Button/Button";
 import ConfirmationModal from "../../../components/shared/Modal/ConfirmationModal";
-import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import { useNotifications } from "../../../components/shared/Toast/useNotifications";
 import {
   getDonations,
@@ -16,21 +15,21 @@ import {
 import { getMembers } from "../../../services/memberService";
 import { getOrganizations } from "../../../services/organizationService";
 import OrganizationSelector from "./OrganizationSelector";
-import {
-  FaPlus,
-  FaEdit,
-  FaTrash,
-  FaTrashRestore,
-  FaSearch,
-  FaHandHoldingHeart,
-  FaBuilding,
-  FaUser,
-  FaDownload,
-} from "react-icons/fa";
-import STable from "../../../components/shared/Table/STable";
-import StatsCards from "../../../components/shared/StatsCards/StatsCards";
-import "./Donations.css";
+import { FaEdit, FaTrash, FaTrashRestore, FaDownload } from "react-icons/fa";
+import DonationsDesktopView from "./DonationsDesktopView";
+import DonationsMobileView from "./DonationsMobileView";
 import UserSelector from "../../../components/shared/UserSelector";
+import "./Donations.css";
+
+const mobileQuery = "(width < 768px)";
+function subscribeToMobileLayout(onChange) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function isMobileLayout() {
+  return window.matchMedia(mobileQuery).matches;
+}
 
 const emptyForm = {
   donorType: "individual",
@@ -53,6 +52,7 @@ const Donations = () => {
   const notify = useNotifications();
   const [searchParams] = useSearchParams();
   const highlightedId = searchParams.get("highlight");
+  const isMobile = useSyncExternalStore(subscribeToMobileLayout, isMobileLayout);
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
   const [donations, setDonations] = useState([]);
   const [members, setMembers] = useState([]);
@@ -539,135 +539,51 @@ const Donations = () => {
   ];
 
   return (
-    <div className="donations-page">
-      <div className="donations-header">
-        <div>
-          <h2 className="donations-title">Donations Management</h2>
-          <p className="donations-subtitle">
-            Manage individual and organization donations.
-          </p>
-        </div>
-
-        <SButton variant="primary-action" onClick={openAddModal}>
-          <FaPlus aria-hidden="true" />
-          Add Donation
-        </SButton>
-      </div>
-
-      <StatsCards
-        label="Donation statistics"
-        items={[
-          {
-            label: "Total Donations",
-            value: formatAmount(donationSummary.totalAmount),
-            icon: FaHandHoldingHeart,
-          },
-          {
-            label: "Individual Donations",
-            value: formatAmount(donationSummary.individualAmount),
-            icon: FaUser,
-            tone: "green",
-          },
-          {
-            label: "Organization Donations",
-            value: formatAmount(donationSummary.organizationAmount),
-            icon: FaBuilding,
-            tone: "violet",
-          },
-        ]}
-      />
-
-      <Card className="donations-card">
-        <div className="donation-toolbar">
-          <h3 className="donation-section-title">All Donations</h3>
-
-          <div className="donation-toolbar-actions">
-            <div className="donation-search">
-              <FaSearch className="donation-search-icon" />
-              <Form.Control
-                type="text"
-                aria-label="Search donations"
-                placeholder="Search donations..."
-                className="donation-search-input"
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-
-            <Form.Select
-              aria-label="Filter by status"
-              className="donation-filter"
-              value={filters.status}
-              onChange={(e) => handleFilterChange("status", e.target.value)}
-            >
-              <option value="">All Status</option>
-              <option value="active">Active</option>
-              <option value="archived">Deleted</option>
-            </Form.Select>
-
-            <Form.Select
-              aria-label="Filter by donor type"
-              className="donation-filter"
-              value={filters.donorType}
-              onChange={(e) => handleFilterChange("donorType", e.target.value)}
-            >
-              <option value="">All Donors</option>
-              <option value="individual">Individual</option>
-              <option value="organization">Organization</option>
-            </Form.Select>
-
-            <Form.Select
-              aria-label="Filter by payment method"
-              className="donation-filter"
-              value={filters.paymentMethod}
-              onChange={(e) =>
-                handleFilterChange("paymentMethod", e.target.value)
-              }
-            >
-              <option value="">All Payments</option>
-              <option value="cash">Cash</option>
-              <option value="upi">UPI</option>
-              <option value="bank_transfer">Bank Transfer</option>
-              <option value="cheque">Cheque</option>
-            </Form.Select>
-          </div>
-        </div>
-
-        {error && (
-          <Alert variant="danger" className="mx-3 mt-3">
-            {error}
-          </Alert>
-        )}
-
-        <STable
-          columns={donationColumns}
-          data={donations}
-          rowKey="id"
-          getRowClassName={(donation) =>
-            donation.id === highlightedId
-              ? "activity-record-highlight"
-              : undefined
-          }
-          className="donations-table"
-          emptyMessage="No donations found."
-          emptyClassName="donations-empty"
-          aria-label="Donations"
-        />
-
-        <TablePagination
-          page={currentPage}
+    <>
+      {isMobile ? (
+        <DonationsMobileView
+          donations={donations}
+          donationSummary={donationSummary}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          filters={filters}
+          handleFilterChange={handleFilterChange}
+          error={error}
+          currentPage={currentPage}
           totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          label="Donations pagination"
-          itemsShown={donations.length}
-          totalItems={totalDonations}
-          itemLabel="donations"
+          totalDonations={totalDonations}
+          setCurrentPage={setCurrentPage}
+          openAddModal={openAddModal}
+          openEditModal={openEditModal}
+          setPendingStatusChange={setPendingStatusChange}
+          handleDownloadReceipt={handleDownloadReceipt}
+          formatDate={formatDate}
+          formatAmount={formatAmount}
+          highlightedId={highlightedId}
         />
-      </Card>
-
+      ) : (
+        <DonationsDesktopView
+          donations={donations}
+          donationSummary={donationSummary}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          filters={filters}
+          handleFilterChange={handleFilterChange}
+          error={error}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalDonations={totalDonations}
+          setCurrentPage={setCurrentPage}
+          openAddModal={openAddModal}
+          openEditModal={openEditModal}
+          setPendingStatusChange={setPendingStatusChange}
+          handleDownloadReceipt={handleDownloadReceipt}
+          formatDate={formatDate}
+          formatAmount={formatAmount}
+          highlightedId={highlightedId}
+          donationColumns={donationColumns}
+        />
+      )}
       <Modal
         show={isModalOpen}
         onHide={closeModal}
@@ -944,7 +860,7 @@ const Donations = () => {
           void handleArchiveToggle(pendingStatusChange);
         }}
       />
-    </div>
+    </>
   );
 };
 

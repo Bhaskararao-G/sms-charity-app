@@ -207,3 +207,31 @@
 .delete-btn svg {
   color: inherit;
 }
+
+/* Desktop presentation is intentionally kept as the existing Donations layout. */
+@media (max-width: 767.98px) {
+  .donations-desktop-view { display: none !important; }
+}
+
+
+/* Donations Summary Cards - Mobile Only */
+@media screen and (max-width: 767.98px) {
+  .donations-page .dashboard-stat-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .donations-page .dashboard-stat-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .donations-page .dashboard-stat-card dd {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    font-size: clamp(18px, 5vw, 24px);
+  }
+}
