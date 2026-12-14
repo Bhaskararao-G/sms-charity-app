@@ -257,3 +257,26 @@
   justify-content: center;
   cursor: pointer;
 }
+.mobile-member-actions .mobile-member-delete-btn,
+.mobile-member-actions .mobile-member-delete-btn.btn {
+  color: #dc3545 !important;
+  border: 1px solid #dc3545 !important;
+  background-color: #fff !important;
+}
+
+/* Only mouse hover */
+.mobile-member-actions .mobile-member-delete-btn:hover {
+  color: #fff !important;
+  border-color: #dc3545 !important;
+  background-color: #dc3545 !important;
+}
+
+/* Focus after cancelling confirmation */
+.mobile-member-actions .mobile-member-delete-btn:focus,
+.mobile-member-actions .mobile-member-delete-btn:active,
+.mobile-member-actions .mobile-member-delete-btn:focus-visible {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  background-color: #fff !important;
+  box-shadow: none !important;
+}

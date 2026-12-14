@@ -29,6 +29,7 @@ import {
 } from "../../../services/programService";
 
 import "./Programs.css";
+import ProgramsMobileView from "./ProgramsMobileView";
 import {
   formatProgramAmount as formatCurrency,
   workflowLabels,
@@ -417,6 +418,27 @@ const Programs = () => {
 
   return (
     <div className="programs-page">
+      <ProgramsMobileView
+        programs={programs}
+        totalPrograms={totalPrograms}
+        totalPages={totalPages}
+        summary={summary}
+        formatCurrency={formatCurrency}
+        workflowLabels={workflowLabels}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        loading={loading}
+        error={error}
+        onAdd={() => navigate("/dashboard/programs/new")}
+        onView={(program) => navigate(`/dashboard/programs/${program.programId}`)}
+        onEdit={openEditModal}
+        onStatusChange={setPendingStatusChange}
+      />
+      <div className="programs-desktop-view">
       {/* PAGE HEADER */}
       <div className="programs-header">
         <div>
@@ -514,6 +536,8 @@ const Programs = () => {
           itemLabel="programs"
         />
       </Card>
+
+      </div>
 
       {/* ADD / EDIT MODAL */}
       <Modal

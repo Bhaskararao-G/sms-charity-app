@@ -1,0 +1,213 @@
+.programs-mobile-view {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .programs-desktop-view {
+    display: none !important;
+  }
+
+  .programs-mobile-view {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .programs-mobile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .programs-mobile-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .programs-mobile-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .programs-mobile-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .programs-mobile-search > svg {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: #6b7280;
+    pointer-events: none;
+  }
+
+  .programs-mobile-search .form-control {
+    min-height: 2.75rem;
+    padding-left: 2.25rem;
+    border-radius: 0.65rem;
+  }
+
+  .programs-mobile-toolbar > .btn {
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.65rem;
+  }
+
+  .programs-mobile-filter-panel {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.875rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+
+  .programs-mobile-filter-panel .form-select {
+    min-height: 2.65rem;
+  }
+
+  .mobile-program-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .mobile-program-card {
+    display: grid;
+    gap: 0.85rem;
+    min-width: 0;
+    padding: 0.9rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.9rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  }
+
+  .mobile-program-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .mobile-program-identity {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobile-program-identity h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-program-identity .dashboard-record-id {
+    display: inline-block;
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-program-card-header .program-status-badge {
+    flex-shrink: 0;
+    max-width: 45%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .mobile-program-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 0;
+  }
+
+  .mobile-program-details dt {
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .mobile-program-details dd {
+    margin: 0.15rem 0 0;
+    color: #374151;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-program-details .dashboard-record-amount {
+    white-space: nowrap;
+  }
+
+  .mobile-program-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .mobile-program-actions .btn {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .programs-mobile-empty,
+  .programs-mobile-message {
+    margin: 0;
+    padding: 1.5rem 0.75rem;
+    color: #6b7280;
+    text-align: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-program-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+@media (max-width: 767.98px) {
+  .mobile-program-actions .mobile-program-delete-btn {
+    color: #dc2626 !important;
+    border-color: #dc2626 !important;
+    background: #fff !important;
+  }
+
+  .mobile-program-actions .mobile-program-delete-btn:hover,
+  .mobile-program-actions .mobile-program-delete-btn:focus {
+    color: #fff !important;
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+  }
+
+  .mobile-program-actions .mobile-program-restore-btn {
+    color: #16a34a !important;
+    border-color: #16a34a !important;
+    background: #fff !important;
+  }
+
+  .mobile-program-actions .mobile-program-restore-btn:hover,
+  .mobile-program-actions .mobile-program-restore-btn:focus {
+    color: #fff !important;
+    border-color: #16a34a !important;
+    background: #16a34a !important;
+  }
+}
