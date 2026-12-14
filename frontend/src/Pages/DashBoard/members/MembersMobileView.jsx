@@ -31,7 +31,7 @@ function MemberCard({
   highlighted,
 }) {
   const isArchived = member.status === "archived";
-  const statusAction = isArchived ? "Restore" : "Archive";
+  const statusAction = isArchived ? "Restore" : "Delete";
   const StatusIcon = isArchived ? FaTrashRestore : FaArchive;
   const location = [member.village, member.city].filter(Boolean).join(", ");
 
@@ -121,7 +121,12 @@ function MemberCard({
           <FaEdit aria-hidden="true" /> Edit
         </SButton>
         <SButton
-          variant={isArchived ? "outline-success" : "outline-secondary"}
+          variant={isArchived ? "outline-success" : "outline-danger"}
+          className={
+            isArchived
+              ? "mobile-member-restore-btn"
+              : "mobile-member-delete-btn"
+          }
           onClick={() => onStatusChange(member)}
           aria-label={`${statusAction} ${member.fullName}`}
         >

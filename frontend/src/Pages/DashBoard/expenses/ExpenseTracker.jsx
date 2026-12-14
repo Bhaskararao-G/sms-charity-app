@@ -34,6 +34,7 @@ import {
 
 import { getExpenseCategories } from "../../../services/expenseCategoryService";
 
+import ExpenseTrackerMobileView from "./ExpenseTrackerMobileView";
 import "./ExpenseTracker.css";
 
 const emptyForm = {
@@ -598,6 +599,7 @@ const ExpenseTracker = () => {
       </div>
 
       {/* Statistics */}
+      <div className="expense-tracker-stats">
       <StatsCards
         label="Expense statistics"
         items={[
@@ -620,10 +622,11 @@ const ExpenseTracker = () => {
           },
         ]}
       />
+      </div>
 
       {/* Expenses Table */}
       <Card className="donations-card">
-        <div className="donation-toolbar">
+        <div className="donation-toolbar donation-toolbar-desktop d-none d-md-flex">
           <h3 className="donation-section-title">All Expenses</h3>
 
           <div className="donation-toolbar-actions">
@@ -697,16 +700,43 @@ const ExpenseTracker = () => {
           </Alert>
         )}
 
-        {/* Table */}
-        <STable
-          columns={expenseColumns}
-          data={expenses}
-          rowKey="id"
-          className="expense-tracker-table"
-          emptyMessage="No expenses found."
-          emptyClassName="donations-empty"
-          aria-label="Expense Tracker"
-        />
+        {/* Desktop table */}
+        <div className="expense-tracker-desktop-view d-none d-md-block">
+          <STable
+            columns={expenseColumns}
+            data={expenses}
+            rowKey="id"
+            className="expense-tracker-table"
+            emptyMessage="No expenses found."
+            emptyClassName="donations-empty"
+            aria-label="Expense Tracker"
+          />
+        </div>
+
+        {/* Mobile search, filters and cards */}
+        <div className="expense-tracker-mobile-view d-md-none">
+          <ExpenseTrackerMobileView
+            expenses={expenses}
+            categories={categories}
+            searchTerm={searchTerm}
+            onSearchChange={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onEdit={openEditModal}
+            onStatusToggle={(expense) =>
+              setPendingAction({ type: "status", expense })
+            }
+            onViewProgram={(programId) =>
+              navigate(`/dashboard/programs/${programId}`)
+            }
+            formatDate={formatDate}
+            formatAmount={formatAmount}
+            formatPaymentMethod={formatPaymentMethod}
+          />
+        </div>
 
         {/* Pagination */}
         <TablePagination
@@ -728,6 +758,7 @@ const ExpenseTracker = () => {
         keyboard={!saving}
         centered
         scrollable
+        fullscreen="md-down"
         aria-labelledby="expense-form-title"
       >
         <Modal.Header closeButton={!saving}>

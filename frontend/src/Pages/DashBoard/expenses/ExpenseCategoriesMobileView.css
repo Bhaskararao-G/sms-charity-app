@@ -1,0 +1,220 @@
+.expense-categories-mobile {
+  width: 100%;
+  min-width: 0;
+  padding: 0.9rem;
+}
+
+.expense-category-mobile-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.expense-category-mobile-search {
+  position: relative;
+  min-width: 0;
+}
+
+.expense-category-mobile-search > svg {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0.85rem;
+  color: #6c757d;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.expense-category-mobile-search .form-control {
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 2.5rem;
+  border-radius: 0.6rem;
+}
+
+.expense-category-mobile-filter-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 0.6rem;
+}
+
+.expense-category-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: #0d6efd;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.expense-category-mobile-filter-sheet {
+  height: auto !important;
+  max-height: min(72vh, 560px);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.expense-category-mobile-filter-sheet .form-select {
+  min-height: 44px;
+}
+
+.expense-category-mobile-filter-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.expense-category-mobile-filter-actions .btn {
+  min-height: 44px;
+}
+
+.expense-category-mobile-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.expense-category-mobile-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+}
+
+.expense-category-mobile-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.expense-category-mobile-identity {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.expense-category-mobile-eyebrow,
+.expense-category-mobile-label {
+  color: #6c757d;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.expense-category-mobile-identity strong {
+  color: #212529;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.expense-category-mobile-status {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+
+.expense-category-mobile-status.active {
+  background: #e8f7ee;
+  color: #187a3d;
+}
+
+.expense-category-mobile-status.deleted {
+  background: #fff0f1;
+  color: #bd2838;
+}
+
+.expense-category-mobile-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.9rem 0;
+}
+
+.expense-category-mobile-detail {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.expense-category-mobile-detail strong {
+  color: #212529;
+  font-size: 0.82rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.expense-category-mobile-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef0f2;
+}
+
+.expense-category-mobile-action {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+}
+
+.expense-category-mobile-action.edit {
+  color: #0d6efd;
+  background: #edf4ff;
+}
+
+.expense-category-mobile-action.restore {
+  color: #187a3d;
+  background: #e8f7ee;
+}
+
+.expense-category-mobile-action.delete {
+  color: #bd2838;
+  background: #fff0f1;
+}
+
+.expense-category-mobile-empty {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  color: #6c757d;
+}
+
+@media (max-width: 360px) {
+  .expense-category-mobile-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .expense-category-mobile-filter-button {
+    width: 100%;
+  }
+
+  .expense-category-mobile-card-footer {
+    justify-content: stretch;
+  }
+
+  .expense-category-mobile-action {
+    flex: 1 1 auto;
+  }
+}

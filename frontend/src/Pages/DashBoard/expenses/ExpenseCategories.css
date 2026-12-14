@@ -170,3 +170,49 @@
 .category-delete-btn:hover {
   color: #bb2d3b !important;
 }
+
+/* Blood Donations-style responsive layout: Expense Categories */
+.expense-categories-desktop-view {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+  .expense-categories-page,
+  .donations-page {
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .donations-page .donations-header {
+    align-items: stretch;
+  }
+
+  .donations-page .donations-header button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .donations-page .donation-toolbar-desktop,
+  .donations-page .expense-categories-desktop-view {
+    display: none !important;
+  }
+
+  .donations-page .expense-categories-mobile-view {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .donations-page .donations-card {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .expense-categories-mobile-view {
+    display: none !important;
+  }
+}

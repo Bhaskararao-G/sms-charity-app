@@ -22,6 +22,7 @@ import {
   activateExpenseCategory,
 } from "../../../services/expenseCategoryService";
 
+import ExpenseCategoriesMobileView from "./ExpenseCategoriesMobileView";
 import "./ExpenseCategories.css";
 
 const ExpenseCategories = () => {
@@ -293,7 +294,7 @@ const ExpenseCategories = () => {
       </div>
 
       <Card className="donations-card">
-        <div className="donation-toolbar">
+        <div className="donation-toolbar donation-toolbar-desktop d-none d-md-flex">
           <h3 className="donation-section-title">All Expense Categories</h3>
 
           <div className="donation-toolbar-actions">
@@ -332,15 +333,36 @@ const ExpenseCategories = () => {
           </Alert>
         )}
 
-        <STable
-          columns={categoryColumns}
-          data={categories}
-          rowKey="_id"
-          className="donations-table"
-          emptyMessage="No expense categories found."
-          emptyClassName="donations-empty"
-          aria-label="Expense Categories"
-        />
+        <div className="expense-categories-desktop-view d-none d-md-block">
+          <STable
+            columns={categoryColumns}
+            data={categories}
+            rowKey="_id"
+            className="donations-table"
+            emptyMessage="No expense categories found."
+            emptyClassName="donations-empty"
+            aria-label="Expense Categories"
+          />
+        </div>
+
+        <div className="expense-categories-mobile-view d-md-none">
+          <ExpenseCategoriesMobileView
+            categories={categories}
+            searchTerm={searchTerm}
+            onSearchChange={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            statusFilter={statusFilter}
+            onStatusFilterChange={(value) => {
+              setStatusFilter(value);
+              setCurrentPage(1);
+            }}
+            onEdit={openEditModal}
+            onStatusToggle={setPendingStatusChange}
+            formatDate={formatDate}
+          />
+        </div>
 
         <TablePagination
           page={currentPage}
@@ -360,6 +382,7 @@ const ExpenseCategories = () => {
         keyboard={!saving}
         centered
         scrollable
+        fullscreen="md-down"
         aria-labelledby="expense-category-form-title"
       >
         <Modal.Header closeButton={!saving}>

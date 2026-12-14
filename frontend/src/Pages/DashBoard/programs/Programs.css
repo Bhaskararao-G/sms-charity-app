@@ -234,7 +234,7 @@
 ======================================== */
 
 @media (max-width: 640px) {
-  .programs-page {
+  .programs-desktop-view .programs-page {
     @apply space-y-5;
   }
 
